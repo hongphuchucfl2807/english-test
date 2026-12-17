@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbwNVjiLd-TAHhhxSac5nYpclokWHrR5niAKqzT3nJgUQi3d6nTWqykTqu2GApFFE5wC/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbwMLIG8wB043JN68c5IN8ZDVjVV3_LSh6w2i1eS9AeiyWU_W4pjlUaaFoiEy0e0AQDU/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -195,6 +195,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .rv-note textarea:focus, #rv-testnote:focus { outline: none; border-color: var(--warn); }
   .rv-saved { font-size: .78rem; color: var(--muted); margin-right: auto; }
   body.rv-student #rv-stats, body.rv-student #rv-hlbar { display: none; }
+  .optwrap { display: grid; gap: 4px; }
+  .onote-btn { flex: none; border: 1px solid transparent; background: none; border-radius: 8px; padding: 2px 6px; cursor: pointer; opacity: .35; font-size: .95rem; margin-left: 6px; }
+  .option:hover .onote-btn, .onote-btn.has { opacity: 1; }
+  .onote-btn.has { border-color: #ead9a6; background: #fffbea; }
+  .onote { margin: 0 0 6px 46px; padding: 8px 12px; border-radius: 10px; background: #fffbea; border: 1.5px solid #ead9a6; }
+  .onote.no { background: #fff6f5; border-color: #f3b4ad; } .onote.ok { background: #f2faf4; border-color: #8cc9a3; }
+  .onote-h { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; font-weight: 600; color: var(--warn); margin-bottom: 4px; }
+  .onote.no .onote-h { color: var(--danger); } .onote.ok .onote-h { color: var(--ok); }
+  .onote textarea { width: 100%; border: 1px solid transparent; background: rgba(255,255,255,.7); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: .92em; resize: vertical; line-height: 1.45; }
+  .onote textarea:focus { outline: none; border-color: var(--warn); background: #fff; }
+  .onote .rv-saved { font-weight: 400; margin: 0; }
   .rv-note-ro { background: #fffbea; border: 1.5px solid #ead9a6; border-radius: 10px; padding: 10px 14px; }
   .rv-note-h { font-size: .82rem; font-weight: 600; color: var(--warn); margin-bottom: 4px; }
   .rv-note-t { white-space: pre-wrap; line-height: 1.55; }
@@ -224,7 +235,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .rv-tries .ok { background: var(--ok-soft); color: var(--ok); } .rv-tries .no { background: var(--danger-soft); color: var(--danger); }
   body.hl-mode .ptext, body.hl-mode .qtext { cursor: text; }
   body.hl-mode .hl { cursor: pointer; }
-  body.reviewing .ptext, body.reviewing .qtext { -webkit-user-select: text; user-select: text; }
+  body.reviewing .ptext, body.reviewing .qtext, body.reviewing .otext { -webkit-user-select: text; user-select: text; }
   .rv-hint { font-size: .8rem; color: var(--muted); margin-right: 8px; }
   #rv-missed { margin-top: 18px; font-size: .82rem; }
   #rv-missed h4 { margin: 0 0 6px; }
@@ -244,6 +255,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     body.reviewing #print-area { display: block !important; font-size: 11pt; color: #000; }
     #print-area h1 { font-size: 16pt; margin: 0 0 4px; }
     #print-area .pmeta { color: #555; margin-bottom: 12px; }
+    #print-area .ponote { margin: 2px 0 6px 30px; font-size: 10pt; }
     #print-area .pnote { border: 1px solid #c9b25c; background: #fffbea; padding: 8px 10px; border-radius: 6px; margin: 6px 0 12px; white-space: pre-wrap; }
     #print-area .pinstr { font-style: italic; color: #444; border-left: 3px solid #1f5f8b; padding-left: 8px; margin: 14px 0 6px; }
     #print-area .ppass { white-space: pre-wrap; line-height: 1.5; margin: 6px 0 10px; }
@@ -254,6 +266,21 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     #print-area .hl { background: var(--hlc, #ffe066); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
+
+  /* ---------- student highlighter ---------- */
+  .xhl { padding: 2px 4px; gap: 4px; }
+  .xhl .tbtn { border: 0; padding: 4px 8px; font-size: .85rem; }
+  .xhl .xhl-sw { display: none; gap: 4px; align-items: center; }
+  body.xhl-on .xhl .xhl-sw { display: inline-flex; }
+  body.xhl-on .xhl { border-color: var(--accent); }
+  .xhl .sw { width: 22px; height: 22px; }
+  body.xhl-on [data-hk] .w { cursor: pointer; }
+  body.xhl-on [data-hk] { touch-action: pan-y; }
+  body.xhl-on .option { cursor: default; }
+  body.xhl-on .option .letter { cursor: pointer; box-shadow: 0 0 0 2px var(--accent-soft); }
+  .w.hl-pre { background: rgba(31,95,139,.2); border-radius: 3px; }
+  .ws.hl { border-radius: 0; box-shadow: none; }
+  .w.hl { border-radius: 2px; }
 
   /* ---------- phones and tablets ---------- */
   html, body { overscroll-behavior: none; }                     /* no pull-to-refresh */
@@ -309,7 +336,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     .typed input { padding: 9px 12px; }
     .bottombar { padding: 4px 10px; gap: 6px; }
     .bottombar .btn { padding: 7px 12px; min-height: 40px; }
-    .bottombar .lbl { display: none; }
+    .bottombar .lbl, .topbar .lbl { display: none; }
     body.kbd .bottombar, body.kbd .topbar .sizer { display: none; }
     .center { padding: 10px; }
     .card { padding: 18px 22px; border-radius: 14px; }
@@ -380,6 +407,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="spacer"></div>
     <span class="pill save" id="x-save">All answers saved</span>
     <span class="pill warns zero" id="x-warns">0 warnings</span>
+    <div class="hlbar xhl" id="x-hlbar" title="Highlighter: tap or drag over words to mark keywords">
+      <button class="tbtn xhl-toggle" id="x-hl" aria-pressed="false">🖍<span class="lbl">&nbsp;Highlight</span></button>
+      <span class="xhl-sw">
+        <button class="sw sw-y" data-c="y" aria-label="Yellow" aria-pressed="true"></button>
+        <button class="sw sw-g" data-c="g" aria-label="Green" aria-pressed="false"></button>
+        <button class="sw sw-p" data-c="p" aria-label="Pink" aria-pressed="false"></button>
+        <button class="sw sw-erase" data-c="erase" aria-label="Eraser" aria-pressed="false">⌫</button>
+      </span>
+    </div>
     <div class="sizer" aria-label="Text size"><button id="fs-down" title="Smaller text">A−</button><button id="fs-up" title="Larger text">A+</button></div>
     <div class="timer" id="x-timer">--:--</div>
   </header>
@@ -734,25 +770,43 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var opts = document.createElement('div'); opts.className = 'options';
       cur.options.forEach(function (o) {
         var picked = rvPicks(cur.id).indexOf(o.k) >= 0, right = cur.answer.indexOf(o.k) >= 0;
+        var nkey = 'o:' + cur.id + ':' + o.k, has = !!rv.d.notes[nkey];
+        var item = document.createElement('div'); item.className = 'optwrap';
         var row = document.createElement('div');
         row.className = 'option' + (shown && right ? ' correct' : '') + (picked ? (right ? ' pick-ok' : ' pick-no') : '');
         row.setAttribute('role', 'button'); row.title = rv.ro ? 'Click to choose your answer' : 'Click to choose what a student answered';
         if (picked) { var pm = document.createElement('span'); pm.className = 'pmark'; pm.textContent = right ? '✓' : '✗'; row.appendChild(pm); }
         var l = document.createElement('span'); l.className = 'letter'; l.textContent = o.k;
-        var t = document.createElement('span'); t.className = 'otext'; t.innerHTML = rich(o.t);
-        row.appendChild(l); row.appendChild(t);
-        row.addEventListener('click', function () {
+        var t = document.createElement('span'); t.className = 'otext'; t.dataset.hkey = nkey; t.dataset.html = rich(o.t);
+        row.appendChild(l); row.appendChild(t); rvPaint(t);
+        row.addEventListener('click', function (e) {
           var sel = window.getSelection(); if (sel && !sel.isCollapsed) return;   // selecting text, not choosing
+          if (Date.now() - (rv.justHl || 0) < 400) return;                        // that click was for highlighting
+          if (e.target.closest && e.target.closest('.onote-btn')) return;
           rvPick(cur.id, o.k);
         });
         if (rv.stats && d.stats.students) {
           var c = (st && st.counts[o.k]) || 0, pc = Math.round(c / d.stats.students * 100);
           var s = document.createElement('span'); s.className = 'ostat'; s.textContent = c + ' · ' + pc + '%';
           row.appendChild(s);
-          var col = shown && cur.answer.indexOf(o.k) >= 0 ? 'rgba(47,125,79,.16)' : 'rgba(31,95,139,.10)';
+          var col = shown && right ? 'rgba(47,125,79,.16)' : 'rgba(31,95,139,.10)';
           row.style.backgroundImage = 'linear-gradient(to right, ' + col + ' ' + pc + '%, transparent ' + pc + '%)';
         }
-        opts.appendChild(row);
+        if (!rv.ro) {                                               // 📝 a note on this option: why it is wrong (or right)
+          var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'onote-btn' + (has ? ' has' : '');
+          nb.textContent = '📝'; nb.title = has ? 'Show / hide the note for ' + o.k : 'Write a note for ' + o.k + ': why it is wrong or right';
+          nb.addEventListener('click', function (e) {
+            e.stopPropagation();
+            rv.openNote = rv.openNote || {}; rv.openNote[nkey] = !rv.openNote[nkey]; rvRender();
+            var ta = document.querySelector('[data-nkey="' + nkey + '"] textarea'); if (ta) ta.focus();
+          });
+          row.appendChild(nb);
+        }
+        item.appendChild(row);
+        // the note shows when this option is chosen, when the answer is shown, or when you open it, so it never gives the answer away early
+        var open = !rv.ro && rv.openNote && rv.openNote[nkey];
+        if (open || (has && (shown || picked))) item.appendChild(rvOptionNote(nkey, o.k, picked ? right : shown ? right : null));
+        opts.appendChild(item);
       });
       wrap.appendChild(opts);
       if (rv.stats && st && d.stats.students > st.answered) {
@@ -794,6 +848,19 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     ta.rows = Math.max(3, Math.min(10, ta.value.split('\n').length + 1));
     ta.addEventListener('input', function () { rv.d.notes[key] = ta.value; rvSaveNote(key, ta.value, stt); });
     box.appendChild(lab); box.appendChild(ta);
+    return box;
+  }
+  function rvOptionNote(key, letter, right) {
+    var box = document.createElement('div'); box.className = 'onote' + (right === true ? ' ok' : right === false ? ' no' : ''); box.dataset.nkey = key;
+    var lab = document.createElement('div'); lab.className = 'onote-h';
+    lab.textContent = (right === true ? '✓ ' : right === false ? '✗ ' : '📝 ') + 'Why ' + letter + (right === true ? ' is right' : right === false ? ' is wrong' : ' is right or wrong');
+    box.appendChild(lab);
+    if (rv.ro) { var t = document.createElement('div'); t.className = 'rv-note-t'; t.textContent = rv.d.notes[key]; box.appendChild(t); return box; }
+    var stt = document.createElement('span'); stt.className = 'rv-saved'; lab.appendChild(stt);
+    var ta = document.createElement('textarea'); ta.value = rv.d.notes[key] || ''; ta.rows = Math.max(2, Math.min(6, ta.value.split('\n').length + 1));
+    ta.placeholder = 'e.g. Wrong tense: "last summer" needs the past simple.';
+    ta.addEventListener('input', function () { rv.d.notes[key] = ta.value; rvSaveNote(key, ta.value, stt); });
+    box.appendChild(ta);
     return box;
   }
   function rvSaveNote(key, value, stt) {
@@ -840,6 +907,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         if (!(at >= r[0] && at < r[1])) return r;
         return rv.hl === 'erase' || (r[2] || 'y') === rv.hl ? null : [r[0], r[1], rv.hl];
       }).filter(Boolean);
+      rv.justHl = Date.now();
       rvPaint(el0); rvSaveHl(el0); return;
     }
     if (!sel || sel.isCollapsed || !sel.rangeCount) return;
@@ -860,6 +928,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     list.forEach(function (r) { var last = merged[merged.length - 1]; if (last && last[2] === r[2] && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice()); });
     rv.d.highlights[el.dataset.hkey] = merged;
     sel.removeAllRanges();
+    rv.justHl = Date.now();
     rvPaint(el); rvSaveHl(el);
   }
   /* colour first, then select words */
@@ -969,8 +1038,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var btns = $('rv-palette').children, d = rv.d;
     d.questions.forEach(function (q, i) {
       var pct = rvPct(q.id);
-      btns[i].className = (rv.stats ? 'heat-' + rvHeat(pct) + ' ' : '') + (i === rv.idx ? 'current ' : '') + (d.notes['q:' + q.id] ? 'flag' : '');
-      btns[i].title = 'Question ' + q.no + (rv.stats && pct !== null ? ': ' + pct + '% correct' : '') + (d.notes['q:' + q.id] ? ' (has notes)' : '');
+      var noted = !!d.notes['q:' + q.id] || Object.keys(d.notes).some(function (k) { return k.indexOf('o:' + q.id + ':') === 0 && d.notes[k]; });
+      btns[i].className = (rv.stats ? 'heat-' + rvHeat(pct) + ' ' : '') + (i === rv.idx ? 'current ' : '') + (noted && !rv.ro ? 'flag' : '');
+      btns[i].title = 'Question ' + q.no + (rv.stats && pct !== null ? ': ' + pct + '% correct' : '') + (noted && !rv.ro ? ' (has notes)' : '');
     });
     $('rv-count').textContent = rv.stats ? 'Colour = % of the class correct' : 'Dot = question has notes';
     var box = $('rv-missed'); box.textContent = '';
@@ -1046,7 +1116,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var box = document.createElement('div'); box.className = 'pq'; area.appendChild(box);
       var st = document.createElement('div'); st.className = 'qs'; st.innerHTML = '<b>' + q.no + '.</b> ' + painted(rich(q.text), 'q:' + q.id); box.appendChild(st);
       if (q.type === 'text') { var t = document.createElement('div'); t.className = 'po ok'; t.textContent = '✓ ' + q.answer.join(' / '); box.appendChild(t); }
-      q.options.forEach(function (o) { var r = document.createElement('div'); var ok = q.answer.indexOf(o.k) >= 0; r.className = 'po' + (ok ? ' ok' : ''); r.innerHTML = (ok ? '✓ ' : '') + o.k + '. ' + rich(o.t); box.appendChild(r); });
+      q.options.forEach(function (o) {
+        var r = document.createElement('div'); var ok = q.answer.indexOf(o.k) >= 0; r.className = 'po' + (ok ? ' ok' : '');
+        r.innerHTML = (ok ? '✓ ' : '') + o.k + '. ' + painted(rich(o.t), 'o:' + q.id + ':' + o.k); box.appendChild(r);
+        var on = d.notes['o:' + q.id + ':' + o.k];
+        if (on) { var n2 = document.createElement('div'); n2.className = 'pnote ponote'; n2.textContent = (ok ? 'Why ' + o.k + ' is right: ' : 'Why ' + o.k + ' is wrong: ') + on; box.appendChild(n2); }
+      });
       if (d.notes['q:' + q.id]) { var n = document.createElement('div'); n.className = 'pnote'; n.textContent = d.notes['q:' + q.id]; box.appendChild(n); }
     });
     setTimeout(function () { window.print(); }, 100);
@@ -1184,6 +1259,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     }
     $('x-title').textContent = r.test.title;
     $('x-student').textContent = r.student.name + ' · ' + r.student.id;
+    hl.marks = load(state.backupKey + ':hl') || {};
     applyFontSize(load('eslexam:fs') || (deviceKind() === 'phone' ? 15 : 17));
     show('screen-exam');
     document.body.classList.add('examining');
@@ -1212,12 +1288,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (p && !compact) {
       if (pp.dataset.pid !== cur.passage) {
         pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0;
-        if (cur.instruction) { var pi = document.createElement('div'); pi.className = 'instr'; pi.textContent = cur.instruction; pp.appendChild(pi); }
-        if (p.title) { var h = document.createElement('h3'); h.innerHTML = rich(p.title); pp.appendChild(h); }
+        if (cur.instruction) { var pi = document.createElement('div'); pi.className = 'instr'; pi.textContent = cur.instruction; pp.appendChild(pi); words(pi, 'ip:' + cur.passage); }
+        if (p.title) { var h = document.createElement('h3'); h.innerHTML = rich(p.title); pp.appendChild(h); words(h, 'pt:' + cur.passage); }
         var mm = mediaEl(p.media, 'p:' + cur.passage); if (mm) pp.appendChild(mm);
         var pt = document.createElement('div'); pt.className = 'ptext'; pt.innerHTML = markBlanks(rich(p.text), cur.passage); pp.appendChild(pt);
+        words(pt, 'p:' + cur.passage);
         Array.prototype.forEach.call(pt.querySelectorAll('mark.blank'), function (mk) {
-          mk.addEventListener('click', function () { var i = indexOfId(mk.dataset.q); if (i >= 0) go(i); });
+          mk.addEventListener('click', function () { if (hlOn()) return; var i = indexOfId(mk.dataset.q); if (i >= 0) go(i); });
         });
       }
       Array.prototype.forEach.call(pp.querySelectorAll('mark.blank'), function (mk) {
@@ -1232,10 +1309,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var num = document.createElement('div'); num.className = 'qnum';
     num.textContent = 'Question ' + (state.idx + 1) + ' of ' + state.questions.length;
     if (state.flags[cur.id]) { var f = document.createElement('span'); f.className = 'flagged'; f.textContent = 'Marked for review'; num.appendChild(f); }
-    if ((!p || compact) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); }
+    if ((!p || compact) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); words(ins, 'iq:' + cur.id); }
     if (compact) { var cm = mediaEl(p.media, 'p:' + cur.passage); if (cm) wrap.appendChild(cm); }
     wrap.appendChild(num);
-    var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); wrap.appendChild(qt);
+    var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); wrap.appendChild(qt); words(qt, 'q:' + cur.id);
     var qm = mediaEl(cur.media, 'q:' + cur.id); if (qm) wrap.appendChild(qm);
     if (cur.type === 'text') { wrap.appendChild(typedBox(cur)); finishRender(cur, wrap); return; }
     var opts = document.createElement('div'); opts.className = 'options'; opts.setAttribute('role', 'radiogroup');
@@ -1243,9 +1320,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', state.answers[cur.id] === o.k ? 'true' : 'false');
       var l = document.createElement('span'); l.className = 'letter'; l.textContent = 'ABCDE'[i];
-      var t = document.createElement('span'); t.innerHTML = rich(o.t);
+      var t = document.createElement('span'); t.className = 'otext'; t.innerHTML = rich(o.t);
       b.appendChild(l); b.appendChild(t);
-      b.addEventListener('click', function () { choose(cur.id, o.k); });
+      words(t, 'o:' + cur.id + ':' + o.k);
+      // with the highlighter on, the words are for marking; the letter still chooses the answer
+      b.addEventListener('click', function (e) { if (hlOn() && !(e.target.closest && e.target.closest('.letter'))) return; choose(cur.id, o.k); });
       opts.appendChild(b);
     });
     wrap.appendChild(opts);
@@ -1264,6 +1343,84 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     wrap.parentNode.scrollTop = 0;
     updatePalette();
   }
+
+  /* ---------- student highlighter: tap or drag over whole words (no text selection, so copying stays blocked) ---------- */
+  var hl = { on: false, color: 'y', marks: {}, drag: null };
+  function hlOn() { return hl.on && state.active; }
+  function hlKey() { return state.backupKey + ':hl'; }
+  function words(el, key) {
+    el.dataset.hk = key;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], i = 0;
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function (n) {
+      var frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach(function (t) {
+        if (!t) return;
+        if (/^\s+$/.test(t)) {                    // the space after word i-1: coloured when both words around it are
+          if (i && !/\n/.test(t)) { var g = document.createElement('span'); g.className = 'ws'; g.dataset.a = i - 1; g.textContent = t; frag.appendChild(g); }
+          else frag.appendChild(document.createTextNode(t));
+          return;
+        }
+        var sp = document.createElement('span'); sp.className = 'w'; sp.dataset.i = i++; sp.textContent = t; frag.appendChild(sp);
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+    paintWords(el);
+  }
+  function paintWords(el) {
+    var m = hl.marks[el.dataset.hk] || {};
+    Array.prototype.forEach.call(el.querySelectorAll('.w'), function (s) {
+      var c = m[s.dataset.i];
+      s.className = 'w' + (c ? ' hl hl-' + c : '');
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('.ws'), function (s) {
+      var a = +s.dataset.a, c = m[a];
+      s.className = 'ws' + (c && m[a + 1] === c ? ' hl hl-' + c : '');
+    });
+  }
+  function hlRange(d) { var a = Math.min(d.a, d.b), b = Math.max(d.a, d.b); return [a, b]; }
+  function hlPreview() {
+    var d = hl.drag, r = hlRange(d);
+    Array.prototype.forEach.call(d.box.querySelectorAll('.w'), function (s) { var i = +s.dataset.i; s.classList.toggle('hl-pre', i >= r[0] && i <= r[1]); });
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (!hlOn() || e.button > 0) return;
+    var w = e.target.closest && e.target.closest('.w'), box = w && w.closest('[data-hk]');
+    if (!box) return;
+    e.preventDefault();
+    var i = +w.dataset.i, cur = (hl.marks[box.dataset.hk] || {})[i];
+    // starting on a word that already has this colour removes the colour; the eraser always removes
+    hl.drag = { box: box, a: i, b: i, erase: hl.color === 'erase' || cur === hl.color };
+    hlPreview();
+  });
+  document.addEventListener('pointermove', function (e) {
+    var d = hl.drag; if (!d) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY), w = el && el.closest && el.closest('.w');
+    if (w && w.closest('[data-hk]') === d.box && +w.dataset.i !== d.b) { d.b = +w.dataset.i; hlPreview(); }
+  });
+  function hlEnd() {
+    var d = hl.drag; if (!d) return;
+    hl.drag = null;
+    var r = hlRange(d), key = d.box.dataset.hk, m = hl.marks[key] = hl.marks[key] || {};
+    for (var i = r[0]; i <= r[1]; i++) { if (d.erase) delete m[i]; else m[i] = hl.color; }
+    if (!Object.keys(m).length) delete hl.marks[key];
+    store(hlKey(), hl.marks);
+    paintWords(d.box);
+  }
+  document.addEventListener('pointerup', hlEnd);
+  document.addEventListener('pointercancel', hlEnd);
+  function setHl(on) {
+    hl.on = on;
+    $('x-hl').setAttribute('aria-pressed', on ? 'true' : 'false');
+    document.body.classList.toggle('xhl-on', on);
+  }
+  $('x-hl').addEventListener('click', function () { setHl(!hl.on); });
+  Array.prototype.forEach.call(document.querySelectorAll('#x-hlbar .sw'), function (b) {
+    b.addEventListener('click', function () {
+      hl.color = b.dataset.c; setHl(true);
+      Array.prototype.forEach.call(document.querySelectorAll('#x-hlbar .sw'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
 
   /* Word form / gap-fill: the student types the word. No spell-check, autocorrect or pasting. */
   function typedBox(cur) {
@@ -1417,7 +1574,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     pane.addEventListener('touchend', function (e) {
       var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-      if (e.target && e.target.tagName === 'INPUT') return;
+      if ((e.target && e.target.tagName === 'INPUT') || hlOn()) return;
       go(state.idx + (dx < 0 ? 1 : -1));
     }, { passive: true });
   })();
@@ -1695,7 +1852,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     state.finished = true; state.active = false;
     timers.forEach(clearInterval); removeGuards();
     Object.keys(players).forEach(function (k) { var a = players[k].querySelector('audio'); if (a) a.pause(); });
-    store(state.backupKey, undefined);
+    store(state.backupKey, undefined); store(state.backupKey + ':hl', undefined); setHl(false);
     document.body.classList.remove('examining');
     $('vp').setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
     $('rotate').hidden = true; closeDrawer();
