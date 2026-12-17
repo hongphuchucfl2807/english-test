@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbwtHvAgGqZHvAKj5usjNw3ffAc3tI_hMVvZwusu2hYijRFTAXoECoqP1MPbT_VmGpWx/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbwNVjiLd-TAHhhxSac5nYpclokWHrR5niAKqzT3nJgUQi3d6nTWqykTqu2GApFFE5wC/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -194,11 +194,34 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .rv-note textarea, #rv-testnote { width: 100%; min-height: 90px; padding: 10px 12px; border: 1.5px solid #ead9a6; border-radius: 10px; background: #fffbea; font: inherit; font-size: .95em; resize: vertical; line-height: 1.5; }
   .rv-note textarea:focus, #rv-testnote:focus { outline: none; border-color: var(--warn); }
   .rv-saved { font-size: .78rem; color: var(--muted); margin-right: auto; }
+  body.rv-student #rv-stats, body.rv-student #rv-hlbar { display: none; }
+  .rv-note-ro { background: #fffbea; border: 1.5px solid #ead9a6; border-radius: 10px; padding: 10px 14px; }
+  .rv-note-h { font-size: .82rem; font-weight: 600; color: var(--warn); margin-bottom: 4px; }
+  .rv-note-t { white-space: pre-wrap; line-height: 1.55; }
   .rv-note .rv-saved { margin: 0 0 0 12px; white-space: nowrap; }
   .rv-notes-dialog { max-width: 760px; }
   .rv-transcript { margin: 8px 0 14px; }
   .rv-transcript .ptext { margin-top: 8px; color: var(--muted); }
-  .hl { background: #ffe066; border-radius: 3px; box-shadow: 0 0 0 1px #ffe066; }
+  .hl { border-radius: 3px; background: var(--hlc, #ffe066); box-shadow: 0 0 0 1px var(--hlc, #ffe066); }
+  .hl-y, .sw-y { --hlc: #ffe066; } .hl-g, .sw-g { --hlc: #b6efc4; } .hl-b, .sw-b { --hlc: #bcdfff; }
+  .hl-p, .sw-p { --hlc: #ffc6dc; } .hl-o, .sw-o { --hlc: #ffd29c; } .hl-v, .sw-v { --hlc: #d9c7ff; }
+  .hlbar { display: flex; align-items: center; gap: 4px; border: 1.5px solid var(--line); border-radius: 10px; padding: 3px 6px; background: #fff; }
+  .hlbar-lbl { font-size: .9rem; margin-right: 2px; }
+  .sw { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line); background: var(--hlc); cursor: pointer; padding: 0; }
+  .sw-erase { background: #fff; font-size: .8rem; color: var(--muted); }
+  .sw[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--ink); transform: scale(1.12); }
+  body.hl-erase .hl { cursor: not-allowed; outline: 1px dashed var(--danger); }
+  .option.pick-ok { border-color: #2f7d4f; box-shadow: 0 0 0 1.5px #2f7d4f inset; }
+  .option.pick-no { border-color: #b42318; box-shadow: 0 0 0 1.5px #b42318 inset; background-color: #fff6f5; }
+  .option .pmark { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.05rem; color: #fff; }
+  .option.pick-ok .pmark { background: #2f7d4f; } .option.pick-no .pmark { background: #b42318; }
+  body.reviewing .option { cursor: pointer; }
+  .rv-try { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .rv-try input { flex: 1; min-width: 200px; max-width: 420px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; }
+  .rv-try input:focus { outline: none; border-color: var(--accent); }
+  .rv-tries { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .rv-tries span { border-radius: 999px; padding: 4px 12px; font-weight: 600; font-size: .92rem; }
+  .rv-tries .ok { background: var(--ok-soft); color: var(--ok); } .rv-tries .no { background: var(--danger-soft); color: var(--danger); }
   body.hl-mode .ptext, body.hl-mode .qtext { cursor: text; }
   body.hl-mode .hl { cursor: pointer; }
   body.reviewing .ptext, body.reviewing .qtext { -webkit-user-select: text; user-select: text; }
@@ -228,7 +251,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     #print-area .pq .qs { white-space: pre-wrap; font-weight: 500; }
     #print-area .pq .po { margin: 2px 0 2px 18px; }
     #print-area .pq .po.ok { font-weight: 700; color: #1d6b3d; }
-    #print-area .hl { background: #ffe066; }
+    #print-area .hl { background: var(--hlc, #ffe066); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
 
@@ -392,7 +415,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="rv-tools">
       <button class="tbtn" id="rv-answers" aria-pressed="false" title="Show or hide the correct answers of all questions">✓ All answers</button>
       <button class="tbtn" id="rv-stats" aria-pressed="false" title="How many students chose each option (no names)">📊 Class results</button>
-      <button class="tbtn" id="rv-hl" aria-pressed="false" title="Select words in the passage or question to highlight them (H)">🖍 Highlight</button>
+      <div class="hlbar" id="rv-hlbar" title="Choose a colour, then select words to highlight them (H). The eraser removes highlights.">
+        <span class="hlbar-lbl">🖍</span>
+        <button class="sw sw-y" data-c="y" aria-label="Yellow" aria-pressed="false"></button>
+        <button class="sw sw-g" data-c="g" aria-label="Green" aria-pressed="false"></button>
+        <button class="sw sw-b" data-c="b" aria-label="Blue" aria-pressed="false"></button>
+        <button class="sw sw-p" data-c="p" aria-label="Pink" aria-pressed="false"></button>
+        <button class="sw sw-o" data-c="o" aria-label="Orange" aria-pressed="false"></button>
+        <button class="sw sw-v" data-c="v" aria-label="Purple" aria-pressed="false"></button>
+        <button class="sw sw-erase" data-c="erase" aria-label="Eraser" aria-pressed="false">⌫</button>
+      </div>
       <button class="tbtn" id="rv-testnotes" title="Important points for the whole test">📝 Test notes</button>
       <button class="tbtn" id="rv-print" title="Print or save as PDF: questions, answers and notes">🖨 Print</button>
     </div>
@@ -603,7 +635,6 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var m = location.hash.match(/#review=([a-f0-9]{40})/);
     if (m) {
       try { sessionStorage.setItem('eslexam:review', m[1]); } catch (e) {}
-      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // the link is not left on the projected screen
       return m[1];
     }
     try { return sessionStorage.getItem('eslexam:review'); } catch (e) { return null; }
@@ -615,10 +646,21 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('rv-title').textContent = 'Loading the review…';
     applyFontSize(load('eslexam:fs') || 18);
     api('rv_load', { token: token }, 60000).then(function (d) {
-      rv = { token: token, d: d, idx: 0, reveal: {}, all: false, stats: false, hl: false, players: {}, media: {}, timers: {} };
-      $('rv-title').textContent = d.test.title + ' — class review';
+      rv = { token: token, d: d, idx: 0, reveal: {}, all: false, stats: false, hl: false, players: {}, media: {}, timers: {}, ro: d.role === 'student' };
       var st = d.stats;
-      $('rv-sub').textContent = d.test.code + ' · ' + (st.students ? st.students + ' student' + (st.students > 1 ? 's' : '') + ' submitted · average ' + st.averageScore + ' / ' + st.max + ' (' + st.average + '%)' : 'no student has submitted yet');
+      if (rv.ro) {
+        // students: read only, no class results, no highlighting or note editing; the link stays in the address bar to keep it
+        document.body.classList.add('rv-student');
+        $('rv-title').textContent = d.test.title + ' — review';
+        $('rv-sub').textContent = d.test.code + ' · choose your answer, then press Enter (or Show answer) to check';
+        $('rv-testnotes').hidden = !d.notes.test;
+        $('rv-testnote').readOnly = true;
+        $('rv-notes-title').textContent = 'Your teacher\'s notes for this test';
+      } else {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // the teacher link is not left on the projected screen
+        $('rv-title').textContent = d.test.title + ' — class review';
+        $('rv-sub').textContent = d.test.code + ' · ' + (st.students ? st.students + ' student' + (st.students > 1 ? 's' : '') + ' submitted · average ' + st.averageScore + ' / ' + st.max + ' (' + st.average + '%)' : 'no student has submitted yet');
+      }
       $('rv-testnote').value = d.notes.test || '';
       rvBuildPalette(); rvRender();
     }).catch(function (e) {
@@ -674,6 +716,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     wrap.appendChild(qt); rvPaint(qt);
     if (cur.media) wrap.appendChild(rvMedia(cur.media, 'q:' + cur.id));
     if (cur.type === 'text') {
+      wrap.appendChild(rvTryBox(cur));
       if (shown) { var an = document.createElement('div'); an.className = 'rv-answer'; an.textContent = '✓ Answer: ' + (cur.answer.join('  /  ') || '(no answer key yet)'); wrap.appendChild(an); }
       if (rv.stats && st && st.typed.length) {
         var tl = document.createElement('div'); tl.className = 'rv-typed';
@@ -690,10 +733,18 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     } else {
       var opts = document.createElement('div'); opts.className = 'options';
       cur.options.forEach(function (o) {
-        var row = document.createElement('div'); row.className = 'option' + (shown && cur.answer.indexOf(o.k) >= 0 ? ' correct' : '');
+        var picked = rvPicks(cur.id).indexOf(o.k) >= 0, right = cur.answer.indexOf(o.k) >= 0;
+        var row = document.createElement('div');
+        row.className = 'option' + (shown && right ? ' correct' : '') + (picked ? (right ? ' pick-ok' : ' pick-no') : '');
+        row.setAttribute('role', 'button'); row.title = rv.ro ? 'Click to choose your answer' : 'Click to choose what a student answered';
+        if (picked) { var pm = document.createElement('span'); pm.className = 'pmark'; pm.textContent = right ? '✓' : '✗'; row.appendChild(pm); }
         var l = document.createElement('span'); l.className = 'letter'; l.textContent = o.k;
         var t = document.createElement('span'); t.className = 'otext'; t.innerHTML = rich(o.t);
         row.appendChild(l); row.appendChild(t);
+        row.addEventListener('click', function () {
+          var sel = window.getSelection(); if (sel && !sel.isCollapsed) return;   // selecting text, not choosing
+          rvPick(cur.id, o.k);
+        });
         if (rv.stats && d.stats.students) {
           var c = (st && st.counts[o.k]) || 0, pc = Math.round(c / d.stats.students * 100);
           var s = document.createElement('span'); s.className = 'ostat'; s.textContent = c + ' · ' + pc + '%';
@@ -715,7 +766,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('rv-reveal').disabled = rv.all;
     $('rv-prev').disabled = rv.idx === 0;
     $('rv-next').disabled = rv.idx === d.questions.length - 1;
-    $('rv-hint').textContent = rv.hl ? 'Select words to highlight · click a highlight to remove it' : '';
+    $('rv-hint').textContent = rv.hl === 'erase' ? 'Eraser: click or select a highlight to remove it' : rv.hl ? 'Select words to highlight them' : 'A–D: choose · Enter: answer · ← →: questions';
     rvPalette();
   }
 
@@ -727,6 +778,14 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
   function rvNoteBox(key, label) {
     var box = document.createElement('div'); box.className = 'rv-note';
+    if (rv.ro) {
+      if (!rv.d.notes[key]) return document.createComment('no note');
+      box.className = 'rv-note rv-note-ro';
+      var h = document.createElement('div'); h.className = 'rv-note-h'; h.textContent = '📝 Teacher\'s note';
+      var t = document.createElement('div'); t.className = 'rv-note-t'; t.textContent = rv.d.notes[key];
+      box.appendChild(h); box.appendChild(t);
+      return box;
+    }
     var lab = document.createElement('label');
     var l1 = document.createElement('span'); l1.textContent = '📝 ' + label;
     var stt = document.createElement('span'); stt.className = 'rv-saved';
@@ -750,16 +809,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function rvPaint(el) {
     el.innerHTML = el.dataset.html;
     var ranges = (rv.d.highlights[el.dataset.hkey] || []).slice().sort(function (a, b) { return a[0] - b[0]; });
-    ranges.forEach(function (r) { rvWrap(el, r[0], r[1]); });
+    ranges.forEach(function (r) { rvWrap(el, r[0], r[1], r[2] || 'y'); });
   }
-  function rvWrap(root, start, end) {
+  function rvWrap(root, start, end, color) {
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), pos = 0, nodes = [];
     while (w.nextNode()) { var n = w.currentNode, len = n.nodeValue.length; if (pos + len > start && pos < end) nodes.push([n, pos]); pos += len; }
     nodes.forEach(function (x) {
       var n = x[0], p0 = x[1], s = Math.max(0, start - p0), e = Math.min(n.nodeValue.length, end - p0);
       if (e <= s) return;
       var mid = n.splitText(s); mid.splitText(e - s);
-      var span = document.createElement('span'); span.className = 'hl';
+      var span = document.createElement('span'); span.className = 'hl hl-' + (color || 'y');
       mid.parentNode.insertBefore(span, mid); span.appendChild(mid);
     });
   }
@@ -772,11 +831,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   document.addEventListener('mouseup', rvSelect);
   document.addEventListener('touchend', function () { setTimeout(rvSelect, 50); });
   function rvSelect(e) {
-    if (!rv || !rv.hl) return;
+    if (!rv || !rv.hl || rv.ro) return;
     var sel = window.getSelection();
-    if (e && e.target && e.target.classList && e.target.classList.contains('hl') && (!sel || sel.isCollapsed)) {   // click on a highlight: remove it
+    // a click on a highlight: the eraser (or the same colour) removes it, another colour recolours it
+    if (e && e.target && e.target.classList && e.target.classList.contains('hl') && (!sel || sel.isCollapsed)) {
       var el0 = rvHlContainer(e.target), at = rvOffset(el0, e.target.firstChild, 0), k0 = el0.dataset.hkey;
-      rv.d.highlights[k0] = (rv.d.highlights[k0] || []).filter(function (r) { return !(at >= r[0] && at < r[1]); });
+      rv.d.highlights[k0] = (rv.d.highlights[k0] || []).map(function (r) {
+        if (!(at >= r[0] && at < r[1])) return r;
+        return rv.hl === 'erase' || (r[2] || 'y') === rv.hl ? null : [r[0], r[1], rv.hl];
+      }).filter(Boolean);
       rvPaint(el0); rvSaveHl(el0); return;
     }
     if (!sel || sel.isCollapsed || !sel.rangeCount) return;
@@ -784,12 +847,81 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!el || el !== rvHlContainer(rg.endContainer)) return;
     var a = rvOffset(el, rg.startContainer, rg.startOffset), b = rvOffset(el, rg.endContainer, rg.endOffset);
     if (b - a < 1) return;
-    var list = (rv.d.highlights[el.dataset.hkey] || []).concat([[a, b]]).sort(function (x, y) { return x[0] - y[0]; });
+    // the new colour replaces whatever was under the selection; the eraser just clears it
+    var list = [];
+    (rv.d.highlights[el.dataset.hkey] || []).forEach(function (r) {
+      var c = r[2] || 'y';
+      if (r[1] <= a || r[0] >= b) list.push([r[0], r[1], c]);
+      else { if (r[0] < a) list.push([r[0], a, c]); if (r[1] > b) list.push([b, r[1], c]); }
+    });
+    if (rv.hl !== 'erase') list.push([a, b, rv.hl]);
+    list.sort(function (x, y) { return x[0] - y[0]; });
     var merged = [];
-    list.forEach(function (r) { var last = merged[merged.length - 1]; if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice()); });
+    list.forEach(function (r) { var last = merged[merged.length - 1]; if (last && last[2] === r[2] && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice()); });
     rv.d.highlights[el.dataset.hkey] = merged;
     sel.removeAllRanges();
     rvPaint(el); rvSaveHl(el);
+  }
+  /* colour first, then select words */
+  var lastColor = 'y';
+  function rvSetHl(c) {
+    if (!rv || rv.ro) return;
+    rv.hl = rv.hl === c ? null : c;
+    if (rv.hl && rv.hl !== 'erase') lastColor = rv.hl;
+    Array.prototype.forEach.call(document.querySelectorAll('#rv-hlbar .sw'), function (b) { b.setAttribute('aria-pressed', b.dataset.c === rv.hl ? 'true' : 'false'); });
+    document.body.classList.toggle('hl-mode', !!rv.hl);
+    document.body.classList.toggle('hl-erase', rv.hl === 'erase');
+    $('rv-hint').textContent = rv.hl === 'erase' ? 'Eraser: click or select a highlight to remove it' : rv.hl ? 'Select words to highlight them' : 'Enter: answer · ← →: questions';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#rv-hlbar .sw'), function (b) {
+    b.addEventListener('mousedown', function (e) { e.preventDefault(); });          // keeps the words you selected
+    b.addEventListener('click', function () {
+      var sel = window.getSelection();
+      if (rv && sel && !sel.isCollapsed && rvHlContainer(sel.anchorNode)) {      // words already selected: colour them now
+        if (rv.hl !== b.dataset.c) rvSetHl(b.dataset.c);
+        rvSelect();
+      } else rvSetHl(b.dataset.c);
+    });
+  });
+
+  /* ---------- choosing what a student answered: ✓ if right, ✗ if wrong (the answer itself stays hidden) ---------- */
+  function rvPicks(id) { return (rv.picks = rv.picks || {})[id] || []; }
+  function rvPick(id, k) {
+    var list = rvPicks(id).slice(), i = list.indexOf(k);
+    if (i >= 0) list.splice(i, 1); else list.push(k);
+    rv.picks[id] = list; rvRender();
+  }
+  function rvNorm(v) {
+    return String(v || '').normalize('NFC').toLowerCase().replace(/[\u2018\u2019\u02bc`´]/g, "'").replace(/[\u201c\u201d]/g, '"')
+      .replace(/\s+/g, ' ').trim().replace(/^["']+|["'.,!?;:]+$/g, '').trim();
+  }
+  function rvTryBox(cur) {
+    var box = document.createElement('div');
+    var row = document.createElement('div'); row.className = 'rv-try';
+    var inp = document.createElement('input'); inp.placeholder = rv.ro ? 'Type your answer, then press Enter' : 'Type what a student says, then press Enter'; inp.spellcheck = false;
+    var b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = 'Check';
+    function check() {
+      var v = inp.value.trim(); if (!v) return;
+      var ok = cur.answer.some(function (x) { return rvNorm(x) === rvNorm(v); });
+      (rv.tries = rv.tries || {})[cur.id] = (rv.tries[cur.id] || []).concat([[v, ok]]);
+      rvRender();
+      var again = document.querySelector('.rv-try input'); if (again) again.focus();
+    }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); check(); } });
+    b.addEventListener('click', check);
+    row.appendChild(inp); row.appendChild(b); box.appendChild(row);
+    var tries = (rv.tries || {})[cur.id] || [];
+    if (tries.length) {
+      var tl = document.createElement('div'); tl.className = 'rv-tries';
+      tries.forEach(function (t, i) {
+        var sp = document.createElement('span'); sp.className = t[1] ? 'ok' : 'no'; sp.textContent = (t[1] ? '✓ ' : '✗ ') + t[0];
+        sp.title = 'Click to remove'; sp.style.cursor = 'pointer';
+        sp.addEventListener('click', function () { rv.tries[cur.id].splice(i, 1); rvRender(); });
+        tl.appendChild(sp);
+      });
+      box.appendChild(tl);
+    }
+    return box;
   }
 
   /* ---------- listening, transcript, pictures ---------- */
@@ -857,16 +989,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   $('rv-answers').addEventListener('click', function () { if (!rv) return; rvToggle('rv-answers', 'all'); rv.reveal = {}; rvRender(); });
   $('rv-stats').addEventListener('click', function () {
     if (!rv) return;
+    if (rv.ro) return;
     if (!rv.d.stats.students) return toast('No student has submitted this test yet.');
     rvToggle('rv-stats', 'stats'); rvRender();
   });
-  $('rv-hl').addEventListener('click', function () { if (!rv) return; rvToggle('rv-hl', 'hl'); document.body.classList.toggle('hl-mode', rv.hl); rvRender(); });
-  $('rv-reveal').addEventListener('click', function () { if (!rv) return; var id = rvQ().id; rv.reveal[id] = !rv.reveal[id]; rvRender(); });
+
+  $('rv-reveal').addEventListener('click', function () { if (!rv) return; var id = rvQ().id; rv.reveal[id] = !rv.reveal[id]; rvRender(); this.blur(); });
   $('rv-prev').addEventListener('click', function () { if (rv) rvGo(rv.idx - 1); });
   $('rv-next').addEventListener('click', function () { if (rv) rvGo(rv.idx + 1); });
   $('rv-testnotes').addEventListener('click', function () { $('rv-notes-panel').hidden = false; $('rv-testnote').focus(); });
   $('rv-notes-close').addEventListener('click', function () { $('rv-notes-panel').hidden = true; });
-  $('rv-testnote').addEventListener('input', function () { if (!rv) return; rv.d.notes.test = this.value; rvSaveNote('test', this.value, $('rv-testnote-st')); });
+  $('rv-testnote').addEventListener('input', function () { if (!rv || rv.ro) return; rv.d.notes.test = this.value; rvSaveNote('test', this.value, $('rv-testnote-st')); });
   $('rv-fs-down').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 18) - 1); });
   $('rv-fs-up').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 18) + 1); });
   function rvCloseDrawer() { $('rv-side').classList.remove('open'); $('rv-drawer-bg').classList.remove('open'); }
@@ -877,11 +1010,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!rv || $('screen-review').hidden) return;
     var tag = e.target && e.target.tagName;
     if (tag === 'TEXTAREA' || tag === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
-    if (e.key === 'Escape') { $('rv-notes-panel').hidden = true; rvCloseDrawer(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); rvGo(rv.idx + 1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); rvGo(rv.idx - 1); }
-    else if (e.key === ' ' || e.key.toLowerCase() === 'a') { e.preventDefault(); $('rv-reveal').click(); }
-    else if (e.key.toLowerCase() === 'h') $('rv-hl').click();
+    if (!$('rv-notes-panel').hidden) { if (e.key === 'Escape') $('rv-notes-panel').hidden = true; return; }
+    var k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    if (k === 'Escape') { rvCloseDrawer(); if (rv.hl) rvSetHl(rv.hl); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (!rv.all) $('rv-reveal').click(); }   // show / hide the answer
+    else if (k === 'ArrowRight') { e.preventDefault(); rvGo(rv.idx + 1); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); rvGo(rv.idx - 1); }
+    else if (/^[A-E]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) {        // A–E: the option a student chose
+      var cur = rvQ();
+      if (cur.type !== 'text' && cur.options.some(function (o) { return o.k === k; })) { e.preventDefault(); rvPick(cur.id, k); }
+    }
+    else if (k === 'H' && !rv.ro) rvSetHl(rv.hl ? rv.hl : lastColor);
   });
 
   /* ---------- print / save as PDF: questions with answers, highlights and notes ---------- */
