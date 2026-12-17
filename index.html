@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbxE7WMrg72ySLL-bzw3ZWazOYgndxN3LoRzt3PZqLHIEt2-hPdI09iuDh8PnJD-hM7-/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbwtHvAgGqZHvAKj5usjNw3ffAc3tI_hMVvZwusu2hYijRFTAXoECoqP1MPbT_VmGpWx/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -169,7 +169,68 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   /* No copying, selecting or dragging while the test is running */
   body.examining, body.examining * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* Never print the test */
-  @media print { body * { display: none !important; } body::after { content: 'Printing is not allowed.'; display: block; } }
+  @media print { body:not(.reviewing) * { display: none !important; } body:not(.reviewing)::after { content: 'Printing is not allowed.'; display: block; } }
+  /* ---------- teacher review page ---------- */
+  .rv-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tbtn { border: 1.5px solid var(--line); background: #fff; border-radius: 9px; padding: 6px 11px; cursor: pointer; font-size: .82rem; white-space: nowrap; }
+  .tbtn:hover { border-color: #c9c3b6; }
+  .tbtn[aria-pressed=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  body.reviewing .option { cursor: default; position: relative; overflow: hidden; }
+  body.reviewing .option .otext { flex: 1; }
+  .option .ostat { font-size: .8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .option.correct { border-color: #8cc9a3; background: var(--ok-soft); }
+  .option.correct .letter { background: var(--ok); color: #fff; }
+  .option.correct .otext { font-weight: 600; }
+  .option.correct::after { content: '✓ Correct'; color: var(--ok); font-weight: 600; font-size: .82rem; margin-left: 10px; white-space: nowrap; }
+  .rv-badge { border-radius: 999px; padding: 1px 10px; font-size: .78rem; font-weight: 600; }
+  .rv-badge.g { background: var(--ok-soft); color: var(--ok); } .rv-badge.a { background: var(--warn-soft); color: var(--warn); } .rv-badge.r { background: var(--danger-soft); color: var(--danger); }
+  .rv-answer { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-weight: 600; border: 1.5px solid #8cc9a3; }
+  .rv-typed { margin-top: 12px; display: grid; gap: 5px; }
+  .rv-typed div { display: flex; gap: 10px; align-items: center; font-size: .92rem; }
+  .rv-typed b { min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .rv-typed .ok { color: var(--ok); } .rv-typed .no { color: var(--danger); }
+  .rv-note { margin-top: 20px; }
+  .rv-note label { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); margin-bottom: 5px; }
+  .rv-note textarea, #rv-testnote { width: 100%; min-height: 90px; padding: 10px 12px; border: 1.5px solid #ead9a6; border-radius: 10px; background: #fffbea; font: inherit; font-size: .95em; resize: vertical; line-height: 1.5; }
+  .rv-note textarea:focus, #rv-testnote:focus { outline: none; border-color: var(--warn); }
+  .rv-saved { font-size: .78rem; color: var(--muted); margin-right: auto; }
+  .rv-note .rv-saved { margin: 0 0 0 12px; white-space: nowrap; }
+  .rv-notes-dialog { max-width: 760px; }
+  .rv-transcript { margin: 8px 0 14px; }
+  .rv-transcript .ptext { margin-top: 8px; color: var(--muted); }
+  .hl { background: #ffe066; border-radius: 3px; box-shadow: 0 0 0 1px #ffe066; }
+  body.hl-mode .ptext, body.hl-mode .qtext { cursor: text; }
+  body.hl-mode .hl { cursor: pointer; }
+  body.reviewing .ptext, body.reviewing .qtext { -webkit-user-select: text; user-select: text; }
+  .rv-hint { font-size: .8rem; color: var(--muted); margin-right: 8px; }
+  #rv-missed { margin-top: 18px; font-size: .82rem; }
+  #rv-missed h4 { margin: 0 0 6px; }
+  #rv-missed button { display: flex; width: 100%; justify-content: space-between; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 10px; margin-bottom: 5px; cursor: pointer; font-size: .82rem; }
+  .palette button.heat-g { background: var(--ok-soft); border-color: #8cc9a3; color: var(--ok); font-weight: 600; }
+  .palette button.heat-a { background: var(--warn-soft); border-color: #efd29c; color: var(--warn); font-weight: 600; }
+  .palette button.heat-r { background: var(--danger-soft); border-color: #f3b4ad; color: var(--danger); font-weight: 600; }
+  #rv-qlist, #rv-drawer-bg { display: none; }
+  @media (max-width: 1100px) {
+    #rv-qlist { display: inline-flex; }
+    .side.open ~ #rv-drawer-bg, #rv-drawer-bg.open { display: block; position: fixed; inset: 0; background: rgba(28,35,51,.35); z-index: 76; }
+    .rv-tools .tbtn { padding: 5px 8px; font-size: .75rem; }
+  }
+  #print-area { display: none; }
+  @media print {
+    body.reviewing > * { display: none !important; }
+    body.reviewing #print-area { display: block !important; font-size: 11pt; color: #000; }
+    #print-area h1 { font-size: 16pt; margin: 0 0 4px; }
+    #print-area .pmeta { color: #555; margin-bottom: 12px; }
+    #print-area .pnote { border: 1px solid #c9b25c; background: #fffbea; padding: 8px 10px; border-radius: 6px; margin: 6px 0 12px; white-space: pre-wrap; }
+    #print-area .pinstr { font-style: italic; color: #444; border-left: 3px solid #1f5f8b; padding-left: 8px; margin: 14px 0 6px; }
+    #print-area .ppass { white-space: pre-wrap; line-height: 1.5; margin: 6px 0 10px; }
+    #print-area .pq { break-inside: avoid; margin: 10px 0 12px; }
+    #print-area .pq .qs { white-space: pre-wrap; font-weight: 500; }
+    #print-area .pq .po { margin: 2px 0 2px 18px; }
+    #print-area .pq .po.ok { font-weight: 700; color: #1d6b3d; }
+    #print-area .hl { background: #ffe066; }
+  }
+
 
   /* ---------- phones and tablets ---------- */
   html, body { overscroll-behavior: none; }                     /* no pull-to-refresh */
@@ -323,6 +384,54 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   </footer>
 </section>
 
+<!-- ===================== Teacher: class review (opened from the Sheet) ===================== -->
+<section id="screen-review" hidden>
+  <header class="topbar rv-top">
+    <div class="who"><div class="title" id="rv-title"></div><div class="student" id="rv-sub"></div></div>
+    <div class="spacer"></div>
+    <div class="rv-tools">
+      <button class="tbtn" id="rv-answers" aria-pressed="false" title="Show or hide the correct answers of all questions">✓ All answers</button>
+      <button class="tbtn" id="rv-stats" aria-pressed="false" title="How many students chose each option (no names)">📊 Class results</button>
+      <button class="tbtn" id="rv-hl" aria-pressed="false" title="Select words in the passage or question to highlight them (H)">🖍 Highlight</button>
+      <button class="tbtn" id="rv-testnotes" title="Important points for the whole test">📝 Test notes</button>
+      <button class="tbtn" id="rv-print" title="Print or save as PDF: questions, answers and notes">🖨 Print</button>
+    </div>
+    <div class="sizer" aria-label="Text size"><button id="rv-fs-down" title="Smaller text">A−</button><button id="rv-fs-up" title="Larger text">A+</button></div>
+  </header>
+  <div class="body">
+    <div class="stage" id="rv-stage">
+      <div class="pane passage" id="rv-passage" hidden></div>
+      <div class="pane"><div class="qwrap" id="rv-question"></div></div>
+    </div>
+    <aside class="side" id="rv-side">
+      <div class="drawer-head"><h4>Questions</h4><button id="rv-close" aria-label="Close">✕</button></div>
+      <h4 class="wide-only">Questions</h4>
+      <div class="count" id="rv-count"></div>
+      <div class="palette" id="rv-palette"></div>
+      <div id="rv-missed"></div>
+    </aside>
+    <div id="rv-drawer-bg"></div>
+  </div>
+  <footer class="bottombar">
+    <button class="btn ghost" id="rv-prev"><span class="ico">←</span><span class="lbl">&nbsp;Previous</span></button>
+    <button class="btn ghost" id="rv-qlist"><span class="ico">☰</span><span class="lbl">&nbsp;Questions</span></button>
+    <div class="spacer"></div>
+    <span class="rv-hint" id="rv-hint"></span>
+    <button class="btn warn" id="rv-reveal">Show answer</button>
+    <button class="btn ghost" id="rv-next"><span class="lbl">Next&nbsp;</span><span class="ico">→</span></button>
+  </footer>
+</section>
+
+<div id="rv-notes-panel" class="overlay" hidden>
+  <div class="dialog rv-notes-dialog" role="dialog" aria-labelledby="rv-notes-title">
+    <h2 id="rv-notes-title">Notes for this test</h2>
+    <p style="color:var(--muted);margin-top:-6px">Important points and things to remember: grammar rules, common mistakes, vocabulary… Saved automatically.</p>
+    <textarea id="rv-testnote" rows="12" placeholder="e.g.&#10;• If-clauses type 2: If + past simple, would + verb&#10;• Many students confused 'spread' with 'expand' (Q11)"></textarea>
+    <div class="row"><span class="rv-saved" id="rv-testnote-st"></span><button class="btn" id="rv-notes-close">Done</button></div>
+  </div>
+</div>
+<div id="print-area"></div>
+
 <!-- ===================== 4. Done ===================== -->
 <section id="screen-done" class="center" hidden>
   <div class="card" style="text-align:center">
@@ -375,7 +484,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
   /* ------------------------------------------------------------------ helpers */
   var $ = function (id) { return document.getElementById(id); };
-  function show(id) { ['screen-code', 'screen-info', 'screen-exam', 'screen-done'].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function show(id) { ['screen-code', 'screen-info', 'screen-exam', 'screen-done', 'screen-review'].forEach(function (s) { $(s).hidden = s !== id; }); }
   function err(el, msg) { el.textContent = msg || ''; el.hidden = !msg; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* Teachers may write [u]underline[/u], [b]bold[/b], [i]italic[/i] in questions and passages. */
@@ -485,17 +594,338 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     channel.postMessage({ t: 'hello', from: tabId });
   }
 
+  /* ==================================================================
+     Teacher: class review (chữa bài). Opened with a link made in the Sheet (#review=…).
+     Correct answers, class results without names, highlights, notes per question and for the whole test.
+     ================================================================== */
+  var rv = null;
+  function reviewToken() {
+    var m = location.hash.match(/#review=([a-f0-9]{40})/);
+    if (m) {
+      try { sessionStorage.setItem('eslexam:review', m[1]); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // the link is not left on the projected screen
+      return m[1];
+    }
+    try { return sessionStorage.getItem('eslexam:review'); } catch (e) { return null; }
+  }
+
+  function startReview(token) {
+    show('screen-review');
+    document.body.classList.add('reviewing');
+    $('rv-title').textContent = 'Loading the review…';
+    applyFontSize(load('eslexam:fs') || 18);
+    api('rv_load', { token: token }, 60000).then(function (d) {
+      rv = { token: token, d: d, idx: 0, reveal: {}, all: false, stats: false, hl: false, players: {}, media: {}, timers: {} };
+      $('rv-title').textContent = d.test.title + ' — class review';
+      var st = d.stats;
+      $('rv-sub').textContent = d.test.code + ' · ' + (st.students ? st.students + ' student' + (st.students > 1 ? 's' : '') + ' submitted · average ' + st.averageScore + ' / ' + st.max + ' (' + st.average + '%)' : 'no student has submitted yet');
+      $('rv-testnote').value = d.notes.test || '';
+      rvBuildPalette(); rvRender();
+    }).catch(function (e) {
+      $('rv-title').textContent = 'Review';
+      $('rv-question').innerHTML = '<div class="err"></div>';
+      $('rv-question').firstChild.textContent = e.message;
+      try { sessionStorage.removeItem('eslexam:review'); } catch (x) {}
+    });
+  }
+  function rvQ() { return rv.d.questions[rv.idx]; }
+  function rvPct(id) { var s = rv.d.stats.perQuestion[id]; return s && rv.d.stats.students ? Math.round(s.correct / rv.d.stats.students * 100) : null; }
+  function rvHeat(p) { return p === null ? '' : p >= 70 ? 'g' : p >= 40 ? 'a' : 'r'; }
+  function rvGo(i) { if (!rv || i < 0 || i >= rv.d.questions.length) return; rv.idx = i; rvRender(); rvCloseDrawer(); }
+
+  function rvRender() {
+    var cur = rvQ(), d = rv.d, p = cur.passage ? d.passages[cur.passage] : null;
+    var stage = $('rv-stage'), pp = $('rv-passage'), wrap = $('rv-question');
+    var shown = rv.all || rv.reveal[cur.id];
+    // passage (re-drawn only when it changes, so highlights and audio stay)
+    var compact = p && !String(p.text || '').trim() && !String(p.title || '').trim() && !p.transcript;
+    if (p && !compact) {
+      if (pp.dataset.pid !== cur.passage) {
+        pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0;
+        if (cur.instruction) { var pi = document.createElement('div'); pi.className = 'instr'; pi.textContent = cur.instruction; pp.appendChild(pi); }
+        if (p.title) { var h = document.createElement('h3'); h.innerHTML = rich(p.title); pp.appendChild(h); }
+        if (p.media) pp.appendChild(rvMedia(p.media, 'p:' + cur.passage));
+        if (p.transcript) pp.appendChild(rvTranscript(p.transcript, cur.passage));
+        if (String(p.text || '').trim()) {
+          var pt = document.createElement('div'); pt.className = 'ptext'; pt.dataset.hkey = 'p:' + cur.passage;
+          pt.dataset.html = rvBlanks(rich(p.text), cur.passage);
+          pp.appendChild(pt); rvPaint(pt);
+        }
+      }
+      Array.prototype.forEach.call(pp.querySelectorAll('mark.blank'), function (mk) {
+        mk.classList.toggle('active', mk.dataset.q === cur.id);
+        if (mk.dataset.q === cur.id) scrollIntoPane(mk, pp);
+      });
+      pp.hidden = false; stage.classList.add('with-passage');
+    } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
+
+    wrap.textContent = '';
+    if ((!p || compact) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); }
+    if (compact && p.media) wrap.appendChild(rvMedia(p.media, 'p:' + cur.passage));
+    var num = document.createElement('div'); num.className = 'qnum';
+    num.textContent = 'Question ' + cur.no + ' of ' + d.questions.length;
+    var pct = rvPct(cur.id), st = d.stats.perQuestion[cur.id];
+    if (rv.stats && pct !== null) {
+      var bd = document.createElement('span'); bd.className = 'rv-badge ' + rvHeat(pct);
+      bd.textContent = pct + '% correct · ' + st.correct + ' of ' + d.stats.students; num.appendChild(bd);
+    }
+    wrap.appendChild(num);
+    var qt = document.createElement('p'); qt.className = 'qtext'; qt.dataset.hkey = 'q:' + cur.id; qt.dataset.html = rich(cur.text);
+    wrap.appendChild(qt); rvPaint(qt);
+    if (cur.media) wrap.appendChild(rvMedia(cur.media, 'q:' + cur.id));
+    if (cur.type === 'text') {
+      if (shown) { var an = document.createElement('div'); an.className = 'rv-answer'; an.textContent = '✓ Answer: ' + (cur.answer.join('  /  ') || '(no answer key yet)'); wrap.appendChild(an); }
+      if (rv.stats && st && st.typed.length) {
+        var tl = document.createElement('div'); tl.className = 'rv-typed';
+        var cap = document.createElement('div'); cap.style.color = 'var(--muted)'; cap.textContent = 'What students wrote:'; tl.appendChild(cap);
+        st.typed.forEach(function (t) {
+          if (t[2] && !shown) return;                         // right answers stay hidden until you show the answer
+          var row = document.createElement('div');
+          var n = document.createElement('b'); n.textContent = t[1] + '×';
+          var w = document.createElement('span'); w.className = t[2] ? 'ok' : 'no'; w.textContent = (t[2] ? '✓ ' : '✗ ') + t[0];
+          row.appendChild(n); row.appendChild(w); tl.appendChild(row);
+        });
+        wrap.appendChild(tl);
+      }
+    } else {
+      var opts = document.createElement('div'); opts.className = 'options';
+      cur.options.forEach(function (o) {
+        var row = document.createElement('div'); row.className = 'option' + (shown && cur.answer.indexOf(o.k) >= 0 ? ' correct' : '');
+        var l = document.createElement('span'); l.className = 'letter'; l.textContent = o.k;
+        var t = document.createElement('span'); t.className = 'otext'; t.innerHTML = rich(o.t);
+        row.appendChild(l); row.appendChild(t);
+        if (rv.stats && d.stats.students) {
+          var c = (st && st.counts[o.k]) || 0, pc = Math.round(c / d.stats.students * 100);
+          var s = document.createElement('span'); s.className = 'ostat'; s.textContent = c + ' · ' + pc + '%';
+          row.appendChild(s);
+          var col = shown && cur.answer.indexOf(o.k) >= 0 ? 'rgba(47,125,79,.16)' : 'rgba(31,95,139,.10)';
+          row.style.backgroundImage = 'linear-gradient(to right, ' + col + ' ' + pc + '%, transparent ' + pc + '%)';
+        }
+        opts.appendChild(row);
+      });
+      wrap.appendChild(opts);
+      if (rv.stats && st && d.stats.students > st.answered) {
+        var nb = document.createElement('div'); nb.className = 'ostat'; nb.style.marginTop = '8px';
+        nb.textContent = (d.stats.students - st.answered) + ' student(s) left it blank'; wrap.appendChild(nb);
+      }
+    }
+    wrap.appendChild(rvNoteBox('q:' + cur.id, 'Notes for question ' + cur.no + ': key points, things to remember'));
+    wrap.parentNode.scrollTop = 0;
+    $('rv-reveal').textContent = shown ? 'Hide answer' : 'Show answer';
+    $('rv-reveal').disabled = rv.all;
+    $('rv-prev').disabled = rv.idx === 0;
+    $('rv-next').disabled = rv.idx === d.questions.length - 1;
+    $('rv-hint').textContent = rv.hl ? 'Select words to highlight · click a highlight to remove it' : '';
+    rvPalette();
+  }
+
+  function rvBlanks(html, pid) {
+    var ids = {};
+    rv.d.questions.forEach(function (x) { if (x.passage === pid) ids[x.id] = true; });
+    return html.replace(/\((\d{1,3})\)(\s*(?:_{2,}|…+|\.{4,}))?/g, function (m, n) { return ids[n] ? '<mark class="blank" data-q="' + n + '">' + m + '</mark>' : m; });
+  }
+
+  function rvNoteBox(key, label) {
+    var box = document.createElement('div'); box.className = 'rv-note';
+    var lab = document.createElement('label');
+    var l1 = document.createElement('span'); l1.textContent = '📝 ' + label;
+    var stt = document.createElement('span'); stt.className = 'rv-saved';
+    lab.appendChild(l1); lab.appendChild(stt);
+    var ta = document.createElement('textarea'); ta.className = 'rv-note-input'; ta.value = rv.d.notes[key] || ''; ta.placeholder = 'Type notes for the class here…';
+    ta.rows = Math.max(3, Math.min(10, ta.value.split('\n').length + 1));
+    ta.addEventListener('input', function () { rv.d.notes[key] = ta.value; rvSaveNote(key, ta.value, stt); });
+    box.appendChild(lab); box.appendChild(ta);
+    return box;
+  }
+  function rvSaveNote(key, value, stt) {
+    stt.textContent = 'Saving…';
+    clearTimeout(rv.timers[key]);
+    rv.timers[key] = setTimeout(function () {
+      api('rv_save', { token: rv.token, key: key, note: value }).then(function () { stt.textContent = 'Saved ✓'; rvPalette(); })
+        .catch(function (e) { stt.textContent = e.code === 'NETWORK' ? 'Not saved: check the internet' : e.message; });
+    }, 900);
+  }
+
+  /* ---------- highlighting words in the passage and the question ---------- */
+  function rvPaint(el) {
+    el.innerHTML = el.dataset.html;
+    var ranges = (rv.d.highlights[el.dataset.hkey] || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+    ranges.forEach(function (r) { rvWrap(el, r[0], r[1]); });
+  }
+  function rvWrap(root, start, end) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), pos = 0, nodes = [];
+    while (w.nextNode()) { var n = w.currentNode, len = n.nodeValue.length; if (pos + len > start && pos < end) nodes.push([n, pos]); pos += len; }
+    nodes.forEach(function (x) {
+      var n = x[0], p0 = x[1], s = Math.max(0, start - p0), e = Math.min(n.nodeValue.length, end - p0);
+      if (e <= s) return;
+      var mid = n.splitText(s); mid.splitText(e - s);
+      var span = document.createElement('span'); span.className = 'hl';
+      mid.parentNode.insertBefore(span, mid); span.appendChild(mid);
+    });
+  }
+  function rvOffset(root, node, off) { var r = document.createRange(); r.setStart(root, 0); r.setEnd(node, off); return r.toString().length; }
+  function rvHlContainer(node) { while (node && !(node.dataset && node.dataset.hkey)) node = node.parentNode; return node; }
+  function rvSaveHl(el) {
+    var key = el.dataset.hkey;
+    api('rv_save', { token: rv.token, key: key, highlights: rv.d.highlights[key] || [] }).catch(function () { toast('Highlight not saved: check the internet.'); });
+  }
+  document.addEventListener('mouseup', rvSelect);
+  document.addEventListener('touchend', function () { setTimeout(rvSelect, 50); });
+  function rvSelect(e) {
+    if (!rv || !rv.hl) return;
+    var sel = window.getSelection();
+    if (e && e.target && e.target.classList && e.target.classList.contains('hl') && (!sel || sel.isCollapsed)) {   // click on a highlight: remove it
+      var el0 = rvHlContainer(e.target), at = rvOffset(el0, e.target.firstChild, 0), k0 = el0.dataset.hkey;
+      rv.d.highlights[k0] = (rv.d.highlights[k0] || []).filter(function (r) { return !(at >= r[0] && at < r[1]); });
+      rvPaint(el0); rvSaveHl(el0); return;
+    }
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var rg = sel.getRangeAt(0), el = rvHlContainer(rg.startContainer);
+    if (!el || el !== rvHlContainer(rg.endContainer)) return;
+    var a = rvOffset(el, rg.startContainer, rg.startOffset), b = rvOffset(el, rg.endContainer, rg.endOffset);
+    if (b - a < 1) return;
+    var list = (rv.d.highlights[el.dataset.hkey] || []).concat([[a, b]]).sort(function (x, y) { return x[0] - y[0]; });
+    var merged = [];
+    list.forEach(function (r) { var last = merged[merged.length - 1]; if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice()); });
+    rv.d.highlights[el.dataset.hkey] = merged;
+    sel.removeAllRanges();
+    rvPaint(el); rvSaveHl(el);
+  }
+
+  /* ---------- listening, transcript, pictures ---------- */
+  function rvMediaUrl(url) {
+    if (!/^drive:/.test(url)) return Promise.resolve(url);
+    if (!rv.media[url]) rv.media[url] = api('rv_media', { token: rv.token, id: url.slice(6) }, 120000).then(function (r) {
+      var bin = atob(r.data), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([bytes], { type: r.mime }));
+    });
+    return rv.media[url];
+  }
+  function rvMedia(m, key) {
+    if (rv.players[key]) return rv.players[key];
+    var box = document.createElement('div'); box.className = 'media';
+    if (m.type === 'image') {
+      var img = document.createElement('img'); img.alt = ''; box.appendChild(img);
+      rvMediaUrl(m.url).then(function (u) { img.src = u; });
+    } else {
+      var a = document.createElement('audio'); a.controls = true; a.preload = 'auto'; a.style.width = '100%';
+      box.appendChild(a);
+      rvMediaUrl(m.url).then(function (u) { a.src = u; }, function () { box.textContent = 'The recording could not load.'; });
+    }
+    rv.players[key] = box;
+    return box;
+  }
+  function rvTranscript(text, pid) {
+    var box = document.createElement('div'); box.className = 'rv-transcript';
+    var b = document.createElement('button'); b.className = 'tbtn'; b.textContent = 'Show transcript';
+    var t = document.createElement('div'); t.className = 'ptext'; t.hidden = true; t.dataset.hkey = 'p:' + pid + '-t'; t.dataset.html = rich(text);
+    b.addEventListener('click', function () { t.hidden = !t.hidden; b.textContent = t.hidden ? 'Show transcript' : 'Hide transcript'; });
+    box.appendChild(b); box.appendChild(t); rvPaint(t);
+    return box;
+  }
+
+  /* ---------- question list, most missed, tools ---------- */
+  function rvBuildPalette() {
+    var pal = $('rv-palette'); pal.textContent = '';
+    rv.d.questions.forEach(function (q, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = q.no;
+      b.addEventListener('click', function () { rvGo(i); }); pal.appendChild(b);
+    });
+  }
+  function rvPalette() {
+    var btns = $('rv-palette').children, d = rv.d;
+    d.questions.forEach(function (q, i) {
+      var pct = rvPct(q.id);
+      btns[i].className = (rv.stats ? 'heat-' + rvHeat(pct) + ' ' : '') + (i === rv.idx ? 'current ' : '') + (d.notes['q:' + q.id] ? 'flag' : '');
+      btns[i].title = 'Question ' + q.no + (rv.stats && pct !== null ? ': ' + pct + '% correct' : '') + (d.notes['q:' + q.id] ? ' (has notes)' : '');
+    });
+    $('rv-count').textContent = rv.stats ? 'Colour = % of the class correct' : 'Dot = question has notes';
+    var box = $('rv-missed'); box.textContent = '';
+    if (!rv.stats || !d.stats.students) return;
+    var h = document.createElement('h4'); h.textContent = 'Most missed'; box.appendChild(h);
+    d.questions.map(function (q, i) { return { i: i, q: q, p: rvPct(q.id) }; }).filter(function (x) { return x.p !== null; })
+      .sort(function (a, b) { return a.p - b.p; }).slice(0, 6).forEach(function (x) {
+        var b = document.createElement('button');
+        var l = document.createElement('span'); l.textContent = 'Question ' + x.q.no;
+        var r = document.createElement('span'); r.className = 'rv-badge ' + rvHeat(x.p); r.textContent = x.p + '%';
+        b.appendChild(l); b.appendChild(r); b.addEventListener('click', function () { rvGo(x.i); });
+        box.appendChild(b);
+      });
+  }
+  function rvToggle(btn, prop) { rv[prop] = !rv[prop]; $(btn).setAttribute('aria-pressed', rv[prop] ? 'true' : 'false'); }
+  $('rv-answers').addEventListener('click', function () { if (!rv) return; rvToggle('rv-answers', 'all'); rv.reveal = {}; rvRender(); });
+  $('rv-stats').addEventListener('click', function () {
+    if (!rv) return;
+    if (!rv.d.stats.students) return toast('No student has submitted this test yet.');
+    rvToggle('rv-stats', 'stats'); rvRender();
+  });
+  $('rv-hl').addEventListener('click', function () { if (!rv) return; rvToggle('rv-hl', 'hl'); document.body.classList.toggle('hl-mode', rv.hl); rvRender(); });
+  $('rv-reveal').addEventListener('click', function () { if (!rv) return; var id = rvQ().id; rv.reveal[id] = !rv.reveal[id]; rvRender(); });
+  $('rv-prev').addEventListener('click', function () { if (rv) rvGo(rv.idx - 1); });
+  $('rv-next').addEventListener('click', function () { if (rv) rvGo(rv.idx + 1); });
+  $('rv-testnotes').addEventListener('click', function () { $('rv-notes-panel').hidden = false; $('rv-testnote').focus(); });
+  $('rv-notes-close').addEventListener('click', function () { $('rv-notes-panel').hidden = true; });
+  $('rv-testnote').addEventListener('input', function () { if (!rv) return; rv.d.notes.test = this.value; rvSaveNote('test', this.value, $('rv-testnote-st')); });
+  $('rv-fs-down').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 18) - 1); });
+  $('rv-fs-up').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 18) + 1); });
+  function rvCloseDrawer() { $('rv-side').classList.remove('open'); $('rv-drawer-bg').classList.remove('open'); }
+  $('rv-qlist').addEventListener('click', function () { $('rv-side').classList.add('open'); $('rv-drawer-bg').classList.add('open'); });
+  $('rv-close').addEventListener('click', rvCloseDrawer);
+  $('rv-drawer-bg').addEventListener('click', rvCloseDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (!rv || $('screen-review').hidden) return;
+    var tag = e.target && e.target.tagName;
+    if (tag === 'TEXTAREA' || tag === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+    if (e.key === 'Escape') { $('rv-notes-panel').hidden = true; rvCloseDrawer(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); rvGo(rv.idx + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); rvGo(rv.idx - 1); }
+    else if (e.key === ' ' || e.key.toLowerCase() === 'a') { e.preventDefault(); $('rv-reveal').click(); }
+    else if (e.key.toLowerCase() === 'h') $('rv-hl').click();
+  });
+
+  /* ---------- print / save as PDF: questions with answers, highlights and notes ---------- */
+  $('rv-print').addEventListener('click', function () {
+    if (!rv) return;
+    var d = rv.d, area = $('print-area'); area.textContent = '';
+    function add(tag, cls, html, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; if (text !== undefined) e.textContent = text; area.appendChild(e); return e; }
+    function painted(html, key) { var t = document.createElement('div'); t.dataset.html = html; t.dataset.hkey = key; rvPaint(t); return t.innerHTML; }
+    add('h1', '', undefined, d.test.title + ' — answers and notes');
+    add('div', 'pmeta', undefined, d.test.code + (d.stats.students ? ' · ' + d.stats.students + ' students · average ' + d.stats.average + '%' : ''));
+    if (d.notes.test) add('div', 'pnote', undefined, d.notes.test);
+    var lastI = null, lastP = null;
+    d.questions.forEach(function (q) {
+      if (q.instruction && q.instruction !== lastI) add('div', 'pinstr', undefined, q.instruction);
+      lastI = q.instruction;
+      if (q.passage && q.passage !== lastP) {
+        var p = d.passages[q.passage];
+        if (p && p.title) add('div', '', '<b>' + rich(p.title) + '</b>');
+        if (p && String(p.text || '').trim()) add('div', 'ppass', painted(rich(p.text), 'p:' + q.passage));
+        if (p && p.transcript && !String(p.text || '').trim()) add('div', 'ppass', '<i>Transcript:</i>\n' + painted(rich(p.transcript), 'p:' + q.passage + '-t'));
+      }
+      lastP = q.passage;
+      var box = document.createElement('div'); box.className = 'pq'; area.appendChild(box);
+      var st = document.createElement('div'); st.className = 'qs'; st.innerHTML = '<b>' + q.no + '.</b> ' + painted(rich(q.text), 'q:' + q.id); box.appendChild(st);
+      if (q.type === 'text') { var t = document.createElement('div'); t.className = 'po ok'; t.textContent = '✓ ' + q.answer.join(' / '); box.appendChild(t); }
+      q.options.forEach(function (o) { var r = document.createElement('div'); var ok = q.answer.indexOf(o.k) >= 0; r.className = 'po' + (ok ? ' ok' : ''); r.innerHTML = (ok ? '✓ ' : '') + o.k + '. ' + rich(o.t); box.appendChild(r); });
+      if (d.notes['q:' + q.id]) { var n = document.createElement('div'); n.className = 'pnote'; n.textContent = d.notes['q:' + q.id]; box.appendChild(n); }
+    });
+    setTimeout(function () { window.print(); }, 100);
+  });
+
   /* ------------------------------------------------------------------ 1. code */
   var params = new URLSearchParams(location.search);
   if (params.get('code')) $('code-input').value = params.get('code').toUpperCase().slice(0, 20);
   if (!apiReady()) err($('code-err'), 'Setup needed: open index.html and paste your Google Apps Script Web app URL into API_URL.');
+  var rvTok = reviewToken();
+  if (rvTok) startReview(rvTok);
 
   $('code-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var code = $('code-input').value.trim().toUpperCase();
     if (!code) return err($('code-err'), 'Please enter the test code.');
     var btn = $('code-btn'); btn.disabled = true; btn.textContent = 'Checking…'; err($('code-err'));
-    api('check', { code: code }).then(function (r) {
+    api('check', { code: code, site: location.origin + location.pathname }).then(function (r) {
       state.info = r; state.code = code; renderInfo();
     }).catch(function (e) {
       if (e.code !== 'NETWORK') return err($('code-err'), e.message);
