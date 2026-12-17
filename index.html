@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbwMLIG8wB043JN68c5IN8ZDVjVV3_LSh6w2i1eS9AeiyWU_W4pjlUaaFoiEy0e0AQDU/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbxd8hL0V0SgCuWzVpzC4ahRHVgnzEthvFThA-EFCAo1tTPn8lKPKUCnyLt3lc4Nl-Cr/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -56,6 +56,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
   .btn.ghost:hover { background: #faf9f6; }
   .btn.warn { background: var(--warn-soft); color: var(--warn); border: 1.5px solid #efd8b0; }
+  .idfield { margin: 14px 0; }
+  .idfield > label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+  .idrow { display: flex; gap: 8px; align-items: stretch; }
+  .idrow input { flex: 1; min-width: 0; }
+  .idrow .btn { padding: 0 26px; flex: none; }
+  .who { margin: 4px 0 10px; padding: 14px 16px; border-radius: 12px; background: var(--ok-soft); border: 1.5px solid #8cc9a3; }
+  .who-name { font-size: 1.35rem; font-weight: 600; color: var(--ok); }
+  .who-name::before { content: '✓ '; }
+  .who-sub { font-size: .85rem; color: var(--muted); margin-top: 2px; }
   .err { color: var(--danger); background: var(--danger-soft); border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: .92rem; white-space: pre-line; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 4px; }
   .chip { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
@@ -374,7 +383,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="instructions" id="info-instr" hidden></div>
 
     <h2>Your details</h2>
-    <label class="field"><span>Student ID</span><input id="f-id" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+    <div class="idfield"><label for="f-id">Student ID</label>
+      <div class="idrow"><input id="f-id" type="text" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="go"><button class="btn primary" id="who-btn" type="button" hidden>Check</button></div>
+    </div>
+    <div class="who" id="who-box" hidden>
+      <div class="who-name" id="who-name"></div>
+      <div class="who-sub" id="who-sub"></div>
+    </div>
     <label class="field" id="name-field"><span>Full name</span><input id="f-name" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
     <label class="field" id="pin-field" hidden><span>PIN</span><input id="f-pin" type="password" maxlength="20" autocomplete="off"></label>
 
@@ -1172,12 +1187,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var c = document.createElement('span'); c.className = 'chip'; c.textContent = s; meta.appendChild(c);
     });
     $('info-instr').textContent = t.instructions; $('info-instr').hidden = !t.instructions;
-    $('pin-field').hidden = !state.info.needsPin;
+    state.who = null;
+    $('who-btn').hidden = !state.info.roster;
+    $('who-box').hidden = true;
+    $('pin-field').hidden = true;
+    $('f-id').placeholder = state.info.roster ? 'Type your Student ID, then press Check' : '';
     $('rule-typed').hidden = !state.info.typedCount;
     $('rule-audio').hidden = !state.info.hasAudio;
     $('rule-mobile').hidden = deviceKind() === 'computer';
     $('start-btn').textContent = startLabel();
-    $('name-field').hidden = state.info.needsPin;
+    $('name-field').hidden = !!state.info.roster;      // with a student list, the name comes from the list
     $('rule-max').textContent = t.maxWarnings > 0
       ? 'After ' + t.maxWarnings + ' warning' + (t.maxWarnings > 1 ? 's' : '') + ', your test is submitted automatically.'
       : 'All warnings are recorded for your teacher.';
@@ -1211,7 +1230,33 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     });
     updateStart();
   }
-  function updateStart() { $('start-btn').disabled = !(checksOk && $('agree').checked); }
+  function updateStart() { $('start-btn').disabled = !(checksOk && $('agree').checked && (!state.info || !state.info.roster || state.who)); }
+
+  /* Student list: "Check" shows the student's full name from the list, so nobody has to type it */
+  function whoCheck() {
+    var id = $('f-id').value.trim(), btn = $('who-btn');
+    err($('info-err'));
+    if (!id) return err($('info-err'), 'Please type your Student ID.');
+    btn.disabled = true; btn.textContent = 'Checking…';
+    api('who', { code: state.code, studentId: id }).then(function (r) {
+      if (!r.roster) { state.info.roster = false; renderInfo(); return; }
+      state.who = r;
+      $('who-name').textContent = r.name;
+      $('who-sub').textContent = 'Student ID ' + r.id + (r.resume ? ' · You started this test before: it will continue where you left off.' : '') + ' · Not you? Check your ID.';
+      $('who-box').hidden = false;
+      $('pin-field').hidden = !r.needsPin;
+      if (r.needsPin) $('f-pin').focus();
+    }).catch(function (e) {
+      state.who = null; $('who-box').hidden = true; $('pin-field').hidden = true;
+      err($('info-err'), e.message);
+    }).then(function () { btn.disabled = false; btn.textContent = 'Check'; updateStart(); });
+  }
+  $('who-btn').addEventListener('click', whoCheck);
+  $('f-id').addEventListener('keydown', function (e) { if (e.key === 'Enter' && state.info && state.info.roster) { e.preventDefault(); whoCheck(); } });
+  $('f-id').addEventListener('input', function () {
+    if (!state.who) return;
+    state.who = null; $('who-box').hidden = true; $('pin-field').hidden = true; $('f-pin').value = ''; updateStart();
+  });
   $('agree').addEventListener('change', updateStart);
   if (screen.addEventListener) { try { screen.addEventListener('change', function () { if (!state.active && !$('screen-info').hidden) runChecks(); }); } catch (e) {} }
 
@@ -1219,8 +1264,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var id = $('f-id').value.trim(), name = $('f-name').value.trim(), pin = $('f-pin').value.trim();
     err($('info-err'));
     if (!id) return err($('info-err'), 'Please enter your student ID.');
-    if (!state.info.needsPin && name.length < 2) return err($('info-err'), 'Please enter your full name.');
-    if (state.info.needsPin && !pin) return err($('info-err'), 'Please enter your PIN.');
+    if (state.info.roster) {
+      if (!state.who) return err($('info-err'), 'Type your Student ID and press Check first.');
+      id = state.who.id; name = state.who.name;
+      if (state.who.needsPin && !pin) return err($('info-err'), 'Please enter your PIN.');
+    } else if (name.length < 2) return err($('info-err'), 'Please enter your full name.');
     runChecks(); if (!checksOk) return;
     var btn = this;
     // Full screen must be requested directly inside the click. iPhones cannot do it: there, leaving is still detected.
