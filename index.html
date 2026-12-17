@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex, nofollow">
+<title>Secure English Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   SETTINGS: paste your Google Apps Script Web app URL between the quotes.
+   ===================================================================== */
+var API_URL = 'https://script.google.com/macros/s/AKfycbxVLNmXW8dPPof1at8w6h2h6mVdUZm25K55x7fCXulwUodj_RB7ZzvRE-43jKoaKvc/exec';
+var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
+</script>
+<style>
+  :root {
+    --ink: #1c2333; --muted: #5d667a; --paper: #f4f2ec; --card: #ffffff; --line: #e2ded4;
+    --accent: #1f5f8b; --accent-ink: #ffffff; --accent-soft: #e5eff7;
+    --ok: #2f7d4f; --ok-soft: #e3f2e8; --warn: #a8670f; --warn-soft: #fbf0dc;
+    --danger: #b42318; --danger-soft: #fde8e6;
+    --fs: 17px; --radius: 12px;
+    --font: 'Lexend', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--font); font-size: var(--fs); color: var(--ink); background: var(--paper); line-height: 1.55; }
+  button, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ---------- entry screens ---------- */
+  .center { min-height: 100%; display: grid; place-items: center; padding: 32px 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 36px 40px; width: 100%; max-width: 560px;
+          box-shadow: 0 1px 2px rgba(28,35,51,.04), 0 12px 32px rgba(28,35,51,.06); }
+  .card.wide { max-width: 760px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 18px; }
+  .brand svg { color: var(--accent); }
+  h1 { font-size: 1.6rem; font-weight: 600; margin: 0 0 6px; line-height: 1.25; }
+  h2 { font-size: 1.05rem; font-weight: 600; margin: 26px 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  label.field { display: block; margin: 14px 0; }
+  label.field span { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+  input[type=text], input[type=password] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; outline: none; transition: border-color .15s; }
+  input[type=text]:focus, input[type=password]:focus { border-color: var(--accent); }
+  #code-input { font-size: 1.4rem; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; padding: 12px 22px; cursor: pointer;
+         background: var(--accent); color: var(--accent-ink); font-weight: 500; transition: filter .15s, opacity .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .btn.block { width: 100%; padding: 14px; margin-top: 8px; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.ghost:hover { background: #faf9f6; }
+  .btn.warn { background: var(--warn-soft); color: var(--warn); border: 1.5px solid #efd8b0; }
+  .err { color: var(--danger); background: var(--danger-soft); border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: .92rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 4px; }
+  .chip { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
+  .instructions { background: #faf9f6; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; white-space: pre-wrap; margin-top: 14px; }
+  ul.rules { margin: 0; padding-left: 20px; color: var(--ink); }
+  ul.rules li { margin: 6px 0; }
+  ul.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  ul.checks li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; }
+  ul.checks .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; margin-top: 2px; }
+  ul.checks .pass .dot { background: var(--ok-soft); color: var(--ok); }
+  ul.checks .fail .dot { background: var(--danger-soft); color: var(--danger); }
+  ul.checks .fail { color: var(--danger); }
+  .agree { display: flex; gap: 10px; align-items: flex-start; margin: 20px 0 6px; cursor: pointer; }
+  .agree input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--accent); }
+  .fineprint { color: var(--muted); font-size: .8rem; margin-top: 18px; }
+
+  /* ---------- exam ---------- */
+  #screen-exam { height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
+  .topbar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .topbar .who { min-width: 0; }
+  .topbar .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .student { color: var(--muted); font-size: .82rem; }
+  .spacer { flex: 1; }
+  .pill { border-radius: 999px; padding: 4px 12px; font-size: .82rem; white-space: nowrap; }
+  .pill.save { color: var(--muted); }
+  .pill.save.offline { background: var(--danger-soft); color: var(--danger); }
+  .pill.warns { background: var(--warn-soft); color: var(--warn); }
+  .pill.warns.zero { background: #f1efe9; color: var(--muted); }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; padding: 6px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); min-width: 92px; text-align: center; }
+  .timer.low { background: var(--warn-soft); color: var(--warn); }
+  .timer.critical { background: var(--danger-soft); color: var(--danger); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .6; } }
+  .sizer { display: flex; gap: 4px; }
+  .sizer button { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 34px; height: 32px; cursor: pointer; font-size: .85rem; }
+
+  .body { display: grid; grid-template-columns: 1fr 232px; min-height: 0; }
+  .stage { display: grid; grid-template-columns: 1fr; min-height: 0; overflow: hidden; }
+  .stage.with-passage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pane { overflow-y: auto; padding: 28px 36px 40px; }
+  .passage { background: #fbfaf7; border-right: 1px solid var(--line); }
+  .passage h3 { margin: 0 0 12px; font-size: 1.05rem; }
+  .passage .ptext { white-space: pre-wrap; line-height: 1.75; }
+  .qwrap { max-width: 760px; margin: 0 auto; width: 100%; }
+  .instr { font-style: italic; color: var(--muted); font-size: .9em; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 0 0 18px; }
+  mark.blank { background: #f1efe9; color: inherit; border-radius: 4px; padding: 0 3px; cursor: pointer; transition: background .2s; white-space: nowrap; }
+  mark.blank.answered { background: var(--accent-soft); }
+  mark.blank.active { background: #ffe9a8; box-shadow: 0 0 0 2px #f2c94c; }
+  .qnum { color: var(--muted); font-size: .85rem; letter-spacing: .03em; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; }
+  .qnum .flagged { color: var(--warn); background: var(--warn-soft); padding: 1px 8px; border-radius: 999px; font-size: .78rem; }
+  .qtext { font-size: 1.15em; font-weight: 500; white-space: pre-wrap; margin: 0 0 22px; }
+  .media { margin: 0 0 20px; }
+  .media img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--line); display: block; -webkit-user-drag: none; }
+  .options { display: grid; gap: 10px; }
+  .option { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; padding: 14px 16px; background: var(--card);
+            border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; transition: border-color .12s, background .12s; }
+  .option:hover { border-color: #c9c3b6; }
+  .option .letter { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: .9rem;
+                    background: #f1efe9; color: var(--muted); transition: inherit; }
+  .option[aria-checked=true] { border-color: var(--accent); background: var(--accent-soft); }
+  .option[aria-checked=true] .letter { background: var(--accent); color: #fff; }
+  .clear { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: .85rem; margin-top: 14px; padding: 0; }
+  .audio { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .audio .play { flex: none; }
+  .audio .bar { flex: 1; height: 6px; background: #ece9e1; border-radius: 99px; overflow: hidden; }
+  .audio .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
+  .audio .left { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+  .audio audio { width: 100%; }
+
+  .side { border-left: 1px solid var(--line); background: var(--card); padding: 18px 16px; overflow-y: auto; }
+  .side h4 { margin: 0 0 4px; font-size: .9rem; }
+  .side .count { color: var(--muted); font-size: .82rem; margin-bottom: 12px; }
+  .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .palette button { position: relative; aspect-ratio: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; font-size: .82rem; padding: 0; }
+  .palette button.answered { background: var(--accent-soft); border-color: #bcd3e6; color: var(--accent); font-weight: 600; }
+  .palette button.current { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+  .palette button.flag::after { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+  .legend { display: grid; gap: 6px; margin-top: 16px; font-size: .78rem; color: var(--muted); }
+  .legend span { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; border: 1.5px solid var(--line); }
+  .legend .a { background: var(--accent-soft); border-color: #bcd3e6; }
+  .legend .f { background: var(--warn); border-color: var(--warn); border-radius: 50%; }
+
+  .bottombar { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--card); border-top: 1px solid var(--line); }
+
+  /* ---------- overlays ---------- */
+  .overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; }
+  #shield { z-index: 80; background: #1c2333; color: #c8cfdc; text-align: center; font-size: 1.1rem; }
+  #lock { z-index: 90; background: rgba(28,35,51,.92); }
+  #review { z-index: 70; background: rgba(28,35,51,.55); }
+  .dialog { background: var(--card); border-radius: 18px; padding: 30px 32px; max-width: 520px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .dialog h2 { margin-top: 0; font-size: 1.3rem; }
+  .dialog .icon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--danger-soft); color: var(--danger); margin-bottom: 14px; }
+  .dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .jump button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 2px 10px; cursor: pointer; font-size: .85rem; }
+  #watermark { position: fixed; inset: 0; z-index: 60; pointer-events: none; background-repeat: repeat; }
+  #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px;
+           z-index: 95; font-size: .92rem; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: 90vw; }
+  .score { font-size: 2.6rem; font-weight: 600; color: var(--accent); margin: 10px 0 0; }
+  .spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* No copying, selecting or dragging while the test is running */
+  body.examining, body.examining * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* Never print the test */
+  @media print { body * { display: none !important; } body::after { content: 'Printing is not allowed.'; display: block; } }
+
+  @media (max-width: 980px) {
+    .body { grid-template-columns: 1fr; }
+    .side { display: none; }
+    .stage.with-passage { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
+    .passage { border-right: 0; border-bottom: 1px solid var(--line); }
+    .pane { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== 1. Test code ===================== -->
+<section id="screen-code" class="center">
+  <div class="card">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure test</div>
+    <h1>Enter your test code</h1>
+    <p class="sub">Your teacher will give you this code.</p>
+    <form id="code-form" autocomplete="off">
+      <input id="code-input" type="text" maxlength="20" placeholder="e.g. UNIT5" spellcheck="false" aria-label="Test code">
+      <button class="btn block" id="code-btn" type="submit">Continue</button>
+    </form>
+    <div class="err" id="code-err" hidden></div>
+  </div>
+</section>
+
+<!-- ===================== 2. Details, rules, checks ===================== -->
+<section id="screen-info" class="center" hidden>
+  <div class="card wide">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure test</div>
+    <h1 id="info-title"></h1>
+    <div class="meta" id="info-meta"></div>
+    <div class="instructions" id="info-instr" hidden></div>
+
+    <h2>Your details</h2>
+    <label class="field"><span>Student ID</span><input id="f-id" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+    <label class="field" id="name-field"><span>Full name</span><input id="f-name" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
+    <label class="field" id="pin-field" hidden><span>PIN</span><input id="f-pin" type="password" maxlength="20" autocomplete="off"></label>
+
+    <h2>Test rules</h2>
+    <ul class="rules">
+      <li>The test runs in <b>full screen</b>. Stay in full screen until you submit.</li>
+      <li>Do not switch tabs, open other windows or apps, or click outside the test. Each time you leave, you get a <b>warning</b> and your teacher sees it.</li>
+      <li id="rule-max"></li>
+      <li>Screenshots, copying, printing and translation tools are not allowed. Your name is shown on the screen.</li>
+      <li>Your answers save automatically. If your computer crashes, open this page again and enter the same details. The timer does not stop.</li>
+    </ul>
+
+    <h2>Computer check</h2>
+    <ul class="checks" id="checks"></ul>
+
+    <label class="agree"><input type="checkbox" id="agree"><span>I understand the rules. I will do this test by myself, without help, notes, or other devices.</span></label>
+    <button class="btn block" id="start-btn" disabled>Start test in full screen</button>
+    <div class="err" id="info-err" hidden></div>
+    <p class="fineprint">Use Google Chrome or Microsoft Edge on a laptop or desktop computer. Close other programs before you start.</p>
+  </div>
+</section>
+
+<!-- ===================== 3. Exam ===================== -->
+<section id="screen-exam" hidden>
+  <header class="topbar">
+    <div class="who"><div class="title" id="x-title"></div><div class="student" id="x-student"></div></div>
+    <div class="spacer"></div>
+    <span class="pill save" id="x-save">All answers saved</span>
+    <span class="pill warns zero" id="x-warns">0 warnings</span>
+    <div class="sizer" aria-label="Text size"><button id="fs-down" title="Smaller text">A−</button><button id="fs-up" title="Larger text">A+</button></div>
+    <div class="timer" id="x-timer">--:--</div>
+  </header>
+  <div class="body">
+    <div class="stage" id="x-stage">
+      <div class="pane passage" id="x-passage" hidden></div>
+      <div class="pane"><div class="qwrap" id="x-question"></div></div>
+    </div>
+    <aside class="side">
+      <h4>Questions</h4>
+      <div class="count" id="x-count"></div>
+      <div class="palette" id="x-palette"></div>
+      <div class="legend"><div><span class="a"></span>Answered</div><div><span></span>Not answered</div><div><span class="f"></span>Marked for review</div></div>
+    </aside>
+  </div>
+  <footer class="bottombar">
+    <button class="btn ghost" id="x-prev">← Previous</button>
+    <button class="btn warn" id="x-flag">Mark for review</button>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="x-next">Next →</button>
+    <button class="btn" id="x-finish">Finish test</button>
+  </footer>
+</section>
+
+<!-- ===================== 4. Done ===================== -->
+<section id="screen-done" class="center" hidden>
+  <div class="card" style="text-align:center">
+    <div class="brand" style="justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Finished</div>
+    <h1 id="done-title">Your test has been submitted</h1>
+    <p class="sub" id="done-msg"></p>
+    <div class="score" id="done-score" hidden></div>
+    <p class="fineprint">You can close this window now.</p>
+  </div>
+</section>
+
+<!-- ===================== Overlays ===================== -->
+<div id="shield" class="overlay" hidden><div>The test is hidden while this window is not active.<br><small>Click here to come back.</small></div></div>
+
+<div id="lock" class="overlay" hidden>
+  <div class="dialog" role="alertdialog" aria-labelledby="lock-title">
+    <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+    <h2 id="lock-title">You left the test</h2>
+    <p id="lock-msg"></p>
+    <p id="lock-count" style="font-weight:600"></p>
+    <div class="row"><button class="btn" id="lock-btn">Return to the test</button></div>
+    <div class="err" id="lock-err" hidden></div>
+  </div>
+</div>
+
+<div id="review" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-labelledby="review-title">
+    <h2 id="review-title">Submit your test?</h2>
+    <p id="review-summary"></p>
+    <div id="review-unanswered"></div>
+    <div id="review-flagged"></div>
+    <p style="color:var(--muted);font-size:.9rem">After you submit, you cannot change your answers.</p>
+    <div class="row"><button class="btn ghost" id="review-back">Keep working</button><button class="btn" id="review-submit">Submit test</button></div>
+  </div>
+</div>
+
+<div id="watermark" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ helpers */
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id) { ['screen-code', 'screen-info', 'screen-exam', 'screen-done'].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function err(el, msg) { el.textContent = msg || ''; el.hidden = !msg; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* Teachers may write [u]underline[/u], [b]bold[/b], [i]italic[/i] in questions and passages. */
+  function rich(s) {
+    return esc(s).replace(/\[u\]([\s\S]*?)\[\/u\]/g, '<u>$1</u>').replace(/\[b\]([\s\S]*?)\[\/b\]/g, '<b>$1</b>').replace(/\[i\]([\s\S]*?)\[\/i\]/g, '<i>$1</i>');
+  }
+  var toastTimer;
+  function toast(msg, ms) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, ms || 4000);
+  }
+  function apiReady() { return /^https?:\/\/\S+$/.test(API_URL); }
+  function now() { return Date.now() + state.offset; }
+  function store(k, v) { try { if (v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+
+  function api(action, data) {
+    if (!apiReady()) return Promise.reject(Object.assign(new Error('This website is not connected to the teacher\'s Google Sheet yet (API_URL is missing).'), { code: 'NO_API' }));
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    var body = Object.assign({ action: action }, data || {});
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            redirect: 'follow', signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        clearTimeout(timer);
+        if (!j.ok) throw Object.assign(new Error(j.error || 'Server error'), { code: j.code || 'ERROR', server: true });
+        return j;
+      }, function (e) {
+        clearTimeout(timer);
+        if (e && e.server) throw e;
+        throw Object.assign(new Error('Cannot reach the server. Check your internet connection and try again.'), { code: 'NETWORK' });
+      });
+  }
+
+  function clientInfo() {
+    var ua = navigator.userAgent, b = 'Other';
+    if (/coc_coc/i.test(ua)) b = 'Coc Coc'; else if (/Edg\//.test(ua)) b = 'Edge'; else if (/OPR\//.test(ua)) b = 'Opera'; else if (/Chrome\//.test(ua)) b = 'Chrome';
+    else if (/Firefox\//.test(ua)) b = 'Firefox'; else if (/Safari\//.test(ua)) b = 'Safari';
+    var m = ua.match(/(Edg|Chrome|Firefox|Version)\/(\d+)/); if (m) b += ' ' + m[2];
+    var os = /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
+    return { browser: b, os: os, screen: screen.width + 'x' + screen.height + (screen.isExtended ? ' +extra screen' : ''), lang: navigator.language || '' };
+  }
+
+  /* ------------------------------------------------------------------ state */
+  var state = {
+    info: null, code: '', token: null, test: null, student: null, questions: [], passages: {},
+    answers: {}, flags: {}, audioPlays: {}, idx: 0, deadline: 0, offset: 0,
+    warnings: 0, active: false, finished: false, inEpisode: false, submitting: false,
+    baseline: null, lastLog: {}, pendingEvents: [], backupKey: ''
+  };
+  var timers = [];
+
+  /* ------------------------------------------------------------------ one-tab guard */
+  var tabId = Math.random().toString(36).slice(2);
+  var channel = window.BroadcastChannel ? new BroadcastChannel('esl-secure-exam') : null;
+  var otherTabOpen = false;
+  if (channel) {
+    channel.onmessage = function (e) {
+      var d = e.data || {};
+      if (d.from === tabId) return;
+      if (d.t === 'hello' && state.active) { channel.postMessage({ t: 'busy', from: tabId }); violation('SECOND_TAB', 'The test page was opened in another tab.'); }
+      if (d.t === 'busy' || d.t === 'started') otherTabOpen = true;
+    };
+    channel.postMessage({ t: 'hello', from: tabId });
+  }
+
+  /* ------------------------------------------------------------------ 1. code */
+  var params = new URLSearchParams(location.search);
+  if (params.get('code')) $('code-input').value = params.get('code').toUpperCase().slice(0, 20);
+  if (!apiReady()) err($('code-err'), 'Setup needed: open index.html and paste your Google Apps Script Web app URL into API_URL.');
+
+  $('code-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('code-input').value.trim().toUpperCase();
+    if (!code) return err($('code-err'), 'Please enter the test code.');
+    var btn = $('code-btn'); btn.disabled = true; btn.textContent = 'Checking…'; err($('code-err'));
+    api('check', { code: code }).then(function (r) {
+      state.info = r; state.code = code; renderInfo();
+    }).catch(function (e) { err($('code-err'), e.message); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Continue'; });
+  });
+
+  /* ------------------------------------------------------------------ 2. info + checks */
+  function renderInfo() {
+    var t = state.info.test;
+    $('info-title').textContent = t.title;
+    var meta = $('info-meta'); meta.textContent = '';
+    [t.durationMinutes + ' minutes', state.info.questionCount + ' questions'].forEach(function (s) {
+      var c = document.createElement('span'); c.className = 'chip'; c.textContent = s; meta.appendChild(c);
+    });
+    $('info-instr').textContent = t.instructions; $('info-instr').hidden = !t.instructions;
+    $('pin-field').hidden = !state.info.needsPin;
+    $('name-field').hidden = state.info.needsPin;
+    $('rule-max').textContent = t.maxWarnings > 0
+      ? 'After ' + t.maxWarnings + ' warning' + (t.maxWarnings > 1 ? 's' : '') + ', your test is submitted automatically.'
+      : 'All warnings are recorded for your teacher.';
+    var saved = load('eslexam:lastId'); if (saved && !$('f-id').value) $('f-id').value = saved;
+    show('screen-info');
+    runChecks();
+  }
+
+  var checksOk = false;
+  function runChecks() {
+    var list = $('checks'); list.textContent = '';
+    var fine = matchMedia('(any-pointer: fine)').matches;
+    var fsOk = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+    var results = [
+      [fine, 'Laptop or desktop computer', 'Phones and tablets cannot be used for this test.'],
+      [fsOk, 'Full screen is supported', 'This browser cannot go full screen. Please use Chrome or Edge.'],
+      [!(BLOCK_MULTIPLE_SCREENS && screen.isExtended === true), 'Only one screen connected', 'Please disconnect your second monitor or projector, then reload this page.'],
+      [!otherTabOpen, 'Test is not open in another tab', 'The test is already open in another tab. Close it first.'],
+      [!isTranslated(), 'Page is not translated', 'Turn off browser translation and reload the page.']
+    ];
+    checksOk = results.every(function (r) { return r[0]; });
+    results.forEach(function (r) {
+      var li = document.createElement('li'); li.className = r[0] ? 'pass' : 'fail';
+      var d = document.createElement('span'); d.className = 'dot'; d.textContent = r[0] ? '✓' : '✕';
+      var s = document.createElement('span'); s.textContent = r[0] ? r[1] : r[2];
+      li.appendChild(d); li.appendChild(s); list.appendChild(li);
+    });
+    updateStart();
+  }
+  function updateStart() { $('start-btn').disabled = !(checksOk && $('agree').checked); }
+  $('agree').addEventListener('change', updateStart);
+  if (screen.addEventListener) { try { screen.addEventListener('change', function () { if (!state.active && !$('screen-info').hidden) runChecks(); }); } catch (e) {} }
+
+  $('start-btn').addEventListener('click', function () {
+    var id = $('f-id').value.trim(), name = $('f-name').value.trim(), pin = $('f-pin').value.trim();
+    err($('info-err'));
+    if (!id) return err($('info-err'), 'Please enter your student ID.');
+    if (!state.info.needsPin && name.length < 2) return err($('info-err'), 'Please enter your full name.');
+    if (state.info.needsPin && !pin) return err($('info-err'), 'Please enter your PIN.');
+    runChecks(); if (!checksOk) return;
+    var btn = this;
+    // Full screen must be requested directly inside the click.
+    var fs;
+    try { fs = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { fs = Promise.reject(e); }
+    Promise.resolve(fs).then(function () {
+      lockKeys();
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Starting…';
+      store('eslexam:lastId', id);
+      return api('start', { code: state.code, studentId: id, name: name, pin: pin, client: clientInfo() });
+    }, function () {
+      throw new Error('Full screen was blocked. Please allow full screen and try again.');
+    }).then(beginExam).catch(function (e) {
+      exitFullscreen();
+      err($('info-err'), e.message);
+      btn.textContent = 'Start test in full screen'; updateStart();
+    });
+  });
+
+  /* ------------------------------------------------------------------ 3. exam */
+  function beginExam(r) {
+    state.token = r.token; state.test = r.test; state.student = r.student;
+    state.questions = r.questions; state.passages = r.passages || {};
+    state.deadline = r.deadline; state.offset = r.serverNow - Date.now();
+    state.warnings = r.warnings || 0; state.audioPlays = r.audioPlays || {};
+    state.answers = r.answers || {};
+    state.backupKey = 'eslexam:' + r.test.code + ':' + r.student.id;
+    var backup = load(state.backupKey);
+    if (backup) {
+      Object.keys(backup.answers || {}).forEach(function (q) {
+        var qq = state.questions.filter(function (x) { return x.id === q; })[0];
+        if (qq && qq.options.some(function (o) { return o.k === backup.answers[q]; })) state.answers[q] = backup.answers[q];
+      });
+      state.flags = backup.flags || {};
+      state.idx = Math.min(backup.idx || 0, state.questions.length - 1);
+    }
+    $('x-title').textContent = r.test.title;
+    $('x-student').textContent = r.student.name + ' · ' + r.student.id;
+    applyFontSize(load('eslexam:fs') || 17);
+    show('screen-exam');
+    document.body.classList.add('examining');
+    drawWatermark();
+    buildPalette(); renderQuestion(); renderWarnings(); tick();
+    state.active = true;
+    if (channel) channel.postMessage({ t: 'started', from: tabId });
+    installGuards();
+    timers.push(setInterval(tick, 1000));
+    timers.push(setInterval(function () { saveNow(); }, 30000));
+    setTimeout(measureBaseline, 800);
+    if (r.resumed) { toast('Welcome back. Your answers were restored. The timer did not stop while you were away.', 7000); saveNow(); }
+  }
+
+  function q() { return state.questions[state.idx]; }
+
+  function renderQuestion() {
+    var cur = q(), wrap = $('x-question');
+    var p = cur.passage ? state.passages[cur.passage] : null;
+    var stage = $('x-stage'), pp = $('x-passage');
+    if (p) {
+      if (pp.dataset.pid !== cur.passage) {
+        pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0;
+        if (cur.instruction) { var pi = document.createElement('div'); pi.className = 'instr'; pi.textContent = cur.instruction; pp.appendChild(pi); }
+        if (p.title) { var h = document.createElement('h3'); h.innerHTML = rich(p.title); pp.appendChild(h); }
+        var mm = mediaEl(p.media, 'p:' + cur.passage); if (mm) pp.appendChild(mm);
+        var pt = document.createElement('div'); pt.className = 'ptext'; pt.innerHTML = markBlanks(rich(p.text), cur.passage); pp.appendChild(pt);
+        Array.prototype.forEach.call(pt.querySelectorAll('mark.blank'), function (mk) {
+          mk.addEventListener('click', function () { var i = indexOfId(mk.dataset.q); if (i >= 0) go(i); });
+        });
+      }
+      Array.prototype.forEach.call(pp.querySelectorAll('mark.blank'), function (mk) {
+        var on = mk.dataset.q === cur.id;
+        mk.classList.toggle('active', on); mk.classList.toggle('answered', !!state.answers[mk.dataset.q]);
+        if (on) scrollIntoPane(mk, pp);
+      });
+      pp.hidden = false; stage.classList.add('with-passage');
+    } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
+
+    wrap.textContent = '';
+    var num = document.createElement('div'); num.className = 'qnum';
+    num.textContent = 'Question ' + (state.idx + 1) + ' of ' + state.questions.length;
+    if (state.flags[cur.id]) { var f = document.createElement('span'); f.className = 'flagged'; f.textContent = 'Marked for review'; num.appendChild(f); }
+    if (!p && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); }
+    wrap.appendChild(num);
+    var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); wrap.appendChild(qt);
+    var qm = mediaEl(cur.media, 'q:' + cur.id); if (qm) wrap.appendChild(qm);
+    var opts = document.createElement('div'); opts.className = 'options'; opts.setAttribute('role', 'radiogroup');
+    cur.options.forEach(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', state.answers[cur.id] === o.k ? 'true' : 'false');
+      var l = document.createElement('span'); l.className = 'letter'; l.textContent = 'ABCDE'[i];
+      var t = document.createElement('span'); t.innerHTML = rich(o.t);
+      b.appendChild(l); b.appendChild(t);
+      b.addEventListener('click', function () { choose(cur.id, o.k); });
+      opts.appendChild(b);
+    });
+    wrap.appendChild(opts);
+    if (state.answers[cur.id]) {
+      var c = document.createElement('button'); c.className = 'clear'; c.textContent = 'Clear my answer';
+      c.addEventListener('click', function () { delete state.answers[cur.id]; changed(); renderQuestion(); });
+      wrap.appendChild(c);
+    }
+    $('x-prev').disabled = state.idx === 0;
+    $('x-next').disabled = state.idx === state.questions.length - 1;
+    $('x-flag').textContent = state.flags[cur.id] ? 'Unmark review' : 'Mark for review';
+    wrap.parentNode.scrollTop = 0;
+    updatePalette();
+  }
+
+  /* "(29) ______" in a passage becomes a clickable, highlighted blank for question 29. */
+  function markBlanks(html, pid) {
+    var ids = {};
+    state.questions.forEach(function (x) { if (x.passage === pid) ids[x.id] = true; });
+    return html.replace(/\((\d{1,3})\)(\s*(?:_{2,}|…+|\.{4,}))?/g, function (m, n) {
+      return ids[n] ? '<mark class="blank" data-q="' + n + '">' + m + '</mark>' : m;
+    });
+  }
+  function indexOfId(id) { for (var i = 0; i < state.questions.length; i++) if (state.questions[i].id === id) return i; return -1; }
+  function scrollIntoPane(el, pane) {
+    var r = el.getBoundingClientRect(), pr = pane.getBoundingClientRect();
+    if (r.top < pr.top + 40 || r.bottom > pr.bottom - 40) pane.scrollTop += r.top - pr.top - pane.clientHeight / 3;
+  }
+
+  /* Audio players are kept, so a recording keeps playing when moving between questions of the same passage. */
+  var players = {};
+  function mediaEl(m, key) {
+    if (!m) return null;
+    var box = document.createElement('div'); box.className = 'media';
+    if (m.type === 'image') {
+      var img = document.createElement('img'); img.src = m.url; img.alt = ''; img.draggable = false; box.appendChild(img);
+      return box;
+    }
+    if (!players[key]) players[key] = makePlayer(m.url, key);
+    box.appendChild(players[key]);
+    return box;
+  }
+  function makePlayer(url, key) {
+    var max = state.test.audioMaxPlays;
+    var wrap = document.createElement('div'); wrap.className = 'audio';
+    var a = document.createElement('audio'); a.src = url; a.preload = 'auto';
+    a.setAttribute('controlsList', 'nodownload noplaybackrate'); a.oncontextmenu = function () { return false; };
+    if (!max) { a.controls = true; wrap.appendChild(a); return wrap; }
+    var btn = document.createElement('button'); btn.className = 'btn play'; btn.type = 'button';
+    var bar = document.createElement('div'); bar.className = 'bar'; var fill = document.createElement('i'); bar.appendChild(fill);
+    var left = document.createElement('span'); left.className = 'left';
+    function refresh() {
+      var rem = max - (state.audioPlays[key] || 0);
+      btn.disabled = !a.paused || rem <= 0;
+      btn.textContent = !a.paused ? 'Playing…' : rem <= 0 ? 'No plays left' : '▶ Play recording';
+      left.textContent = rem > 0 ? rem + ' play' + (rem > 1 ? 's' : '') + ' left' : '';
+    }
+    btn.addEventListener('click', function () {
+      if ((state.audioPlays[key] || 0) >= max) return;
+      state.audioPlays[key] = (state.audioPlays[key] || 0) + 1; changed();
+      a.currentTime = 0; a.play().catch(function () { toast('The recording could not play. Tell your teacher.'); });
+    });
+    a.addEventListener('play', refresh); a.addEventListener('ended', function () { fill.style.width = '0'; refresh(); });
+    a.addEventListener('pause', function () { if (!a.ended) a.play().catch(function () {}); });  // no pausing in limited mode
+    a.addEventListener('timeupdate', function () { if (a.duration) fill.style.width = (a.currentTime / a.duration * 100) + '%'; });
+    wrap.appendChild(btn); wrap.appendChild(bar); wrap.appendChild(left); wrap.appendChild(a);
+    refresh();
+    return wrap;
+  }
+
+  function choose(id, k) { state.answers[id] = k; changed(); renderQuestion(); }
+  function changed() {
+    store(state.backupKey, { answers: state.answers, flags: state.flags, idx: state.idx, t: Date.now() });
+    setSave('Saving…');
+    clearTimeout(changed.t); changed.t = setTimeout(saveNow, 1200);
+  }
+  function go(i) { if (i < 0 || i >= state.questions.length) return; state.idx = i; store(state.backupKey, { answers: state.answers, flags: state.flags, idx: i, t: Date.now() }); renderQuestion(); }
+
+  function buildPalette() {
+    var pal = $('x-palette'); pal.textContent = '';
+    state.questions.forEach(function (qq, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1;
+      b.addEventListener('click', function () { go(i); }); pal.appendChild(b);
+    });
+  }
+  function updatePalette() {
+    var btns = $('x-palette').children, n = 0;
+    state.questions.forEach(function (qq, i) {
+      var a = !!state.answers[qq.id]; if (a) n++;
+      btns[i].className = (a ? 'answered ' : '') + (state.flags[qq.id] ? 'flag ' : '') + (i === state.idx ? 'current' : '');
+      btns[i].title = 'Question ' + (i + 1) + (a ? ' (answered)' : ' (not answered)');
+    });
+    $('x-count').textContent = n + ' of ' + state.questions.length + ' answered';
+  }
+
+  $('x-prev').addEventListener('click', function () { go(state.idx - 1); });
+  $('x-next').addEventListener('click', function () { go(state.idx + 1); });
+  $('x-flag').addEventListener('click', function () { var id = q().id; if (state.flags[id]) delete state.flags[id]; else state.flags[id] = true; changed(); renderQuestion(); });
+  $('fs-down').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 17) - 1); });
+  $('fs-up').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 17) + 1); });
+  function applyFontSize(px) { px = Math.max(14, Math.min(24, px)); store('eslexam:fs', px); document.documentElement.style.setProperty('--fs', px + 'px'); }
+
+  /* ---------- review & submit ---------- */
+  $('x-finish').addEventListener('click', openReview);
+  function openReview() {
+    var un = [], fl = [];
+    state.questions.forEach(function (qq, i) { if (!state.answers[qq.id]) un.push(i); if (state.flags[qq.id]) fl.push(i); });
+    $('review-summary').textContent = 'You answered ' + (state.questions.length - un.length) + ' of ' + state.questions.length + ' questions.';
+    jumpList($('review-unanswered'), un, 'Not answered:');
+    jumpList($('review-flagged'), fl, 'Marked for review:');
+    $('review').hidden = false;
+  }
+  function jumpList(el, list, label) {
+    el.textContent = ''; if (!list.length) return;
+    var p = document.createElement('div'); p.style.cssText = 'font-size:.9rem;margin-top:10px;color:var(--muted)'; p.textContent = label; el.appendChild(p);
+    var j = document.createElement('div'); j.className = 'jump';
+    list.forEach(function (i) { var b = document.createElement('button'); b.textContent = i + 1; b.addEventListener('click', function () { $('review').hidden = true; go(i); }); j.appendChild(b); });
+    el.appendChild(j);
+  }
+  $('review-back').addEventListener('click', function () { $('review').hidden = true; });
+  $('review-submit').addEventListener('click', function () { submit('student'); });
+
+  function submit(reason) {
+    if (state.submitting || state.finished) return;
+    state.submitting = true;
+    var btn = $('review-submit'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Submitting…';
+    if (reason !== 'student') { $('review').hidden = true; toast(reason === 'time' ? 'Time is up. Submitting your test…' : 'Submitting your test…', 20000); }
+    var attempt = function (n) {
+      api('submit', { token: state.token, answers: state.answers, audioPlays: state.audioPlays, reason: reason })
+        .then(function (r) { finish(r.result); })
+        .catch(function (e) {
+          if (e.code === 'SESSION_REPLACED') return replaced(e.message);
+          if (e.server) { state.submitting = false; btn.disabled = false; btn.textContent = 'Submit test'; return toast(e.message, 8000); }
+          toast('No internet connection. Trying to submit again… Do not close this window.', 6000);
+          setTimeout(function () { attempt(n + 1); }, Math.min(15000, 3000 * n));
+        });
+    };
+    attempt(1);
+  }
+
+  /* ---------- saving ---------- */
+  var saving = false, saveAgain = false;
+  function setSave(t, off) { var s = $('x-save'); s.textContent = t; s.classList.toggle('offline', !!off); }
+  function saveNow() {
+    if (!state.active || state.finished || state.submitting) return;
+    if (saving) { saveAgain = true; return; }
+    saving = true;
+    api('save', { token: state.token, answers: state.answers, audioPlays: state.audioPlays }).then(function (r) {
+      if (r.submitted) return finish(r.result);
+      if (r.serverNow) state.offset = r.serverNow - Date.now();
+      if (r.deadline) state.deadline = r.deadline;
+      if (typeof r.warnings === 'number' && r.warnings > state.warnings) { state.warnings = r.warnings; renderWarnings(); }
+      setSave('All answers saved');
+      flushEvents();
+    }).catch(function (e) {
+      if (e.code === 'SESSION_REPLACED') return replaced(e.message);
+      setSave(e.server ? 'Not saved' : 'Offline: answers kept on this computer', true);
+      setTimeout(saveNow, 5000);
+    }).then(function () { saving = false; if (saveAgain) { saveAgain = false; saveNow(); } });
+  }
+
+  /* ---------- timer ---------- */
+  var warned5 = false, warned1 = false;
+  function tick() {
+    var ms = Math.max(0, state.deadline - now()), s = Math.ceil(ms / 1000);
+    var t = $('x-timer');
+    t.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    t.className = 'timer' + (s <= 60 ? ' critical' : s <= 300 ? ' low' : '');
+    if (!state.active) return;
+    if (s <= 300 && s > 60 && !warned5) { warned5 = true; toast('5 minutes left.'); }
+    if (s <= 60 && s > 0 && !warned1) { warned1 = true; toast('1 minute left. Your test will be submitted automatically.'); }
+    if (s <= 0) return submit('time');
+    // continuous checks (catch anything the events missed)
+    if (!state.inEpisode && !state.submitting) {
+      if (!document.fullscreenElement) violation('FULLSCREEN_EXIT', 'You left full screen.');
+      else if (!document.hasFocus()) violation('FOCUS_LOST', 'You clicked outside the test or opened another window.');
+      else if (state.baseline && (innerWidth < state.baseline.w * 0.85 || innerHeight < state.baseline.h * 0.85)) violation('WINDOW_SHRUNK', 'The test window became smaller (another panel or tool was opened).');
+      else if (isTranslated()) violation('TRANSLATE', 'A translation tool changed the page.');
+      else if (!$('watermark') || $('watermark').hidden || !$('watermark').style.backgroundImage) { drawWatermark(); logOnly('TAMPER', 'The name watermark was removed.'); }
+    }
+  }
+  function measureBaseline() { if (document.fullscreenElement) state.baseline = { w: innerWidth, h: innerHeight }; }
+
+  /* ------------------------------------------------------------------ lockdown */
+  var unloading = false;
+  function violation(type, detail) {
+    if (!state.active || state.finished || unloading) return;
+    showShield();
+    if (state.inEpisode) return logOnly(type, detail);
+    state.inEpisode = true;
+    state.warnings++;
+    renderWarnings();
+    var max = state.test.maxWarnings;
+    if (max > 0 && state.warnings >= max) {
+      showLock(detail, true);
+    } else showLock(detail, false);
+    sendEvent(type, detail, true);
+  }
+  function logOnly(type, detail) {
+    var last = state.lastLog[type] || 0;
+    if (Date.now() - last < 10000) return;
+    state.lastLog[type] = Date.now();
+    sendEvent(type, detail, false);
+  }
+  function sendEvent(type, detail, counts) {
+    var ev = { token: state.token, type: type, detail: detail, counts: counts, answers: state.answers, audioPlays: state.audioPlays };
+    api('event', ev).then(function (r) {
+      if (r.submitted) return finish(r.result);
+      if (typeof r.warnings === 'number' && r.warnings > state.warnings) { state.warnings = r.warnings; renderWarnings(); }
+    }).catch(function (e) {
+      if (e.code === 'SESSION_REPLACED') return replaced(e.message);
+      if (counts) {
+        state.pendingEvents.push(ev);
+        var max = state.test.maxWarnings;
+        if (max > 0 && state.warnings >= max) submit('warnings');
+      }
+    });
+  }
+  function flushEvents() {
+    var list = state.pendingEvents.splice(0);
+    list.forEach(function (ev) { sendEvent(ev.type, ev.detail + ' (sent late: was offline)', ev.counts); });
+  }
+  function renderWarnings() {
+    var max = state.test.maxWarnings, w = state.warnings, el = $('x-warns');
+    el.textContent = w + ' warning' + (w === 1 ? '' : 's') + (max ? ' of ' + max : '');
+    el.classList.toggle('zero', w === 0);
+  }
+
+  function showShield() { if (state.active) $('shield').hidden = false; }
+  function hideShield() { if (!state.inEpisode) $('shield').hidden = true; }
+  var shieldT;
+  function shieldBriefly(ms) { showShield(); clearTimeout(shieldT); shieldT = setTimeout(function () { if (document.hasFocus() && document.fullscreenElement) hideShield(); }, ms); }
+
+  function showLock(detail, final) {
+    var max = state.test.maxWarnings;
+    $('lock-msg').textContent = detail + ' This has been recorded and your teacher will see it.';
+    $('lock-count').textContent = final ? 'This was your last warning. Your test is being submitted.'
+      : max > 0 ? 'Warning ' + state.warnings + ' of ' + max + '. After ' + max + ' warnings, your test is submitted automatically.'
+      : 'Warning ' + state.warnings + '.';
+    $('lock-btn').hidden = final;
+    err($('lock-err'));
+    $('lock').hidden = false;
+  }
+  $('lock-btn').addEventListener('click', function () {
+    var p;
+    try { p = document.fullscreenElement ? Promise.resolve() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).then(function () {
+      lockKeys();
+      state.inEpisode = false;
+      $('lock').hidden = true; $('shield').hidden = true;
+      window.focus();
+      setTimeout(measureBaseline, 600);
+    }, function () { err($('lock-err'), 'Full screen is required. Click the button again and allow full screen.'); });
+  });
+  $('shield').addEventListener('click', function () { if (!state.inEpisode && document.fullscreenElement) hideShield(); });
+
+  function isTranslated() {
+    var c = document.documentElement.className || '';
+    return /translated-(ltr|rtl)/.test(c) || !!document.querySelector('font[style*="vertical-align"], .goog-te-banner-frame, #goog-gt-tt');
+  }
+
+  function lockKeys() { try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(function () {}); } catch (e) {} }
+  function exitFullscreen() {
+    try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {}
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+  }
+
+  function clearClipboard() { try { navigator.clipboard.writeText('Screenshots are not allowed during this test.').catch(function () {}); } catch (e) {} }
+
+  var BLOCK_CTRL = 'acvxpsufghjodrtnwlkie=+-0'.split('');
+  var guards = {
+    keydown: function (e) {
+      var k = e.key || '', lk = k.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+      if (k === 'Meta' || k === 'OS' || k === 'Super') shieldBriefly(1500);            // Windows / Command key: snipping & screenshot shortcuts
+      if (k === 'PrintScreen' || (mod && e.shiftKey && /^[345s]$/.test(lk))) {
+        e.preventDefault(); clearClipboard(); return violation('SCREENSHOT', 'A screenshot key was pressed.');
+      }
+      if ($('review').hidden === false && k === 'Escape') { $('review').hidden = true; e.preventDefault(); return; }
+      if ((mod && BLOCK_CTRL.indexOf(lk) >= 0) || /^F([1-9]|1[0-2])$/.test(k) || k === 'Escape' || k === 'ContextMenu' ||
+          (e.altKey && /^(arrowleft|arrowright|home|tab|f4|d)$/.test(lk))) { e.preventDefault(); e.stopPropagation(); return; }
+      if (e.target && e.target.tagName === 'INPUT') return;
+      if (!$('lock').hidden || !$('review').hidden || mod || e.altKey) return;
+      // Handy keys: A–E choose an answer, arrows move between questions
+      var i = 'abcde'.indexOf(lk);
+      if (i >= 0 && k.length === 1 && q().options[i]) { e.preventDefault(); choose(q().id, q().options[i].k); }
+      else if (k === 'ArrowRight') { e.preventDefault(); go(state.idx + 1); }
+      else if (k === 'ArrowLeft') { e.preventDefault(); go(state.idx - 1); }
+    },
+    keyup: function (e) {
+      if (e.key === 'PrintScreen') { e.preventDefault(); clearClipboard(); violation('SCREENSHOT', 'A screenshot key was pressed.'); }
+      if (e.key === 'Meta' || e.key === 'OS') shieldBriefly(700);
+    },
+    block: function (e) { e.preventDefault(); return false; },
+    copy: function (e) { e.preventDefault(); logOnly('COPY_ATTEMPT', 'Tried to copy, cut or paste.'); },
+    wheel: function (e) { if (e.ctrlKey) e.preventDefault(); },
+    visibility: function () { if (document.visibilityState === 'hidden') violation('TAB_HIDDEN', 'You switched to another tab or minimized the window.'); },
+    blur: function () { setTimeout(function () { if (!document.hasFocus()) violation('FOCUS_LOST', 'You clicked outside the test or opened another window or app.'); }, 150); showShield(); },
+    focus: function () { if (!state.inEpisode && document.fullscreenElement) setTimeout(hideShield, 200); },
+    fullscreen: function () { if (!document.fullscreenElement) violation('FULLSCREEN_EXIT', 'You left full screen.'); else setTimeout(measureBaseline, 600); },
+    print: function () { violation('PRINT', 'Tried to print the test.'); },
+    beforeunload: function (e) { e.preventDefault(); e.returnValue = ''; return ''; },
+    pagehide: function () {
+      unloading = true;   // closing or reloading is logged below, not counted as a warning (the student resumes later)
+      if (!state.active || state.finished || !navigator.sendBeacon || !apiReady()) return;
+      navigator.sendBeacon(API_URL, JSON.stringify({ action: 'event', token: state.token, type: 'PAGE_CLOSED', detail: 'The test window was closed or reloaded.',
+                                                   counts: false, answers: state.answers, audioPlays: state.audioPlays }));
+    },
+    mouseleave: function () { if (document.fullscreenElement) logOnly('MOUSE_LEFT_SCREEN', 'The mouse moved off the test screen (possible second screen).'); },
+    online: function () { setSave('Back online'); saveNow(); },
+    offline: function () { setSave('Offline: answers kept on this computer', true); }
+  };
+  var bindings = [
+    [document, 'keydown', guards.keydown, true], [document, 'keyup', guards.keyup, true],
+    [document, 'contextmenu', guards.block], [document, 'selectstart', guards.block], [document, 'dragstart', guards.block], [document, 'drop', guards.block],
+    [document, 'copy', guards.copy], [document, 'cut', guards.copy], [document, 'paste', guards.copy],
+    [document, 'wheel', guards.wheel, { passive: false }], [document, 'visibilitychange', guards.visibility],
+    [window, 'blur', guards.blur], [window, 'focus', guards.focus], [document, 'fullscreenchange', guards.fullscreen],
+    [window, 'beforeprint', guards.print], [window, 'pageshow', function () { unloading = false; }], [window, 'beforeunload', guards.beforeunload], [window, 'pagehide', guards.pagehide],
+    [document.documentElement, 'mouseleave', guards.mouseleave], [window, 'online', guards.online], [window, 'offline', guards.offline]
+  ];
+  var translateObserver;
+  function installGuards() {
+    bindings.forEach(function (b) { b[0].addEventListener(b[1], b[2], b[3] || false); });
+    translateObserver = new MutationObserver(function () { if (isTranslated()) violation('TRANSLATE', 'A translation tool changed the page.'); });
+    translateObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'lang'] });
+  }
+  function removeGuards() {
+    bindings.forEach(function (b) { b[0].removeEventListener(b[1], b[2], b[3] || false); });
+    if (translateObserver) translateObserver.disconnect();
+  }
+
+  /* ---------- watermark: student's name and ID across the whole screen ---------- */
+  function drawWatermark() {
+    var wm = $('watermark');
+    var text = state.student.name + ' · ' + state.student.id;
+    var stamp = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    var c = document.createElement('canvas'), dpr = window.devicePixelRatio || 1;
+    c.width = 380 * dpr; c.height = 220 * dpr;
+    var g = c.getContext('2d'); g.scale(dpr, dpr);
+    g.translate(190, 110); g.rotate(-0.42);
+    g.fillStyle = 'rgba(28,35,51,0.075)'; g.textAlign = 'center';
+    g.font = '600 15px Lexend, system-ui, sans-serif'; g.fillText(text, 0, -4);
+    g.font = '12px Lexend, system-ui, sans-serif'; g.fillText(state.test.code + ' · ' + stamp, 0, 16);
+    wm.style.backgroundImage = 'url(' + c.toDataURL() + ')';
+    wm.style.backgroundSize = '380px 220px';
+    wm.hidden = false;
+  }
+
+  /* ------------------------------------------------------------------ 4. finish */
+  function finish(result) {
+    if (state.finished) return;
+    state.finished = true; state.active = false;
+    timers.forEach(clearInterval); removeGuards();
+    Object.keys(players).forEach(function (k) { var a = players[k].querySelector('audio'); if (a) a.pause(); });
+    store(state.backupKey, undefined);
+    document.body.classList.remove('examining');
+    ['shield', 'lock', 'review', 'watermark', 'toast'].forEach(function (id) { $(id).hidden = true; });
+    exitFullscreen();
+    result = result || {};
+    var why = String(result.reason || '');
+    $('done-title').textContent = /warnings/i.test(why) ? 'Your test was submitted automatically' : /time/i.test(why) ? 'Time is up' : 'Your test has been submitted';
+    $('done-msg').textContent = /warnings/i.test(why) ? 'You left the test too many times. Your answers up to that point were saved and sent to your teacher.'
+      : /time/i.test(why) ? 'Your answers were saved and sent to your teacher.' : 'Thank you. Your answers were sent to your teacher.';
+    if (typeof result.score === 'number') { $('done-score').hidden = false; $('done-score').textContent = result.score + ' / ' + result.max + '  (' + result.percent + '%)'; }
+    show('screen-done');
+  }
+  function replaced(msg) {
+    finish({});
+    $('done-title').textContent = 'This window is closed';
+    $('done-msg').textContent = msg || 'This test was opened again in another window or device.';
+  }
+})();
+</script>
+</body>
+</html>
