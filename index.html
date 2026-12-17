@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbzNmJoxcM_G7OruYAt_GHYfMqXKxGPZdai2YmDxWxdQmJtWivl_DEp8oYHGNmLK8g3c/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbxE7WMrg72ySLL-bzw3ZWazOYgndxN3LoRzt3PZqLHIEt2-hPdI09iuDh8PnJD-hM7-/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -330,6 +330,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <h1 id="done-title">Your test has been submitted</h1>
     <p class="sub" id="done-msg"></p>
     <div class="score" id="done-score" hidden></div>
+    <div id="done-review" hidden>
+      <p class="sub" id="done-review-msg" style="margin:18px 0 10px"></p>
+      <a class="btn" id="done-pdf" hidden>⬇ Download my answers (PDF)</a>
+      <button class="btn ghost" id="done-retry" hidden>Try again</button>
+    </div>
     <p class="fineprint">You can close this window now.</p>
   </div>
 </section>
@@ -1134,12 +1139,292 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       : /time/i.test(why) ? 'Your answers were saved and sent to your teacher.' : 'Thank you. Your answers were sent to your teacher.';
     if (typeof result.score === 'number') { $('done-score').hidden = false; $('done-score').textContent = result.score + ' / ' + result.max + '  (' + result.percent + '%)'; }
     show('screen-done');
+    if (result.review && state.test && state.test.reviewPdf !== false && state.questions.length) makeReview(result);
   }
+
+  /* ---------- PDF of the test with the student's answers (✓ right, ✗ wrong; correct answers never shown) ---------- */
+  var reviewData = null;
+  function makeReview(result) {
+    var rv = result.review;
+    reviewData = {
+      title: state.test.title, code: state.test.code, name: state.student.name, id: state.student.id,
+      when: new Date().toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      score: typeof result.score === 'number' ? result.score + ' / ' + result.max + '  (' + result.percent + '%)' : '',
+      passages: state.passages,
+      questions: state.questions.map(function (q, i) {
+        var r = rv[q.id] || { a: '', ok: 0 };
+        return { no: i + 1, instruction: q.instruction || '', passage: q.passage, text: q.text, type: q.type, media: q.media,
+                 options: q.options, a: r.a, ok: r.ok };
+      })
+    };
+    $('done-review').hidden = false;
+    buildReview(true);
+  }
+  function reviewName() {
+    // plain letters only: some browsers refuse a download name with Vietnamese accents
+    return (state.test.code + ' - ' + state.student.name + ' - answers').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ._-]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
+  }
+  function buildReview(auto) {
+    var msgEl = $('done-review-msg'), link = $('done-pdf'), retry = $('done-retry');
+    msgEl.textContent = 'Preparing a PDF of your test and answers…'; link.hidden = true; retry.hidden = true;
+    ReviewPDF.make(reviewData).then(function (bytes) {
+      var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      link.href = url; link.download = reviewName(); link.hidden = false;
+      msgEl.textContent = 'Your test with your answers: ✓ right, ✗ wrong. Keep it to review later.';
+      if (auto) { try { link.click(); } catch (e) {} }
+    }).catch(function () {
+      msgEl.textContent = 'The PDF of your answers could not be made. Check your internet connection, then try again.';
+      retry.hidden = false;
+    });
+  }
+  $('done-retry').addEventListener('click', function () { buildReview(false); });
   function replaced(msg) {
     finish({});
     $('done-title').textContent = 'This window is closed';
     $('done-msg').textContent = msg || 'This test was opened again in another window or device.';
   }
+})();
+</script>
+<script>
+/* =====================================================================
+   Review PDF: the test with the student's own answers.
+   ✓ (green) before a right answer, ✗ (red) before a wrong one. The correct answer is never shown.
+   Made in the student's browser with pdf-lib and the Noto Sans font (full Vietnamese support).
+   ===================================================================== */
+var ReviewPDF = (function () {
+  'use strict';
+  var CDN = 'https://cdn.jsdelivr.net/npm/';
+  var LIBS = [CDN + 'pdf-lib@1.17.1/dist/pdf-lib.min.js', CDN + '@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js'];
+  var FONT = CDN + '@expo-google-fonts/noto-sans@0.4.2/';
+  var FONTS = [FONT + '400Regular/NotoSans_400Regular.ttf', FONT + '700Bold/NotoSans_700Bold.ttf', FONT + '400Regular_Italic/NotoSans_400Regular_Italic.ttf'];
+  var ready = null;
+
+  function script(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.onload = res;
+      s.onerror = function () { rej(new Error('Could not load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function bytes(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error('Could not load the font'); return r.arrayBuffer(); }); }
+  function load() {
+    if (!ready) {
+      ready = Promise.all([
+        (window.PDFLib ? Promise.resolve() : script(LIBS[0])).then(function () { return window.fontkit ? null : script(LIBS[1]); }),
+        bytes(FONTS[0]), bytes(FONTS[1]), bytes(FONTS[2])
+      ]).then(function (x) { return x.slice(1); });
+      ready.catch(function () { ready = null; });
+    }
+    return ready;
+  }
+
+  /* "[b]bold[/b] [u]under[/u]" → runs of text with their style */
+  function runs(s) {
+    var out = [], st = { b: 0, i: 0, u: 0 }, re = /\[(\/?)([biu])\]/g, last = 0, m;
+    s = String(s || '').replace(/\r/g, '').replace(/\t/g, ' ');
+    while ((m = re.exec(s))) {
+      if (m.index > last) out.push({ t: s.slice(last, m.index), b: st.b, i: st.i, u: st.u });
+      st[m[2]] = m[1] ? 0 : 1; last = re.lastIndex;
+    }
+    if (last < s.length) out.push({ t: s.slice(last), b: st.b, i: st.i, u: st.u });
+    return out;
+  }
+
+  function build(d, fontBytes) {
+    var P = window.PDFLib, rgb = P.rgb;
+    var W = 595.28, H = 841.89, L = 50, R = W - 50, TOP = H - 54, BOT = 62;
+    var C = { ink: rgb(0.11, 0.14, 0.2), muted: rgb(0.38, 0.41, 0.48), green: rgb(0.12, 0.5, 0.29), red: rgb(0.76, 0.1, 0.08),
+              accent: rgb(0.12, 0.37, 0.55), line: rgb(0.86, 0.85, 0.81), soft: rgb(0.975, 0.97, 0.955), greenSoft: rgb(0.89, 0.95, 0.91), redSoft: rgb(0.99, 0.91, 0.9) };
+    var doc, F, page, y;
+
+    function font(r) { return r.b ? F.b : r.i ? F.i : F.r; }
+    function newPage() { page = doc.addPage([W, H]); y = TOP; }
+    function ensure(h) { if (y - h < BOT) newPage(); }
+
+    /* Greedy line breaking with real glyph widths; returns [{segs:[{t,f,u,w}], w}] */
+    function wrap(rs, size, width, force) {
+      var lines = [], cur = [], cw = 0;
+      function trim() { while (cur.length && cur[cur.length - 1].t === ' ') cw -= cur.pop().w; }
+      function push() {
+        trim();
+        var merged = [];
+        cur.forEach(function (s) { var p = merged[merged.length - 1]; if (p && p.f === s.f && p.u === s.u) { p.t += s.t; p.w += s.w; } else merged.push({ t: s.t, f: s.f, u: s.u, w: s.w }); });
+        lines.push({ segs: merged, w: cw }); cur = []; cw = 0;
+      }
+      rs.forEach(function (r) {
+        var f = force ? force(r) : font(r);
+        r.t.split(/(\n)/).forEach(function (part) {
+          if (part === '\n') { push(); return; }
+          part.split(/(\s+)/).forEach(function (tok) {
+            if (!tok) return;
+            if (/^\s+$/.test(tok)) { if (!cw) return; tok = ' '; }
+            var w = f.widthOfTextAtSize(tok, size);
+            if (tok !== ' ' && cw + w > width && cw > 0) push();
+            while (tok !== ' ' && w > width) {             // a very long word: break it
+              var n = tok.length;
+              while (n > 1 && f.widthOfTextAtSize(tok.slice(0, n), size) > width) n--;
+              cur.push({ t: tok.slice(0, n), f: f, u: r.u, w: f.widthOfTextAtSize(tok.slice(0, n), size) }); push();
+              tok = tok.slice(n); w = f.widthOfTextAtSize(tok, size);
+            }
+            if (tok) { cur.push({ t: tok, f: f, u: r.u, w: w }); cw += w; }
+          });
+        });
+      });
+      if (cur.length || !lines.length) push();
+      return lines;
+    }
+    function drawLine(ln, x, size, color) {
+      var cx = x;
+      ln.segs.forEach(function (s) {
+        page.drawText(s.t, { x: cx, y: y - size, size: size, font: s.f, color: color });
+        if (s.u) page.drawLine({ start: { x: cx, y: y - size - 1.8 }, end: { x: cx + s.w, y: y - size - 1.8 }, thickness: 0.7, color: color });
+        cx += s.w;
+      });
+    }
+    function para(text, o) {
+      o = o || {};
+      var size = o.size || 10.5, lh = size * (o.lh || 1.5), x = o.x || L, width = (o.right || R) - x;
+      wrap(runs(text), size, width, o.force).forEach(function (ln) {
+        ensure(lh);
+        if (o.bar) page.drawRectangle({ x: x - 10, y: y - lh + 2, width: 2.2, height: lh, color: o.bar });
+        drawLine(ln, x, size, o.color || C.ink);
+        y -= lh;
+      });
+    }
+    function tick(x, yy, s, color) {
+      page.drawLine({ start: { x: x, y: yy + s * 0.45 }, end: { x: x + s * 0.38, y: yy + s * 0.08 }, thickness: 1.9, color: color });
+      page.drawLine({ start: { x: x + s * 0.36, y: yy + s * 0.08 }, end: { x: x + s, y: yy + s * 0.9 }, thickness: 1.9, color: color });
+    }
+    function cross(x, yy, s, color) {
+      page.drawLine({ start: { x: x + s * 0.1, y: yy + s * 0.1 }, end: { x: x + s * 0.9, y: yy + s * 0.9 }, thickness: 1.9, color: color });
+      page.drawLine({ start: { x: x + s * 0.1, y: yy + s * 0.9 }, end: { x: x + s * 0.9, y: yy + s * 0.1 }, thickness: 1.9, color: color });
+    }
+    function mark(ok, x, size) {                      // icon at the current line, left of the text
+      var yy = y - size * 0.95;
+      if (ok === 1) tick(x, yy, size * 0.85, C.green);
+      else if (ok === 0) cross(x, yy, size * 0.8, C.red);
+      else page.drawCircle({ x: x + size * 0.4, y: yy + size * 0.42, size: size * 0.22, color: C.accent });
+    }
+    function plain(s) { return String(s || '').replace(/\[\/?[biu]\]/g, ''); }
+
+    /* height of a question, so a short question is never split over two pages */
+    function questionHeight(q) {
+      var h = 11 * 1.6 + wrap(runs(q.text), 11, R - L).length * 11 * 1.5 + 6;
+      if (q.type === 'text') h += 11 * 1.7;
+      else q.options.forEach(function (o) { h += wrap(runs(o.t), 10.5, R - (L + 42)).length * 10.5 * 1.45 + 3; });
+      return h + 14;
+    }
+
+    function header() {
+      para(d.title, { size: 17, force: function () { return F.b; }, lh: 1.3 });
+      y -= 2;
+      para([d.name, d.id, 'Test ' + d.code, 'Submitted ' + d.when].filter(String).join('   ·   '), { size: 9.5, color: C.muted });
+      if (d.score) para('Score: ' + d.score, { size: 11.5, force: function () { return F.b; }, color: C.accent });
+      y -= 6;
+      // legend box
+      var bh = 40;
+      page.drawRectangle({ x: L, y: y - bh, width: R - L, height: bh, color: C.soft, borderColor: C.line, borderWidth: 0.8 });
+      var ly = y - 14;
+      tick(L + 12, ly - 9, 9, C.green);
+      page.drawText('Your answer is right', { x: L + 28, y: ly - 8, size: 9.5, font: F.r, color: C.green });
+      cross(L + 160, ly - 9, 8.5, C.red);
+      page.drawText('Your answer is wrong', { x: L + 176, y: ly - 8, size: 9.5, font: F.r, color: C.red });
+      page.drawText('Correct answers are not shown, so you can try again yourself.', { x: L + 12, y: ly - 22, size: 8.5, font: F.i, color: C.muted });
+      y -= bh + 14;
+    }
+
+    function passage(p) {
+      if (!p) return;
+      y -= 2;
+      if (p.title) para(p.title, { size: 11.5, force: function () { return F.b; } });
+      if (p.media) para(p.media.type === 'audio' ? '[Listening recording]' : '[Picture]', { size: 9.5, color: C.muted, force: function () { return F.i; } });
+      if (plain(p.text).trim()) {
+        String(p.text).split(/\n{2,}/).forEach(function (pg) { para(pg, { size: 10.5, lh: 1.55 }); y -= 4; });
+      }
+      y -= 6;
+    }
+
+    function question(q) {
+      var hgt = questionHeight(q);
+      if (hgt < TOP - BOT && y - hgt < BOT) newPage();
+      ensure(30);
+      var size = 10.5;
+      var label = 'Question ' + q.no, lw = F.b.widthOfTextAtSize(label, 10);
+      page.drawText(label, { x: L, y: y - 10, size: 10, font: F.b, color: C.accent });
+      if (!q.a) page.drawText('Not answered', { x: L + lw + 10, y: y - 10, size: 9, font: F.i, color: C.red });
+      else if (q.ok === -1) page.drawText('(not marked yet)', { x: L + lw + 10, y: y - 10, size: 9, font: F.i, color: C.muted });
+      y -= 16;
+      para(q.text, { size: 11, lh: 1.5 });
+      if (q.media) para(q.media.type === 'audio' ? '[Listening recording]' : '[Picture]', { size: 9.5, color: C.muted, force: function () { return F.i; } });
+      y -= 3;
+      if (q.type === 'text') {
+        ensure(size * 1.7);
+        var col = !q.a ? C.muted : q.ok === 1 ? C.green : q.ok === 0 ? C.red : C.ink;
+        if (q.a) mark(q.ok, L + 2, size + 1);
+        page.drawText('Your answer:', { x: L + 20, y: y - size - 1, size: size, font: F.r, color: C.muted });
+        var x2 = L + 20 + F.r.widthOfTextAtSize('Your answer: ', size);
+        var ans = q.a || '—';
+        page.drawText(ans, { x: x2, y: y - size - 1, size: size + 0.5, font: F.b, color: col });
+        if (q.a) page.drawLine({ start: { x: x2, y: y - size - 4 }, end: { x: x2 + F.b.widthOfTextAtSize(ans, size + 0.5), y: y - size - 4 }, thickness: 0.5, color: col });
+        y -= size * 1.7;
+      } else {
+        q.options.forEach(function (o, i) {
+          var chosen = q.a === o.k;
+          var col = chosen ? (q.ok === 1 ? C.green : q.ok === 0 ? C.red : C.accent) : C.ink;
+          var lines = wrap(runs(o.t), size, R - (L + 42), chosen ? function (r) { return r.i ? F.i : F.b; } : null);
+          var lh = size * 1.45;
+          ensure(lh + 3);
+          if (chosen) {
+            page.drawRectangle({ x: L + 14, y: y - lines.length * lh - 2, width: R - L - 14, height: lines.length * lh + 3,
+                                 color: q.ok === 1 ? C.greenSoft : q.ok === 0 ? C.redSoft : C.soft });
+            mark(q.ok, L, size + 1);
+          }
+          page.drawText('ABCDE'[i] + '.', { x: L + 20, y: y - size, size: size, font: F.b, color: chosen ? col : C.muted });
+          lines.forEach(function (ln, k) { if (k) ensure(lh); drawLine(ln, L + 42, size, col); y -= lh; });
+          y -= 3;
+        });
+      }
+      y -= 12;
+    }
+
+    return P.PDFDocument.create().then(function (pdf) {
+      doc = pdf;
+      doc.registerFontkit(window.fontkit);
+      doc.setTitle(d.title + ' – ' + d.name);
+      doc.setAuthor(d.name); doc.setCreator('Secure English Test');
+      // whole fonts are embedded: subsetting drops letters with this font
+      return Promise.all(fontBytes.map(function (b) { return doc.embedFont(b, { subset: false }); }));
+    }).then(function (fonts) {
+      F = { r: fonts[0], b: fonts[1], i: fonts[2] };
+      newPage();
+      header();
+      var lastInstr = null, lastPassage = null;
+      d.questions.forEach(function (q) {
+        if (q.instruction && q.instruction !== lastInstr) {
+          y -= 4; ensure(40);
+          para(q.instruction, { size: 10, color: C.muted, x: L + 10, force: function () { return F.i; }, bar: C.accent });
+          y -= 6;
+        }
+        lastInstr = q.instruction;
+        if (q.passage && q.passage !== lastPassage) passage(d.passages[q.passage]);
+        lastPassage = q.passage;
+        question(q);
+      });
+      var pages = doc.getPages();
+      pages.forEach(function (pg, i) {
+        pg.drawLine({ start: { x: L, y: 44 }, end: { x: R, y: 44 }, thickness: 0.5, color: C.line });
+        pg.drawText([d.name, d.id, d.code].filter(String).join('  ·  '), { x: L, y: 30, size: 8, font: F.r, color: C.muted });
+        var t = 'Page ' + (i + 1) + ' of ' + pages.length;
+        pg.drawText(t, { x: R - F.r.widthOfTextAtSize(t, 8), y: 30, size: 8, font: F.r, color: C.muted });
+      });
+      return doc.save();
+    });
+  }
+
+  return {
+    make: function (d) { return load().then(function (fb) { return build(d, fb); }); }
+  };
 })();
 </script>
 </body>
