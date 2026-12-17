@@ -2,7 +2,9 @@
 <html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="google" content="notranslate">
 <meta name="robots" content="noindex, nofollow">
 <title>Secure English Test</title>
@@ -13,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbw52jhZBe9oeLUZs2f8x4DNoFRUq24I62bHAQhjCeIcu6dSSbINLd4tZpiAuK0CwAb-/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbzNmJoxcM_G7OruYAt_GHYfMqXKxGPZdai2YmDxWxdQmJtWivl_DEp8oYHGNmLK8g3c/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -131,6 +133,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
   .side { border-left: 1px solid var(--line); background: var(--card); padding: 18px 16px; overflow-y: auto; }
   .side h4 { margin: 0 0 4px; font-size: .9rem; }
+  @media (max-width: 1100px) { .side .wide-only { display: none; } }
   .side .count { color: var(--muted); font-size: .82rem; margin-bottom: 12px; }
   .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .palette button { position: relative; aspect-ratio: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; font-size: .82rem; padding: 0; }
@@ -143,6 +146,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .legend .f { background: var(--warn); border-color: var(--warn); border-radius: 50%; }
 
   .bottombar { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--card); border-top: 1px solid var(--line); }
+  .bottombar .btn { gap: 0; }
 
   /* ---------- overlays ---------- */
   .overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; }
@@ -167,13 +171,71 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   /* Never print the test */
   @media print { body * { display: none !important; } body::after { content: 'Printing is not allowed.'; display: block; } }
 
-  @media (max-width: 980px) {
+  /* ---------- phones and tablets ---------- */
+  html, body { overscroll-behavior: none; }                     /* no pull-to-refresh */
+  body.examining { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .drawer-head, #x-qlist, #drawer-bg { display: none; }
+  #x-flag.on { background: var(--warn); color: #fff; border-color: var(--warn); }
+  #rotate { z-index: 88; background: var(--ink); color: #fff; text-align: center; font-size: 1.05rem; }
+  #rotate .phone { width: 46px; height: 80px; border: 3px solid #fff; border-radius: 10px; margin: 0 auto 20px; animation: turn 2.2s ease-in-out infinite; }
+  @keyframes turn { 0%, 25% { transform: rotate(0); } 65%, 100% { transform: rotate(-90deg); } }
+  .dialog { max-height: 92vh; overflow: auto; }
+  ul.checks .warn .dot { background: var(--warn-soft); color: var(--warn); }
+  ul.checks .warn { color: var(--warn); }
+
+  /* Tablets and small laptops: the question list becomes a drawer */
+  @media (max-width: 1100px) {
     .body { grid-template-columns: 1fr; }
+    #x-qlist { display: inline-flex; }
     .side { display: none; }
-    .stage.with-passage { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
-    .passage { border-right: 0; border-bottom: 1px solid var(--line); }
-    .pane { padding: 20px; }
+    .side.open { display: block; position: fixed; top: 0; right: 0; bottom: 0; width: min(330px, 88vw); z-index: 77; box-shadow: -10px 0 30px rgba(0,0,0,.18); }
+    .side.open + #drawer-bg, #drawer-bg.open { display: block; position: fixed; inset: 0; background: rgba(28,35,51,.35); z-index: 76; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+    .drawer-head button { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 40px; height: 36px; font-size: 1.1rem; cursor: pointer; }
+    .palette { gap: 8px; }
+    .palette button { min-height: 44px; font-size: .9rem; }
+    .pane { padding: 22px 24px 32px; }
   }
+  /* Tablets held upright: passage above, question below */
+  @media (max-width: 1100px) and (orientation: portrait) {
+    .stage.with-passage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 46%) minmax(0, 54%); }
+    .passage { border-right: 0; border-bottom: 2px solid var(--line); }
+  }
+  /* Phones turned sideways (short screens): compact bars, more room for the test */
+  @media (max-height: 540px) {
+    .topbar { padding: 4px 10px; gap: 8px; }
+    .topbar .title { font-size: .85rem; }
+    .topbar .student { display: none; }
+    .pill { padding: 2px 8px; font-size: .72rem; }
+    .pill.save:not(.offline) { display: none; }
+    .sizer button { width: 30px; height: 28px; }
+    .timer { font-size: .95rem; padding: 3px 10px; min-width: 66px; border-radius: 8px; }
+    .pane { padding: 10px 14px 16px; }
+    .instr { margin: 0 0 8px; font-size: .82em; }
+    .passage h3 { margin-bottom: 6px; }
+    .passage .ptext { line-height: 1.6; }
+    .qnum { margin-bottom: 2px; font-size: .78rem; }
+    .qtext { margin: 0 0 10px; font-size: 1.04em; }
+    .options { gap: 6px; }
+    .option { padding: 7px 10px; gap: 10px; border-radius: 10px; min-height: 44px; }
+    .option .letter { width: 28px; height: 28px; font-size: .8rem; }
+    .media img { max-height: 150px; }
+    .audio { padding: 6px 10px; gap: 10px; }
+    .audio .btn { padding: 6px 12px; }
+    .typed input { padding: 9px 12px; }
+    .bottombar { padding: 4px 10px; gap: 6px; }
+    .bottombar .btn { padding: 7px 12px; min-height: 40px; }
+    .bottombar .lbl { display: none; }
+    body.kbd .bottombar, body.kbd .topbar .sizer { display: none; }
+    .center { padding: 10px; }
+    .card { padding: 18px 22px; border-radius: 14px; }
+    h1 { font-size: 1.25rem; }
+    h2 { margin: 16px 0 8px; }
+    .dialog { padding: 18px 20px; }
+    .dialog .icon { display: none; }
+    #toast { bottom: 56px; }
+  }
+  @media (max-width: 600px) { .card { padding: 22px 18px; } h1 { font-size: 1.3rem; } }
 </style>
 </head>
 <body>
@@ -212,6 +274,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       <li id="rule-max"></li>
       <li>Screenshots, copying, printing and translation tools are not allowed. Your name is shown on the screen.</li>
       <li id="rule-typed" hidden>Some questions ask you to <b>type</b> a word. Turn off Vietnamese typing (Unikey / EVKey) before you start.</li>
+      <li id="rule-mobile" hidden>On a phone or tablet: turn on <b>Do Not Disturb</b> first. Opening notifications, switching apps or using split screen counts as leaving the test. Phones must be turned <b>sideways</b>.</li>
       <li id="rule-audio" hidden>This test has a <b>listening</b> part. Use headphones and check your sound now. Each recording can be played only a limited number of times.</li>
       <li>Your answers save automatically. If your computer crashes, open this page again and enter the same details. The timer does not stop.</li>
     </ul>
@@ -222,7 +285,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <label class="agree"><input type="checkbox" id="agree"><span>I understand the rules. I will do this test by myself, without help, notes, or other devices.</span></label>
     <button class="btn block" id="start-btn" disabled>Start test in full screen</button>
     <div class="err" id="info-err" hidden></div>
-    <p class="fineprint">Use Google Chrome or Microsoft Edge on a laptop or desktop computer. Close other programs before you start.</p>
+    <p class="fineprint" id="fineprint">Best on a computer with Google Chrome or Microsoft Edge. On a tablet or phone, use Chrome (Android) or Safari (iPhone / iPad). Close other apps before you start.</p>
   </div>
 </section>
 
@@ -241,19 +304,22 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       <div class="pane passage" id="x-passage" hidden></div>
       <div class="pane"><div class="qwrap" id="x-question"></div></div>
     </div>
-    <aside class="side">
-      <h4>Questions</h4>
+    <aside class="side" id="x-side">
+      <div class="drawer-head"><h4>Questions</h4><button id="x-close" aria-label="Close">✕</button></div>
+      <h4 class="wide-only">Questions</h4>
       <div class="count" id="x-count"></div>
       <div class="palette" id="x-palette"></div>
       <div class="legend"><div><span class="a"></span>Answered</div><div><span></span>Not answered</div><div><span class="f"></span>Marked for review</div></div>
     </aside>
+    <div id="drawer-bg"></div>
   </div>
   <footer class="bottombar">
-    <button class="btn ghost" id="x-prev">← Previous</button>
-    <button class="btn warn" id="x-flag">Mark for review</button>
+    <button class="btn ghost" id="x-prev" aria-label="Previous question"><span class="ico">←</span><span class="lbl">&nbsp;Previous</span></button>
+    <button class="btn warn" id="x-flag" aria-label="Mark for review"><span class="ico">⚑</span><span class="lbl" id="x-flag-lbl">&nbsp;Mark for review</span></button>
+    <button class="btn ghost" id="x-qlist" aria-label="All questions"><span class="ico">☰</span>&nbsp;<span id="x-qlist-n"></span></button>
     <div class="spacer"></div>
-    <button class="btn ghost" id="x-next">Next →</button>
-    <button class="btn" id="x-finish">Finish test</button>
+    <button class="btn ghost" id="x-next" aria-label="Next question"><span class="lbl">Next&nbsp;</span><span class="ico">→</span></button>
+    <button class="btn" id="x-finish">Finish<span class="lbl">&nbsp;test</span></button>
   </footer>
 </section>
 
@@ -269,6 +335,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 </section>
 
 <!-- ===================== Overlays ===================== -->
+<div id="rotate" class="overlay" hidden><div><div class="phone"></div>Turn your phone sideways to continue the test.<br><small>The timer is still running.</small></div></div>
+
 <div id="shield" class="overlay" hidden><div>The test is hidden while this window is not active.<br><small>Click here to come back.</small></div></div>
 
 <div id="lock" class="overlay" hidden>
@@ -315,6 +383,44 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, ms || 4000);
   }
   API_URL = String(API_URL).trim();
+  /* ---------- devices & full screen (Chrome, Edge, Android, iPad; iPhone cannot) ---------- */
+  function deviceKind() {
+    var touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+    var coarse = matchMedia('(pointer: coarse)').matches;
+    if (!touch || !coarse) return 'computer';                       // touch-screen laptops with a mouse count as computers
+    return Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
+  }
+  var FS = {
+    supported: function () { var d = document.documentElement; return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (d.requestFullscreen || d.webkitRequestFullscreen)); },
+    el: function () { return document.fullscreenElement || document.webkitFullscreenElement || null; },
+    request: function () {
+      var d = document.documentElement;
+      try {
+        if (d.requestFullscreen) return Promise.resolve(d.requestFullscreen({ navigationUI: 'hide' }));
+        if (d.webkitRequestFullscreen) {
+          d.webkitRequestFullscreen();
+          return new Promise(function (res, rej) { setTimeout(function () { FS.el() ? res() : rej(new Error('blocked')); }, 400); });
+        }
+      } catch (e) { return Promise.reject(e); }
+      return Promise.reject(new Error('unsupported'));
+    },
+    exit: function () {
+      if (!FS.el()) return;
+      try { (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); } catch (e) {}
+    }
+  };
+  function inFs() { return !state.fsRequired || !!FS.el(); }
+  function lockLandscape() {
+    if (deviceKind() !== 'phone') return;
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
+  }
+  /* Phones: the test is shown only when the phone is turned sideways */
+  function checkRotate() {
+    var need = !state.finished && deviceKind() === 'phone' && innerHeight > innerWidth && !$('screen-exam').hidden;
+    $('rotate').hidden = !need;
+  }
+  function startLabel() { return FS.supported() ? 'Start test in full screen' : 'Start test'; }
+
   function apiReady() { return /^https?:\/\/\S+$/.test(API_URL); }
   function now() { return Date.now() + state.offset; }
   function store(k, v) { try { if (v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -345,7 +451,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     else if (/Firefox\//.test(ua)) b = 'Firefox'; else if (/Safari\//.test(ua)) b = 'Safari';
     var m = ua.match(/(Edg|Chrome|Firefox|Version)\/(\d+)/); if (m) b += ' ' + m[2];
     var os = /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
-    return { browser: b, os: os, screen: screen.width + 'x' + screen.height + (screen.isExtended ? ' +extra screen' : ''), lang: navigator.language || '' };
+    if (/coc_coc/i.test(ua)) b = b.replace(/^Chrome/, 'Coc Coc');
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) os = /iPhone|iPod/.test(ua) ? 'iPhone' : 'iPad';
+    else if (/Android/.test(ua)) os = 'Android';
+    return { device: deviceKind(), browser: b, os: os, screen: screen.width + 'x' + screen.height + (screen.isExtended ? ' +extra screen' : ''), lang: navigator.language || '' };
   }
 
   /* ------------------------------------------------------------------ state */
@@ -417,6 +526,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('pin-field').hidden = !state.info.needsPin;
     $('rule-typed').hidden = !state.info.typedCount;
     $('rule-audio').hidden = !state.info.hasAudio;
+    $('rule-mobile').hidden = deviceKind() === 'computer';
+    $('start-btn').textContent = startLabel();
     $('name-field').hidden = state.info.needsPin;
     $('rule-max').textContent = t.maxWarnings > 0
       ? 'After ' + t.maxWarnings + ' warning' + (t.maxWarnings > 1 ? 's' : '') + ', your test is submitted automatically.'
@@ -429,19 +540,23 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   var checksOk = false;
   function runChecks() {
     var list = $('checks'); list.textContent = '';
-    var fine = matchMedia('(any-pointer: fine)').matches;
-    var fsOk = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+    var kind = deviceKind(), allow = (state.info.test.devices || 'all');
+    var devOk = kind === 'computer' || allow === 'all' || (allow === 'tablet' && kind === 'tablet');
+    var fsOk = FS.supported();
     var results = [
-      [fine, 'Laptop or desktop computer', 'Phones and tablets cannot be used for this test.'],
-      [fsOk, 'Full screen is supported', 'This browser cannot go full screen. Please use Chrome or Edge.'],
+      [devOk, { computer: 'Computer', tablet: 'Tablet', phone: 'Phone' }[kind] + ' can be used for this test',
+        allow === 'computer' ? 'This test must be taken on a laptop or desktop computer.' : 'This test must be taken on a computer or a tablet, not a phone.'],
+      fsOk ? [true, 'Full screen is supported']
+        : kind === 'computer' ? [false, '', 'This browser cannot go full screen. Please use Chrome or Edge.']
+        : [true, 'This device cannot lock full screen (iPhone). Leaving the test is still detected and recorded.', '', 'warn'],
       [!(BLOCK_MULTIPLE_SCREENS && screen.isExtended === true), 'Only one screen connected', 'Please disconnect your second monitor or projector, then reload this page.'],
       [!otherTabOpen, 'Test is not open in another tab', 'The test is already open in another tab. Close it first.'],
       [!isTranslated(), 'Page is not translated', 'Turn off browser translation and reload the page.']
     ];
     checksOk = results.every(function (r) { return r[0]; });
     results.forEach(function (r) {
-      var li = document.createElement('li'); li.className = r[0] ? 'pass' : 'fail';
-      var d = document.createElement('span'); d.className = 'dot'; d.textContent = r[0] ? '✓' : '✕';
+      var li = document.createElement('li'); li.className = r[3] || (r[0] ? 'pass' : 'fail');
+      var d = document.createElement('span'); d.className = 'dot'; d.textContent = r[3] ? '!' : r[0] ? '✓' : '✕';
       var s = document.createElement('span'); s.textContent = r[0] ? r[1] : r[2];
       li.appendChild(d); li.appendChild(s); list.appendChild(li);
     });
@@ -459,11 +574,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (state.info.needsPin && !pin) return err($('info-err'), 'Please enter your PIN.');
     runChecks(); if (!checksOk) return;
     var btn = this;
-    // Full screen must be requested directly inside the click.
-    var fs;
-    try { fs = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { fs = Promise.reject(e); }
-    Promise.resolve(fs).then(function () {
-      lockKeys();
+    // Full screen must be requested directly inside the click. iPhones cannot do it: there, leaving is still detected.
+    state.fsRequired = FS.supported();
+    var fs = state.fsRequired ? FS.request() : Promise.resolve();
+    fs.then(function () {
+      lockKeys(); lockLandscape();
       btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Starting…';
       store('eslexam:lastId', id);
       return api('start', { code: state.code, studentId: id, name: name, pin: pin, client: clientInfo() });
@@ -472,7 +587,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     }).then(beginExam).catch(function (e) {
       exitFullscreen();
       err($('info-err'), e.message);
-      btn.textContent = 'Start test in full screen'; updateStart();
+      btn.textContent = startLabel(); updateStart();
     });
   });
 
@@ -488,16 +603,20 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (backup) {
       Object.keys(backup.answers || {}).forEach(function (q) {
         var qq = state.questions.filter(function (x) { return x.id === q; })[0];
-        if (qq && qq.options.some(function (o) { return o.k === backup.answers[q]; })) state.answers[q] = backup.answers[q];
+        if (qq && (qq.type === 'text' ? typeof backup.answers[q] === 'string' : qq.options.some(function (o) { return o.k === backup.answers[q]; }))) state.answers[q] = backup.answers[q];
       });
       state.flags = backup.flags || {};
       state.idx = Math.min(backup.idx || 0, state.questions.length - 1);
     }
     $('x-title').textContent = r.test.title;
     $('x-student').textContent = r.student.name + ' · ' + r.student.id;
-    applyFontSize(load('eslexam:fs') || 17);
+    applyFontSize(load('eslexam:fs') || (deviceKind() === 'phone' ? 15 : 17));
     show('screen-exam');
     document.body.classList.add('examining');
+    document.body.classList.add('dev-' + deviceKind());
+    $('vp').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+    try { history.pushState({ exam: 1 }, ''); } catch (e) {}
+    checkRotate();
     drawWatermark();
     buildPalette(); renderQuestion(); renderWarnings(); tick();
     state.active = true;
@@ -566,7 +685,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function finishRender(cur, wrap) {
     $('x-prev').disabled = state.idx === 0;
     $('x-next').disabled = state.idx === state.questions.length - 1;
-    $('x-flag').textContent = state.flags[cur.id] ? 'Unmark review' : 'Mark for review';
+    $('x-flag-lbl').textContent = '\u00a0' + (state.flags[cur.id] ? 'Unmark review' : 'Mark for review');
+    $('x-flag').classList.toggle('on', !!state.flags[cur.id]);
     wrap.parentNode.scrollTop = 0;
     updatePalette();
   }
@@ -590,6 +710,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       check(); changed(); updatePalette(); updateBlanks(cur);
     });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(state.idx + 1); } });
+    inp.setAttribute('enterkeyhint', 'next');
+    inp.addEventListener('focus', function () {
+      document.body.classList.add('kbd');
+      setTimeout(function () { try { inp.scrollIntoView({ block: 'center' }); } catch (e) {} }, 350);   // stay visible above the on-screen keyboard
+    });
+    inp.addEventListener('blur', function () { document.body.classList.remove('kbd'); });
     check();
     var hint = document.createElement('div'); hint.className = 'thint'; hint.textContent = 'Press Enter for the next question.';
     box.appendChild(lab); box.appendChild(inp); box.appendChild(warn); box.appendChild(hint);
@@ -688,7 +814,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var pal = $('x-palette'); pal.textContent = '';
     state.questions.forEach(function (qq, i) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1;
-      b.addEventListener('click', function () { go(i); }); pal.appendChild(b);
+      b.addEventListener('click', function () { go(i); closeDrawer(); }); pal.appendChild(b);
     });
   }
   function updatePalette() {
@@ -699,11 +825,28 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       btns[i].title = 'Question ' + (i + 1) + (a ? ' (answered)' : ' (not answered)');
     });
     $('x-count').textContent = n + ' of ' + state.questions.length + ' answered';
+    $('x-qlist-n').textContent = n + '/' + state.questions.length;
   }
 
   $('x-prev').addEventListener('click', function () { go(state.idx - 1); });
   $('x-next').addEventListener('click', function () { go(state.idx + 1); });
   $('x-flag').addEventListener('click', function () { var id = q().id; if (state.flags[id]) delete state.flags[id]; else state.flags[id] = true; changed(); renderQuestion(); });
+  /* Question list drawer (tablets and phones) */
+  function closeDrawer() { $('x-side').classList.remove('open'); $('drawer-bg').classList.remove('open'); }
+  $('x-qlist').addEventListener('click', function () { $('x-side').classList.add('open'); $('drawer-bg').classList.add('open'); });
+  $('x-close').addEventListener('click', closeDrawer);
+  $('drawer-bg').addEventListener('click', closeDrawer);
+  /* Swipe left / right on the question to move between questions */
+  (function () {
+    var pane = $('x-question').parentNode, sx = 0, sy = 0, st = 0;
+    pane.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+    pane.addEventListener('touchend', function (e) {
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+      if (e.target && e.target.tagName === 'INPUT') return;
+      go(state.idx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  })();
   $('fs-down').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 17) - 1); });
   $('fs-up').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 17) + 1); });
   function applyFontSize(px) { px = Math.max(14, Math.min(24, px)); store('eslexam:fs', px); document.documentElement.style.setProperty('--fs', px + 'px'); }
@@ -775,19 +918,30 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     t.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     t.className = 'timer' + (s <= 60 ? ' critical' : s <= 300 ? ' low' : '');
     if (!state.active) return;
+    checkRotate();
     if (s <= 300 && s > 60 && !warned5) { warned5 = true; toast('5 minutes left.'); }
     if (s <= 60 && s > 0 && !warned1) { warned1 = true; toast('1 minute left. Your test will be submitted automatically.'); }
     if (s <= 0) return submit('time');
     // continuous checks (catch anything the events missed)
     if (!state.inEpisode && !state.submitting) {
-      if (!document.fullscreenElement) violation('FULLSCREEN_EXIT', 'You left full screen.');
+      if (state.fsRequired && !FS.el()) violation('FULLSCREEN_EXIT', 'You left full screen.');
       else if (!document.hasFocus()) violation('FOCUS_LOST', 'You clicked outside the test or opened another window.');
-      else if (state.baseline && (innerWidth < state.baseline.w * 0.85 || innerHeight < state.baseline.h * 0.85)) violation('WINDOW_SHRUNK', 'The test window became smaller (another panel or tool was opened).');
+      else if (shrunk()) violation('WINDOW_SHRUNK', 'The test window became smaller (split screen, another panel or a tool was opened).');
       else if (isTranslated()) violation('TRANSLATE', 'A translation tool changed the page.');
       else if (!$('watermark') || $('watermark').hidden || !$('watermark').style.backgroundImage) { drawWatermark(); logOnly('TAMPER', 'The name watermark was removed.'); }
     }
   }
-  function measureBaseline() { if (document.fullscreenElement) state.baseline = { w: innerWidth, h: innerHeight }; }
+  function measureBaseline() { if (inFs()) state.baseline = { w: innerWidth, h: innerHeight, land: innerWidth > innerHeight }; }
+  /* A smaller window means split screen, Slide Over or developer tools. On phones and tablets only the width counts
+     (the on-screen keyboard changes the height), and turning the device sideways simply takes a new measurement. */
+  function shrunk() {
+    var b = state.baseline;
+    if (!b || !$('rotate').hidden) return false;
+    var land = innerWidth > innerHeight;
+    if (land !== b.land) { setTimeout(measureBaseline, 700); state.baseline = null; return false; }
+    if (deviceKind() !== 'computer') return innerWidth < b.w * 0.85;
+    return innerWidth < b.w * 0.85 || innerHeight < b.h * 0.85;
+  }
 
   /* ------------------------------------------------------------------ lockdown */
   var unloading = false;
@@ -837,7 +991,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function showShield() { if (state.active) $('shield').hidden = false; }
   function hideShield() { if (!state.inEpisode) $('shield').hidden = true; }
   var shieldT;
-  function shieldBriefly(ms) { showShield(); clearTimeout(shieldT); shieldT = setTimeout(function () { if (document.hasFocus() && document.fullscreenElement) hideShield(); }, ms); }
+  function shieldBriefly(ms) { showShield(); clearTimeout(shieldT); shieldT = setTimeout(function () { if (document.hasFocus() && inFs()) hideShield(); }, ms); }
 
   function showLock(detail, final) {
     var max = state.test.maxWarnings;
@@ -851,16 +1005,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   $('lock-btn').addEventListener('click', function () {
     var p;
-    try { p = document.fullscreenElement ? Promise.resolve() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { p = Promise.reject(e); }
-    Promise.resolve(p).then(function () {
-      lockKeys();
+    p = state.fsRequired && !FS.el() ? FS.request() : Promise.resolve();
+    p.then(function () {
+      lockKeys(); lockLandscape();
       state.inEpisode = false;
       $('lock').hidden = true; $('shield').hidden = true;
       window.focus();
       setTimeout(measureBaseline, 600);
     }, function () { err($('lock-err'), 'Full screen is required. Click the button again and allow full screen.'); });
   });
-  $('shield').addEventListener('click', function () { if (!state.inEpisode && document.fullscreenElement) hideShield(); });
+  $('shield').addEventListener('click', function () { if (!state.inEpisode && inFs()) hideShield(); });
 
   function isTranslated() {
     var c = document.documentElement.className || '';
@@ -870,7 +1024,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function lockKeys() { try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(function () {}); } catch (e) {} }
   function exitFullscreen() {
     try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {}
-    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    FS.exit();
   }
 
   function clearClipboard() { try { navigator.clipboard.writeText('Screenshots are not allowed during this test.').catch(function () {}); } catch (e) {} }
@@ -903,8 +1058,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     wheel: function (e) { if (e.ctrlKey) e.preventDefault(); },
     visibility: function () { if (document.visibilityState === 'hidden') violation('TAB_HIDDEN', 'You switched to another tab or minimized the window.'); },
     blur: function () { setTimeout(function () { if (!document.hasFocus()) violation('FOCUS_LOST', 'You clicked outside the test or opened another window or app.'); }, 150); showShield(); },
-    focus: function () { if (!state.inEpisode && document.fullscreenElement) setTimeout(hideShield, 200); },
-    fullscreen: function () { if (!document.fullscreenElement) violation('FULLSCREEN_EXIT', 'You left full screen.'); else setTimeout(measureBaseline, 600); },
+    focus: function () { if (!state.inEpisode && inFs()) setTimeout(hideShield, 200); },
+    fullscreen: function () { if (state.fsRequired && !FS.el()) violation('FULLSCREEN_EXIT', 'You left full screen.'); else setTimeout(measureBaseline, 600); },
+    popstate: function () { try { history.pushState({ exam: 1 }, ''); } catch (e) {} violation('BACK_BUTTON', 'You pressed Back or swiped to leave the test.'); },
+    rotate: function () { checkRotate(); if (!state.baseline || (innerWidth > innerHeight) !== state.baseline.land) setTimeout(measureBaseline, 700); },
+    gesture: function (e) { e.preventDefault(); },
     print: function () { violation('PRINT', 'Tried to print the test.'); },
     beforeunload: function (e) { e.preventDefault(); e.returnValue = ''; return ''; },
     pagehide: function () {
@@ -913,7 +1071,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       navigator.sendBeacon(API_URL, JSON.stringify({ action: 'event', token: state.token, type: 'PAGE_CLOSED', detail: 'The test window was closed or reloaded.',
                                                    counts: false, answers: state.answers, audioPlays: state.audioPlays }));
     },
-    mouseleave: function () { if (document.fullscreenElement) logOnly('MOUSE_LEFT_SCREEN', 'The mouse moved off the test screen (possible second screen).'); },
+    mouseleave: function () { if (FS.el() && deviceKind() === 'computer') logOnly('MOUSE_LEFT_SCREEN', 'The mouse moved off the test screen (possible second screen).'); },
     online: function () { setSave('Back online'); saveNow(); },
     offline: function () { setSave('Offline: answers kept on this computer', true); }
   };
@@ -923,6 +1081,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     [document, 'copy', guards.copy], [document, 'cut', guards.copy], [document, 'paste', guards.copy],
     [document, 'wheel', guards.wheel, { passive: false }], [document, 'visibilitychange', guards.visibility],
     [window, 'blur', guards.blur], [window, 'focus', guards.focus], [document, 'fullscreenchange', guards.fullscreen],
+    [document, 'webkitfullscreenchange', guards.fullscreen], [window, 'popstate', guards.popstate],
+    [window, 'resize', guards.rotate], [window, 'orientationchange', guards.rotate],
+    [document, 'gesturestart', guards.gesture], [document, 'dblclick', guards.block],
     [window, 'beforeprint', guards.print], [window, 'pageshow', function () { unloading = false; }], [window, 'beforeunload', guards.beforeunload], [window, 'pagehide', guards.pagehide],
     [document.documentElement, 'mouseleave', guards.mouseleave], [window, 'online', guards.online], [window, 'offline', guards.offline]
   ];
@@ -962,6 +1123,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     Object.keys(players).forEach(function (k) { var a = players[k].querySelector('audio'); if (a) a.pause(); });
     store(state.backupKey, undefined);
     document.body.classList.remove('examining');
+    $('vp').setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+    $('rotate').hidden = true; closeDrawer();
     ['shield', 'lock', 'review', 'watermark', 'toast'].forEach(function (id) { $(id).hidden = true; });
     exitFullscreen();
     result = result || {};
