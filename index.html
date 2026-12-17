@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbxd8hL0V0SgCuWzVpzC4ahRHVgnzEthvFThA-EFCAo1tTPn8lKPKUCnyLt3lc4Nl-Cr/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbydxyfGaKCq1KxZMZhVJc95SR8tAjjrF2cXnnk_QQMG2LZMYNhU53vBCmbfmkKi0Yrb/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -68,6 +68,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .err { color: var(--danger); background: var(--danger-soft); border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: .92rem; white-space: pre-line; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 4px; }
   .chip { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
+  .chip.due { background: #ebe8e0; color: var(--ink); }
+  .chip.late { background: var(--warn-soft); color: var(--warn); font-weight: 500; }
   .instructions { background: #faf9f6; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; white-space: pre-wrap; margin-top: 14px; }
   ul.rules { margin: 0; padding-left: 20px; color: var(--ink); }
   ul.rules li { margin: 6px 0; }
@@ -82,7 +84,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .fineprint { color: var(--muted); font-size: .8rem; margin-top: 18px; }
 
   /* ---------- exam ---------- */
-  #screen-exam { height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
+  /* the bar at the top and the buttons at the bottom stay put; the passage and the question scroll on their own */
+  #screen-exam, #screen-review { height: 100%; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+  #screen-exam[hidden], #screen-review[hidden] { display: none; }
+  #screen-exam > .body, #screen-review > .body { min-height: 0; overflow: hidden; }
+  .stage > .pane { min-height: 0; }
   .topbar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
   .topbar .who { min-width: 0; }
   .topbar .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -113,6 +119,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   mark.blank.answered { background: var(--accent-soft); }
   mark.blank.active { background: #ffe9a8; box-shadow: 0 0 0 2px #f2c94c; }
   .qnum { color: var(--muted); font-size: .85rem; letter-spacing: .03em; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; }
+  .qnum .autonext { margin-left: auto; border: 1.5px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 2px 10px; font-size: .78rem; cursor: pointer; }
+  .qnum .autonext.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .qnum .autonext.on::before { content: '⏵ '; }
   .qnum .flagged { color: var(--warn); background: var(--warn-soft); padding: 1px 8px; border-radius: 999px; font-size: .78rem; }
   .qtext { font-size: 1.15em; font-weight: 500; white-space: pre-wrap; margin: 0 0 22px; }
   .media { margin: 0 0 20px; }
@@ -225,6 +234,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .hl { border-radius: 3px; background: var(--hlc, #ffe066); box-shadow: 0 0 0 1px var(--hlc, #ffe066); }
   .hl-y, .sw-y { --hlc: #ffe066; } .hl-g, .sw-g { --hlc: #b6efc4; } .hl-b, .sw-b { --hlc: #bcdfff; }
   .hl-p, .sw-p { --hlc: #ffc6dc; } .hl-o, .sw-o { --hlc: #ffd29c; } .hl-v, .sw-v { --hlc: #d9c7ff; }
+  .hl-r, .sw-r { --hlc: #ffb3ab; } .hl-t, .sw-t { --hlc: #a6ebe3; } .hl-l, .sw-l { --hlc: #dcf59a; } .hl-s, .sw-s { --hlc: #d9d5cc; }
+  /* colour pop-up: appears next to the words you selected, hides when the mouse leaves it */
+  .hlpop { position: fixed; z-index: 65; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: min(470px, 94vw); padding: 8px 10px;
+           background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 26px rgba(28,35,51,.22); }
+  .hlpop[hidden] { display: none; }
+  .hlpop .sw { width: 26px; height: 26px; }
+  .hlpop .sw-erase { width: auto; border-radius: 13px; padding: 0 9px; font-size: .78rem; }
+  .hlpop .sw:hover { transform: scale(1.15); }
+  #rv-hlbar .sw { width: 21px; height: 21px; }
   .hlbar { display: flex; align-items: center; gap: 4px; border: 1.5px solid var(--line); border-radius: 10px; padding: 3px 6px; background: #fff; }
   .hlbar-lbl { font-size: .9rem; margin-right: 2px; }
   .sw { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line); background: var(--hlc); cursor: pointer; padding: 0; }
@@ -287,7 +305,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   body.xhl-on [data-hk] { touch-action: pan-y; }
   body.xhl-on .option { cursor: default; }
   body.xhl-on .option .letter { cursor: pointer; box-shadow: 0 0 0 2px var(--accent-soft); }
-  .w.hl-pre { background: rgba(31,95,139,.2); border-radius: 3px; }
+  .w.hl-pre, .ws.hl-pre { background: rgba(31,95,139,.2); border-radius: 3px; }
+  .ws.hl-pre { border-radius: 0; }
   .ws.hl { border-radius: 0; box-shadow: none; }
   .w.hl { border-radius: 2px; }
 
@@ -422,12 +441,19 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="spacer"></div>
     <span class="pill save" id="x-save">All answers saved</span>
     <span class="pill warns zero" id="x-warns">0 warnings</span>
-    <div class="hlbar xhl" id="x-hlbar" title="Highlighter: tap or drag over words to mark keywords">
+    <div class="hlbar xhl" id="x-hlbar" title="Tap a word, or drag over words, and a colour menu appears. Or turn this on to colour many words in a row.">
       <button class="tbtn xhl-toggle" id="x-hl" aria-pressed="false">🖍<span class="lbl">&nbsp;Highlight</span></button>
       <span class="xhl-sw">
         <button class="sw sw-y" data-c="y" aria-label="Yellow" aria-pressed="true"></button>
         <button class="sw sw-g" data-c="g" aria-label="Green" aria-pressed="false"></button>
+        <button class="sw sw-b" data-c="b" aria-label="Blue" aria-pressed="false"></button>
         <button class="sw sw-p" data-c="p" aria-label="Pink" aria-pressed="false"></button>
+        <button class="sw sw-o" data-c="o" aria-label="Orange" aria-pressed="false"></button>
+        <button class="sw sw-v" data-c="v" aria-label="Purple" aria-pressed="false"></button>
+        <button class="sw sw-r" data-c="r" aria-label="Red" aria-pressed="false"></button>
+        <button class="sw sw-t" data-c="t" aria-label="Teal" aria-pressed="false"></button>
+        <button class="sw sw-l" data-c="l" aria-label="Lime" aria-pressed="false"></button>
+        <button class="sw sw-s" data-c="s" aria-label="Grey" aria-pressed="false"></button>
         <button class="sw sw-erase" data-c="erase" aria-label="Eraser" aria-pressed="false">⌫</button>
       </span>
     </div>
@@ -466,7 +492,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="rv-tools">
       <button class="tbtn" id="rv-answers" aria-pressed="false" title="Show or hide the correct answers of all questions">✓ All answers</button>
       <button class="tbtn" id="rv-stats" aria-pressed="false" title="How many students chose each option (no names)">📊 Class results</button>
-      <div class="hlbar" id="rv-hlbar" title="Choose a colour, then select words to highlight them (H). The eraser removes highlights.">
+      <div class="hlbar" id="rv-hlbar" title="Select words and a colour menu appears. Or choose a colour here first to colour many words in a row (H). The eraser removes highlights.">
         <span class="hlbar-lbl">🖍</span>
         <button class="sw sw-y" data-c="y" aria-label="Yellow" aria-pressed="false"></button>
         <button class="sw sw-g" data-c="g" aria-label="Green" aria-pressed="false"></button>
@@ -474,6 +500,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         <button class="sw sw-p" data-c="p" aria-label="Pink" aria-pressed="false"></button>
         <button class="sw sw-o" data-c="o" aria-label="Orange" aria-pressed="false"></button>
         <button class="sw sw-v" data-c="v" aria-label="Purple" aria-pressed="false"></button>
+        <button class="sw sw-r" data-c="r" aria-label="Red" aria-pressed="false"></button>
+        <button class="sw sw-t" data-c="t" aria-label="Teal" aria-pressed="false"></button>
+        <button class="sw sw-l" data-c="l" aria-label="Lime" aria-pressed="false"></button>
+        <button class="sw sw-s" data-c="s" aria-label="Grey" aria-pressed="false"></button>
         <button class="sw sw-erase" data-c="erase" aria-label="Eraser" aria-pressed="false">⌫</button>
       </div>
       <button class="tbtn" id="rv-testnotes" title="Important points for the whole test">📝 Test notes</button>
@@ -505,6 +535,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   </footer>
 </section>
 
+<div id="hlpop" class="hlpop" hidden role="toolbar" aria-label="Highlight colour"></div>
 <div id="rv-notes-panel" class="overlay" hidden>
   <div class="dialog rv-notes-dialog" role="dialog" aria-labelledby="rv-notes-title">
     <h2 id="rv-notes-title">Notes for this test</h2>
@@ -710,7 +741,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       } else {
         try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // the teacher link is not left on the projected screen
         $('rv-title').textContent = d.test.title + ' — class review';
-        $('rv-sub').textContent = d.test.code + ' · ' + (st.students ? st.students + ' student' + (st.students > 1 ? 's' : '') + ' submitted · average ' + st.averageScore + ' / ' + st.max + ' (' + st.average + '%)' : 'no student has submitted yet');
+        $('rv-sub').textContent = d.test.code + (d.test.cls ? ' · class ' + d.test.cls : '') + ' · ' + (st.students ? st.students + ' student' + (st.students > 1 ? 's' : '') + ' submitted · average ' + st.averageScore + ' / ' + st.max + ' (' + st.average + '%)' : 'no student has submitted yet');
       }
       $('rv-testnote').value = d.notes.test || '';
       rvBuildPalette(); rvRender();
@@ -727,6 +758,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function rvGo(i) { if (!rv || i < 0 || i >= rv.d.questions.length) return; rv.idx = i; rvRender(); rvCloseDrawer(); }
 
   function rvRender() {
+    popHide();
     var cur = rvQ(), d = rv.d, p = cur.passage ? d.passages[cur.passage] : null;
     var stage = $('rv-stage'), pp = $('rv-passage'), wrap = $('rv-question');
     var shown = rv.all || rv.reveal[cur.id];
@@ -835,7 +867,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('rv-reveal').disabled = rv.all;
     $('rv-prev').disabled = rv.idx === 0;
     $('rv-next').disabled = rv.idx === d.questions.length - 1;
-    $('rv-hint').textContent = rv.hl === 'erase' ? 'Eraser: click or select a highlight to remove it' : rv.hl ? 'Select words to highlight them' : 'A–D: choose · Enter: answer · ← →: questions';
+    $('rv-hint').textContent = rv.hl === 'erase' ? 'Eraser: click or select a highlight to remove it' : rv.hl ? 'Select words to colour them (click the colour again to stop)' : 'A–D: choose · Enter: answer · ← →: questions';
     rvPalette();
   }
 
@@ -887,6 +919,56 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     }, 900);
   }
 
+  /* ---------- colour pop-up, shared by the exam and the review page ---------- */
+  var HL_COLORS = [['y', 'Yellow'], ['g', 'Green'], ['b', 'Blue'], ['p', 'Pink'], ['o', 'Orange'], ['v', 'Purple'],
+                   ['r', 'Red'], ['t', 'Teal'], ['l', 'Lime'], ['s', 'Grey']];
+  var pop = { el: $('hlpop'), pick: null, close: null, entered: false, t: 0 };
+  HL_COLORS.forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sw sw-' + c[0]; b.dataset.c = c[0];
+    b.setAttribute('aria-label', c[1]); b.title = c[1]; pop.el.appendChild(b);
+  });
+  (function () {
+    var e = document.createElement('button'); e.type = 'button'; e.className = 'sw sw-erase'; e.dataset.c = 'erase';
+    e.textContent = '⌫ Remove'; e.title = 'Remove the colour'; pop.el.appendChild(e);
+  })();
+  pop.el.addEventListener('mousedown', function (e) { e.preventDefault(); });           // keeps the words selected
+  pop.el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  pop.el.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.sw'); if (!b) return;
+    var f = pop.pick; pop.pick = null;
+    if (f) f(b.dataset.c);
+    popHide();
+  });
+  /** Shows the colours next to a rectangle (the selected words). pick(colour or 'erase'); close() when it goes away. */
+  function popShow(rect, pick, close, current) {
+    popHide();
+    pop.pick = pick; pop.close = close; pop.entered = false; pop.shownAt = Date.now();
+    Array.prototype.forEach.call(pop.el.querySelectorAll('.sw'), function (b) { b.setAttribute('aria-pressed', b.dataset.c === current ? 'true' : 'false'); });
+    pop.el.querySelector('.sw-erase').hidden = !current;
+    var el = pop.el; el.hidden = false; el.style.left = '0px'; el.style.top = '0px';
+    var w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var top = rect.bottom + 8;
+    if (top + h > vh - 8) top = Math.max(8, rect.top - h - 8);
+    var left = Math.min(Math.max(8, rect.left + rect.width / 2 - w / 2), vw - w - 8);
+    el.style.left = Math.round(left) + 'px'; el.style.top = Math.round(top) + 'px';
+  }
+  function popHide() {
+    clearTimeout(pop.t);
+    if (pop.el.hidden) return;
+    pop.el.hidden = true; pop.pick = null;
+    var c = pop.close; pop.close = null;
+    if (c) c();
+  }
+  function popOpen() { return !pop.el.hidden; }
+  // the mouse leaves the colours → they go away (a short pause forgives a shaky hand)
+  pop.el.addEventListener('mouseenter', function () { pop.entered = true; clearTimeout(pop.t); });
+  pop.el.addEventListener('mouseleave', function () { clearTimeout(pop.t); pop.t = setTimeout(popHide, 250); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && popOpen()) popHide(); }, true);
+  document.addEventListener('scroll', function () { if (popOpen() && Date.now() - pop.shownAt > 150) popHide(); }, true);
+  window.addEventListener('resize', popHide);
+  // a press anywhere else closes the colours (on the exam page, a word may be tapped to stretch the selection)
+  document.addEventListener('pointerdown', function (e) { if (popOpen() && !(e.target.closest && e.target.closest('[data-hk] .w'))) popHide(); });
+
   /* ---------- highlighting words in the passage and the question ---------- */
   function rvPaint(el) {
     el.innerHTML = el.dataset.html;
@@ -913,7 +995,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   document.addEventListener('mouseup', rvSelect);
   document.addEventListener('touchend', function () { setTimeout(rvSelect, 50); });
   function rvSelect(e) {
-    if (!rv || !rv.hl || rv.ro) return;
+    if (!rv || rv.ro || $('screen-review').hidden) return;
+    if (e && e.target && e.target.closest && e.target.closest('#hlpop')) return;
+    if (!rv.hl) return rvPopup(e);
     var sel = window.getSelection();
     // a click on a highlight: the eraser (or the same colour) removes it, another colour recolours it
     if (e && e.target && e.target.classList && e.target.classList.contains('hl') && (!sel || sel.isCollapsed)) {
@@ -930,21 +1014,48 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!el || el !== rvHlContainer(rg.endContainer)) return;
     var a = rvOffset(el, rg.startContainer, rg.startOffset), b = rvOffset(el, rg.endContainer, rg.endOffset);
     if (b - a < 1) return;
-    // the new colour replaces whatever was under the selection; the eraser just clears it
+    sel.removeAllRanges();
+    rvApply(el, a, b, rv.hl);
+  }
+  // colours characters a–b of a passage / question / option; the new colour replaces whatever was under them; 'erase' clears
+  function rvApply(el, a, b, color) {
     var list = [];
     (rv.d.highlights[el.dataset.hkey] || []).forEach(function (r) {
       var c = r[2] || 'y';
       if (r[1] <= a || r[0] >= b) list.push([r[0], r[1], c]);
       else { if (r[0] < a) list.push([r[0], a, c]); if (r[1] > b) list.push([b, r[1], c]); }
     });
-    if (rv.hl !== 'erase') list.push([a, b, rv.hl]);
+    if (color !== 'erase') list.push([a, b, color]);
     list.sort(function (x, y) { return x[0] - y[0]; });
     var merged = [];
     list.forEach(function (r) { var last = merged[merged.length - 1]; if (last && last[2] === r[2] && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice()); });
     rv.d.highlights[el.dataset.hkey] = merged;
-    sel.removeAllRanges();
     rv.justHl = Date.now();
     rvPaint(el); rvSaveHl(el);
+  }
+  // no colour chosen first: select words (or click a highlight) and the colours appear next to them
+  function rvPopup(e) {
+    var sel = window.getSelection();
+    if (e && e.target && e.target.classList && e.target.classList.contains('hl') && (!sel || sel.isCollapsed)) {
+      var el0 = rvHlContainer(e.target); if (!el0) return;
+      var at = rvOffset(el0, e.target.firstChild, 0);
+      var r0 = (rv.d.highlights[el0.dataset.hkey] || []).filter(function (r) { return at >= r[0] && at < r[1]; })[0];
+      if (!r0) return;
+      rv.justHl = Date.now();
+      popShow(e.target.getBoundingClientRect(), function (c) { rvApply(el0, r0[0], r0[1], c); }, null, r0[2] || 'y');
+      return;
+    }
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var rg = sel.getRangeAt(0), el = rvHlContainer(rg.startContainer);
+    if (!el || el !== rvHlContainer(rg.endContainer)) return;
+    var a = rvOffset(el, rg.startContainer, rg.startOffset), b = rvOffset(el, rg.endContainer, rg.endOffset);
+    if (!String(rg.toString()).trim() || b - a < 1) return;
+    var under = (rv.d.highlights[el.dataset.hkey] || []).filter(function (r) { return r[0] < b && r[1] > a; });
+    rv.justHl = Date.now();
+    popShow(rg.getBoundingClientRect(), function (c) {
+      rvApply(el, a, b, c);
+      var s2 = window.getSelection(); if (s2) s2.removeAllRanges();
+    }, null, under.length ? (under[0][2] || 'y') : null);
   }
   /* colour first, then select words */
   var lastColor = 'y';
@@ -955,7 +1066,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     Array.prototype.forEach.call(document.querySelectorAll('#rv-hlbar .sw'), function (b) { b.setAttribute('aria-pressed', b.dataset.c === rv.hl ? 'true' : 'false'); });
     document.body.classList.toggle('hl-mode', !!rv.hl);
     document.body.classList.toggle('hl-erase', rv.hl === 'erase');
-    $('rv-hint').textContent = rv.hl === 'erase' ? 'Eraser: click or select a highlight to remove it' : rv.hl ? 'Select words to highlight them' : 'Enter: answer · ← →: questions';
+    $('rv-hint').textContent = rv.hl === 'erase' ? 'Eraser: click or select a highlight to remove it' : rv.hl ? 'Select words to colour them (click the colour again to stop)' : 'A–D: choose · Enter: answer · ← →: questions';
+    popHide();
   }
   Array.prototype.forEach.call(document.querySelectorAll('#rv-hlbar .sw'), function (b) {
     b.addEventListener('mousedown', function (e) { e.preventDefault(); });          // keeps the words you selected
@@ -1183,8 +1295,14 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var t = state.info.test;
     $('info-title').textContent = t.title;
     var meta = $('info-meta'); meta.textContent = '';
-    [t.durationMinutes + ' minutes', state.info.questionCount + ' questions'].forEach(function (s) {
-      var c = document.createElement('span'); c.className = 'chip'; c.textContent = s; meta.appendChild(c);
+    var chips = [t.durationMinutes + ' minutes', state.info.questionCount + ' questions'];
+    if (t.closesAt) {
+      var left = Math.floor((t.closesAt - Date.now()) / 60000);
+      chips.push('Deadline ' + new Date(t.closesAt).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
+      if (left < t.durationMinutes) chips.push(left <= 0 ? 'Closing now' : 'Only ' + left + ' minute' + (left === 1 ? '' : 's') + ' left before the deadline');
+    }
+    chips.forEach(function (s, i) {
+      var c = document.createElement('span'); c.className = 'chip' + (i === 3 ? ' late' : i === 2 ? ' due' : ''); c.textContent = s; meta.appendChild(c);
     });
     $('info-instr').textContent = t.instructions; $('info-instr').hidden = !t.instructions;
     state.who = null;
@@ -1242,7 +1360,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (!r.roster) { state.info.roster = false; renderInfo(); return; }
       state.who = r;
       $('who-name').textContent = r.name;
-      $('who-sub').textContent = 'Student ID ' + r.id + (r.resume ? ' · You started this test before: it will continue where you left off.' : '') + ' · Not you? Check your ID.';
+      $('who-sub').textContent = 'Student ID ' + r.id + (r.cls ? ' · Class ' + r.cls : '') + (r.resume ? ' · You started this test before: it will continue where you left off.' : '') + ' · Not you? Check your ID.';
       $('who-box').hidden = false;
       $('pin-field').hidden = !r.needsPin;
       if (r.needsPin) $('f-pin').focus();
@@ -1329,6 +1447,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function q() { return state.questions[state.idx]; }
 
   function renderQuestion() {
+    popHide();
     var cur = q(), wrap = $('x-question');
     var p = cur.passage ? state.passages[cur.passage] : null;
     var compact = p && !String(p.text || '').trim() && !String(p.title || '').trim();   // e.g. a listening part with only a recording
@@ -1357,6 +1476,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var num = document.createElement('div'); num.className = 'qnum';
     num.textContent = 'Question ' + (state.idx + 1) + ' of ' + state.questions.length;
     if (state.flags[cur.id]) { var f = document.createElement('span'); f.className = 'flagged'; f.textContent = 'Marked for review'; num.appendChild(f); }
+    if (cur.type !== 'text' && state.test.autoNext !== false && audioOf(cur) && sameRecordingNext(state.idx) >= 0) {
+      var an = document.createElement('button'); an.type = 'button'; an.className = 'autonext' + (autoNextOn() ? ' on' : '');
+      an.textContent = autoNextOn() ? 'Auto next: on' : 'Auto next: off';
+      an.title = 'After you choose an answer, the next listening question opens by itself';
+      an.addEventListener('click', function () { store('eslexam:autonext', autoNextOn() ? 'off' : 'on'); renderQuestion(); });
+      num.appendChild(an);
+    }
     if ((!p || compact) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); words(ins, 'iq:' + cur.id); }
     if (compact) { var cm = mediaEl(p.media, 'p:' + cur.passage); if (cm) wrap.appendChild(cm); }
     wrap.appendChild(num);
@@ -1372,7 +1498,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       b.appendChild(l); b.appendChild(t);
       words(t, 'o:' + cur.id + ':' + o.k);
       // with the highlighter on, the words are for marking; the letter still chooses the answer
-      b.addEventListener('click', function (e) { if (hlOn() && !(e.target.closest && e.target.closest('.letter'))) return; choose(cur.id, o.k); });
+      b.addEventListener('click', function (e) {
+        var onLetter = e.target.closest && e.target.closest('.letter');
+        if (hlOn() && !onLetter) return;
+        if (!onLetter && Date.now() - (hl.dragAt || 0) < 400) return;      // that drag was for colouring words
+        choose(cur.id, o.k);
+      });
       opts.appendChild(b);
     });
     wrap.appendChild(opts);
@@ -1431,6 +1562,64 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var d = hl.drag, r = hlRange(d);
     Array.prototype.forEach.call(d.box.querySelectorAll('.w'), function (s) { var i = +s.dataset.i; s.classList.toggle('hl-pre', i >= r[0] && i <= r[1]); });
   }
+  /* Without the highlighter turned on: tap a word, or drag over words, and the colours pop up next to them.
+     Tapping another word of the same text while the colours are showing stretches the selection to it.
+     On an answer option a tap still chooses the answer; drag over its words to colour them. */
+  var xs = null;   // { box, a, b, x, y, moved, opt, type }
+  function xsPreview(sel) {
+    Array.prototype.forEach.call(document.querySelectorAll('.w.hl-pre, .ws.hl-pre'), function (s) { s.classList.remove('hl-pre'); });
+    if (!sel) return;
+    var r = hlRange(sel);
+    Array.prototype.forEach.call(sel.box.querySelectorAll('.w'), function (s) { var i = +s.dataset.i; if (i >= r[0] && i <= r[1]) s.classList.add('hl-pre'); });
+    Array.prototype.forEach.call(sel.box.querySelectorAll('.ws'), function (s) { var a = +s.dataset.a; if (a >= r[0] && a < r[1]) s.classList.add('hl-pre'); });
+  }
+  function xsRect(sel) {
+    var r = hlRange(sel), first = sel.box.querySelector('.w[data-i="' + r[0] + '"]'), last = sel.box.querySelector('.w[data-i="' + r[1] + '"]');
+    var a = first.getBoundingClientRect(), b = last.getBoundingClientRect();
+    return { left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom),
+             width: Math.max(a.right, b.right) - Math.min(a.left, b.left) };
+  }
+  var xsOpen = null;     // the selection the colours are showing for
+  function xsPop(sel) {
+    var key = sel.box.dataset.hk, m = hl.marks[key] || {}, r = hlRange(sel), cur = null;
+    for (var i = r[0]; i <= r[1]; i++) if (m[i]) { cur = m[i]; break; }
+    popHide();                                     // close the previous one first (it clears its own preview)
+    xsOpen = sel; xsPreview(sel);
+    popShow(xsRect(sel), function (c) {
+      var mm = hl.marks[key] = hl.marks[key] || {};
+      for (var j = r[0]; j <= r[1]; j++) { if (c === 'erase') delete mm[j]; else mm[j] = c; }
+      if (!Object.keys(mm).length) delete hl.marks[key];
+      store(hlKey(), hl.marks);
+      paintWords(sel.box);
+    }, function () { xsOpen = null; xsPreview(null); }, cur);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (hlOn() || !state.active || e.button > 0) return;
+    var w = e.target.closest && e.target.closest('.w'), box = w && w.closest('[data-hk]');
+    if (!box || (e.target.closest && e.target.closest('.letter'))) return;
+    xs = { box: box, a: +w.dataset.i, b: +w.dataset.i, x: e.clientX, y: e.clientY, moved: false, opt: !!w.closest('.option'), type: e.pointerType };
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!xs || e.pointerType !== 'mouse' || !e.buttons) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY), w = el && el.closest && el.closest('.w');
+    if (w && w.closest('[data-hk]') === xs.box && +w.dataset.i !== xs.b) { xs.b = +w.dataset.i; xs.moved = true; xsPreview(xs); }
+  });
+  document.addEventListener('pointercancel', function () { xs = null; });
+  document.addEventListener('pointerup', function (e) {
+    var sel = xs; xs = null;
+    if (!sel || hlOn()) return;
+    if (sel.moved) { if (sel.opt) hl.dragAt = Date.now(); xsPop(sel); return; }          // dragged over words
+    if (Math.abs(e.clientX - sel.x) > 8 || Math.abs(e.clientY - sel.y) > 8) return;      // a scroll, not a tap
+    if (xsOpen && xsOpen.box === sel.box) {                                               // second tap: stretch to this word
+      var r = hlRange(xsOpen); if (sel.a < r[0] || sel.a > r[1]) { if (sel.opt) hl.dragAt = Date.now(); xsPop({ box: sel.box, a: xsOpen.a, b: sel.a }); return; }
+    }
+    if (sel.opt) return;                                                                  // a tap on an option chooses it
+    // one word; on a coloured word, the whole coloured run
+    var m = hl.marks[sel.box.dataset.hk] || {}, a = sel.a, b = sel.a, c = m[sel.a];
+    if (c) { while (m[a - 1] === c) a--; while (m[b + 1] === c) b++; }
+    xsPop({ box: sel.box, a: a, b: b });
+  });
+
   document.addEventListener('pointerdown', function (e) {
     if (!hlOn() || e.button > 0) return;
     var w = e.target.closest && e.target.closest('.w'), box = w && w.closest('[data-hk]');
@@ -1529,6 +1718,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       mediaUrl(m.url).then(function (u) { img.src = u; }, function () { img.alt = 'Picture could not load'; });
       return box;
     }
+    key = 'a:' + m.url;          // one player and one play count per recording, even when two parts share it
     if (!players[key]) players[key] = makePlayer(m.url, key);
     box.appendChild(players[key]);
     return box;
@@ -1581,13 +1771,43 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     return mediaCache[url];
   }
 
-  function choose(id, k) { state.answers[id] = k; changed(); renderQuestion(); }
+  function choose(id, k) {
+    var first = !state.answers[id];
+    state.answers[id] = k; changed(); renderQuestion();
+    if (first) autoNext(id);
+  }
+
+  /* Listening: after a first answer, open the next question of the same recording (the next one not yet answered).
+     Players are kept per recording, so the audio keeps playing. Other parts are moved through with the arrows. */
+  function audioOf(qq) {
+    var p = qq && qq.passage ? state.passages[qq.passage] : null;
+    var m = p && p.media && p.media.type !== 'image' ? p.media : qq && qq.media && qq.media.type !== 'image' ? qq.media : null;
+    return m ? m.url : '';
+  }
+  function autoNextOn() { return state.test.autoNext !== false && load('eslexam:autonext') !== 'off'; }
+  function sameRecordingNext(i) {
+    var a = audioOf(state.questions[i]), first = -1;
+    if (!a) return -1;
+    for (var j = i + 1; j < state.questions.length && audioOf(state.questions[j]) === a; j++) {
+      if (first < 0) first = j;
+      if (!state.answers[state.questions[j].id]) return j;
+    }
+    return first;
+  }
+  function autoNext(id) {
+    var i = state.idx;
+    if (!autoNextOn() || !state.questions[i] || state.questions[i].id !== id) return;
+    var to = sameRecordingNext(i);
+    if (to < 0) return;
+    clearTimeout(autoNext.t);
+    autoNext.t = setTimeout(function () { if (state.active && state.idx === i) go(to); }, 450);   // a moment to see the choice
+  }
   function changed() {
     store(state.backupKey, { answers: state.answers, flags: state.flags, idx: state.idx, t: Date.now() });
     setSave('Saving…');
     clearTimeout(changed.t); changed.t = setTimeout(saveNow, 1200);
   }
-  function go(i) { if (i < 0 || i >= state.questions.length) return; state.idx = i; store(state.backupKey, { answers: state.answers, flags: state.flags, idx: i, t: Date.now() }); renderQuestion(); }
+  function go(i) { clearTimeout(autoNext.t); if (i < 0 || i >= state.questions.length) return; state.idx = i; store(state.backupKey, { answers: state.answers, flags: state.flags, idx: i, t: Date.now() }); renderQuestion(); }
 
   function buildPalette() {
     var pal = $('x-palette'); pal.textContent = '';
@@ -1773,6 +1993,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function shieldBriefly(ms) { showShield(); clearTimeout(shieldT); shieldT = setTimeout(function () { if (document.hasFocus() && inFs()) hideShield(); }, ms); }
 
   function showLock(detail, final) {
+    popHide();
     var max = state.test.maxWarnings;
     $('lock-msg').textContent = detail + ' This has been recorded and your teacher will see it.';
     $('lock-count').textContent = final ? 'This was your last warning. Your test is being submitted.'
