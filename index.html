@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycby0gLJxjHOka65eHGxldbNH1WDI4elkQnNcMEFIRuboI-4g_AiUsaKRrCcpnt50MdQA/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbxdUaGsuxe5ZZO5-roz8frxkQvVKUJLyV04pUVbeppgh4X22s-hR_jAD1cf8MWIZlII/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -119,6 +119,33 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   mark.blank.answered { background: var(--accent-soft); }
   mark.blank.active { background: #ffe9a8; box-shadow: 0 0 0 2px #f2c94c; }
   .qnum { color: var(--muted); font-size: .85rem; letter-spacing: .03em; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; }
+  /* practice */
+  .prac-note { background: #eef6ef; border: 1.5px solid #9fd0ae; border-radius: 12px; padding: 12px 16px; margin: 14px 0; }
+  .prac-note ul { margin: 6px 0 0; padding-left: 20px; } .prac-note li { margin: 3px 0; }
+  body.practice-info .rules, body.practice-info #checks, body.practice-info .agree, body.practice-info #checks-h { display: none !important; }
+  .option.p-ok, .option.p-ok[aria-checked=true] { border-color: var(--ok); background: var(--ok-soft); }
+  .option.p-no, .option.p-no[aria-checked=true] { border-color: var(--danger); background: var(--danger-soft); }
+  #x-later { padding: 6px 12px; font-size: .85rem; min-height: 0; }
+  .option.p-ok .letter, .option.p-no .letter { color: #fff; }
+  .option.p-ok .letter, .option.p-ok[aria-checked=true] .letter { background: var(--ok); } .option.p-no .letter, .option.p-no[aria-checked=true] .letter { background: var(--danger); }
+  .option.p-ok::after, .option.p-no::after { margin-left: auto; font-weight: 700; font-size: 1.15em; }
+  .option.p-ok::after { content: '✓'; color: var(--ok); } .option.p-no::after { content: '✗'; color: var(--danger); }
+  .option.p-wait { opacity: .6; }
+  .option[disabled] { cursor: default; }
+  .pfb { margin-top: 14px; border-radius: 12px; padding: 12px 15px; font-size: .95em; line-height: 1.55; }
+  .pfb.ok { background: var(--ok-soft); border: 1.5px solid #9fd0ae; } .pfb.no { background: var(--danger-soft); border: 1.5px solid #f0b4ad; }
+  .pfb.try { background: var(--warn-soft); border: 1.5px solid #ebc98d; }
+  .pfb.wait { background: #f1efe9; border: 1.5px dashed var(--line); color: var(--muted); }
+  .pfb b { display: block; margin-bottom: 2px; }
+  .pfb .ex { margin-top: 6px; color: var(--ink); white-space: pre-wrap; }
+  .pfb .ex::before { content: '💡 '; }
+  .typed .pcheck { margin-top: 8px; }
+  .typed input.p-ok { border-color: var(--ok); background: var(--ok-soft); } .typed input.p-no { border-color: var(--danger); background: var(--danger-soft); }
+  #x-palette button.p-ok { background: var(--ok-soft); border-color: #8cc9a3; color: var(--ok); }
+  #x-palette button.p-no { background: var(--danger-soft); border-color: #f0b4ad; color: var(--danger); }
+  #x-palette button.p-try { background: var(--warn-soft); border-color: #ebc98d; }
+  .pill.pscore { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .timer.practice { font-size: 1rem; }
   .qnum .autonext { margin-left: auto; border: 1.5px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 2px 10px; font-size: .78rem; cursor: pointer; }
   .qnum .autonext.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .qnum .autonext.on::before { content: '⏵ '; }
@@ -390,7 +417,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 <!-- ===================== 1. Test code ===================== -->
 <section id="screen-code" class="center">
   <div class="card">
-    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure test</div>
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span id="info-kind">Secure test</span></div>
     <h1>Enter your test code</h1>
     <p class="sub">Your teacher will give you this code.</p>
     <form id="code-form" autocomplete="off">
@@ -420,7 +447,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <label class="field" id="name-field"><span>Full name</span><input id="f-name" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
     <label class="field" id="pin-field" hidden><span>PIN</span><input id="f-pin" type="password" maxlength="20" autocomplete="off"></label>
 
-    <h2>Test rules</h2>
+    <h2 id="rules-h">Test rules</h2>
+    <div class="prac-note" id="prac-note" hidden>
+      <b>✏️ Practice</b>
+      <ul>
+        <li>No full screen and no warnings. Take your time.</li>
+        <li>After each answer you see at once whether it is <b>right ✓ or wrong ✗</b>. Your score counts your <b>first</b> answer to each question.</li>
+        <li>You can stop and <b>continue later</b>: open this page again and enter the same Student ID.</li>
+        <li>When you finish, you can practise again as many times as you like.</li>
+      </ul>
+    </div>
     <ul class="rules">
       <li>The test runs in <b>full screen</b>. Stay in full screen until you submit.</li>
       <li>Do not switch tabs, open other windows or apps, or click outside the test. Each time you leave, you get a <b>warning</b> and your teacher sees it.</li>
@@ -432,7 +468,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       <li>Your answers save automatically. If your computer crashes, open this page again and enter the same details. The timer does not stop.</li>
     </ul>
 
-    <h2>Computer check</h2>
+    <h2 id="checks-h">Computer check</h2>
     <ul class="checks" id="checks"></ul>
 
     <label class="agree"><input type="checkbox" id="agree"><span>I understand the rules. I will do this test by myself, without help, notes, or other devices.</span></label>
@@ -449,6 +485,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="spacer"></div>
     <span class="pill save" id="x-save">All answers saved</span>
     <span class="pill warns zero" id="x-warns">0 warnings</span>
+    <button class="btn ghost small" id="x-later" type="button" hidden title="Your answers are kept. Open the practice again with the same Student ID to continue.">Continue later</button>
     <div class="hlbar xhl" id="x-hlbar" title="Tap a word, or drag over words, and a colour menu appears. Or turn this on to colour many words in a row.">
       <button class="tbtn xhl-toggle" id="x-hl" aria-pressed="false">🖍<span class="lbl">&nbsp;Highlight</span></button>
       <span class="xhl-sw">
@@ -566,6 +603,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       <a class="btn" id="done-pdf" hidden>⬇ Download my answers (PDF)</a>
       <button class="btn ghost" id="done-retry" hidden>Try again</button>
     </div>
+    <button class="btn" id="done-again" hidden style="margin-top:14px">↻ Practise again</button>
     <p class="fineprint">You can close this window now.</p>
   </div>
 </section>
@@ -655,7 +693,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var need = !state.finished && deviceKind() === 'phone' && innerHeight > innerWidth && !$('screen-exam').hidden;
     $('rotate').hidden = !need;
   }
-  function startLabel() { return FS.supported() ? 'Start test in full screen' : 'Start test'; }
+  function startLabel() {
+    if (state.info && state.info.test && state.info.test.mode === 'practice') return 'Start practice';
+    return FS.supported() ? 'Start test in full screen' : 'Start test';
+  }
 
   function apiReady() { return /^https?:\/\/\S+$/.test(API_URL); }
   function now() { return Date.now() + state.offset; }
@@ -878,6 +919,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         nb.textContent = (d.stats.students - st.answered) + ' student(s) left it blank'; wrap.appendChild(nb);
       }
     }
+    if (shown && cur.explain) { var ex = document.createElement('div'); ex.className = 'pfb ok rv-explain'; ex.innerHTML = '<div class="ex">' + rich(cur.explain) + '</div>'; wrap.appendChild(ex); }
     wrap.appendChild(rvNoteBox('q:' + cur.id, 'Notes for question ' + cur.no + ': key points, things to remember'));
     wrap.parentNode.scrollTop = 0;
     $('rv-reveal').textContent = shown ? 'Hide answer' : 'Show answer';
@@ -1324,15 +1366,21 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var t = state.info.test;
     $('info-title').textContent = t.title;
     var meta = $('info-meta'); meta.textContent = '';
-    var chips = [t.durationMinutes + ' minutes', state.info.questionCount + ' questions'];
+    var practice = t.mode === 'practice';
+    document.body.classList.toggle('practice-info', practice);
+    $('info-kind').textContent = practice ? 'Practice' : 'Secure test';
+    $('rules-h').textContent = practice ? 'How it works' : 'Test rules';
+    $('prac-note').hidden = !practice;
+    var chips = [practice ? (t.durationMinutes ? t.durationMinutes + ' minutes' : 'No time limit') : t.durationMinutes + ' minutes', state.info.questionCount + ' questions'];
     if (t.closesAt) {
       var left = Math.floor((t.closesAt - Date.now()) / 60000);
       chips.push('Deadline ' + new Date(t.closesAt).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
-      if (left < t.durationMinutes) chips.push(left <= 0 ? 'Closing now' : 'Only ' + left + ' minute' + (left === 1 ? '' : 's') + ' left before the deadline');
+      if (left < (t.durationMinutes || 1e9) && !practice) chips.push(left <= 0 ? 'Closing now' : 'Only ' + left + ' minute' + (left === 1 ? '' : 's') + ' left before the deadline');
     }
     chips.forEach(function (s, i) {
       var c = document.createElement('span'); c.className = 'chip' + (i === 3 ? ' late' : i === 2 ? ' due' : ''); c.textContent = s; meta.appendChild(c);
     });
+    if (practice) { var pc = document.createElement('span'); pc.className = 'chip'; pc.textContent = '✏️ Practice'; meta.insertBefore(pc, meta.firstChild); }
     $('info-instr').textContent = t.instructions; $('info-instr').hidden = !t.instructions;
     state.who = null;
     $('who-btn').hidden = !state.info.roster;
@@ -1355,6 +1403,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   var checksOk = false;
   function runChecks() {
     var list = $('checks'); list.textContent = '';
+    if (state.info && state.info.test.mode === 'practice') { checksOk = !otherTabOpen; updateStart(); return; }   // practice: no lockdown checks
     var kind = deviceKind(), allow = (state.info.test.devices || 'all');
     var devOk = kind === 'computer' || allow === 'all' || (allow === 'tablet' && kind === 'tablet');
     var fsOk = FS.supported();
@@ -1377,7 +1426,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     });
     updateStart();
   }
-  function updateStart() { $('start-btn').disabled = !(checksOk && $('agree').checked && (!state.info || !state.info.roster || state.who)); }
+  function updateStart() {
+    var practice = state.info && state.info.test.mode === 'practice';
+    $('start-btn').disabled = !(checksOk && (practice || $('agree').checked) && (!state.info || !state.info.roster || state.who));
+  }
 
   /* Student list: "Check" shows the student's full name from the list, so nobody has to type it */
   function whoCheck() {
@@ -1418,6 +1470,14 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     } else if (name.length < 2) return err($('info-err'), 'Please enter your full name.');
     runChecks(); if (!checksOk) return;
     var btn = this;
+    if (state.info.test.mode === 'practice') {                 // practice: no full screen, no lockdown
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Starting…';
+      store('eslexam:lastId', id);
+      api('start', { code: state.code, studentId: id, name: name, pin: pin, client: clientInfo() }).then(beginExam).catch(function (e) {
+        err($('info-err'), e.message); btn.textContent = startLabel(); updateStart();
+      });
+      return;
+    }
     // Full screen must be requested directly inside the click. iPhones cannot do it: there, leaving is still detected.
     state.fsRequired = FS.supported();
     var fs = state.fsRequired ? FS.request() : Promise.resolve();
@@ -1442,8 +1502,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     state.deadline = r.deadline; state.offset = r.serverNow - Date.now();
     state.warnings = r.warnings || 0; state.audioPlays = r.audioPlays || {};
     state.answers = r.answers || {};
+    state.practice = r.test.mode === 'practice';
+    state.timeLimit = !state.practice || r.test.durationMinutes > 0;
+    state.checks = r.checks || {};
+    document.body.classList.toggle('practice', state.practice);
     state.backupKey = 'eslexam:' + r.test.code + ':' + r.student.id;
     var backup = load(state.backupKey);
+    if (backup && state.practice) { state.flags = backup.flags || {}; state.idx = Math.min(backup.idx || 0, state.questions.length - 1); backup = null; }
     if (backup) {
       Object.keys(backup.answers || {}).forEach(function (q) {
         var qq = state.questions.filter(function (x) { return x.id === q; })[0];
@@ -1460,17 +1525,19 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     document.body.classList.add('examining');
     document.body.classList.add('dev-' + deviceKind());
     $('vp').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
-    try { history.pushState({ exam: 1 }, ''); } catch (e) {}
+    if (!state.practice) try { history.pushState({ exam: 1 }, ''); } catch (e) {}
     checkRotate();
-    drawWatermark();
+    if (!state.practice) drawWatermark();
+    $('x-later').hidden = !state.practice;
+    $('x-finish').innerHTML = state.practice ? 'Finish<span class="lbl">&nbsp;practice</span>' : 'Finish<span class="lbl">&nbsp;test</span>';
     buildPalette(); renderQuestion(); renderWarnings(); tick();
     state.active = true;
     if (channel) channel.postMessage({ t: 'started', from: tabId });
-    installGuards();
+    if (!state.practice) installGuards();
     timers.push(setInterval(tick, 1000));
     timers.push(setInterval(function () { saveNow(); }, 30000));
     setTimeout(measureBaseline, 800);
-    if (r.resumed) { toast('Welcome back. Your answers were restored. The timer did not stop while you were away.', 7000); saveNow(); }
+    if (r.resumed) { toast(state.practice ? 'Welcome back. You can carry on where you left off.' : 'Welcome back. Your answers were restored. The timer did not stop while you were away.', 7000); saveNow(); }
   }
 
   function q() { return state.questions[state.idx]; }
@@ -1525,11 +1592,22 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     wrap.appendChild(num);
     if (!side) { var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); wrap.appendChild(qt); words(qt, 'q:' + cur.id); }
     var qm = mediaEl(cur.media, 'q:' + cur.id); if (qm) wrap.appendChild(qm);
-    if (cur.type === 'text') { wrap.appendChild(typedBox(cur)); finishRender(cur, wrap); return; }
+    if (cur.type === 'text') {
+      wrap.appendChild(typedBox(cur));
+      if (state.practice) { var tf = pFeedback(cur); if (tf) wrap.appendChild(tf); }
+      finishRender(cur, wrap); return;
+    }
     var opts = document.createElement('div'); opts.className = 'options'; opts.setAttribute('role', 'radiogroup');
     cur.options.forEach(function (o, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', state.answers[cur.id] === o.k ? 'true' : 'false');
+      if (state.practice) {
+        var pc = state.checks[cur.id], tried = pc && (pc.tries || []).indexOf(o.k) >= 0;
+        if (state.pending === cur.id && state.answers[cur.id] === o.k) b.classList.add('p-wait');
+        if (pc && tried) b.classList.add(pc.right && pc.tries[pc.tries.length - 1] === o.k ? 'p-ok' : 'p-no');
+        else if (pc && pc.done && (pc.key || []).indexOf(o.k) >= 0) b.classList.add('p-ok');
+        if (pc && (pc.done || tried)) { b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
+      }
       var l = document.createElement('span'); l.className = 'letter'; l.textContent = 'ABCDE'[i];
       var t = document.createElement('span'); t.className = 'otext'; t.innerHTML = rich(o.t);
       b.appendChild(l); b.appendChild(t);
@@ -1544,6 +1622,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       opts.appendChild(b);
     });
     wrap.appendChild(opts);
+    if (state.practice) { var fb = pFeedback(cur); if (fb) wrap.appendChild(fb); finishRender(cur, wrap); return; }
     if (state.answers[cur.id]) {
       var c = document.createElement('button'); c.className = 'clear'; c.textContent = 'Clear my answer';
       c.addEventListener('click', function () { delete state.answers[cur.id]; changed(); renderQuestion(); });
@@ -1714,8 +1793,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (v.trim()) state.answers[cur.id] = v.trim(); else delete state.answers[cur.id];
       check(); changed(); updatePalette(); updateBlanks(cur);
     });
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(state.idx + 1); } });
-    inp.setAttribute('enterkeyhint', 'next');
+    var pc = state.practice ? state.checks[cur.id] : null;
+    if (pc && pc.done) { inp.readOnly = true; inp.classList.add(pc.right ? 'p-ok' : 'p-no'); }
+    inp.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (state.practice && !(pc && pc.done)) pCheck(cur.id, inp.value);     // practice: Enter checks the answer
+      else go(state.idx + 1);
+    });
+    inp.setAttribute('enterkeyhint', state.practice ? 'done' : 'next');
     inp.addEventListener('focus', function () {
       document.body.classList.add('kbd');
       setTimeout(function () { try { inp.scrollIntoView({ block: 'center' }); } catch (e) {} }, 350);   // stay visible above the on-screen keyboard
@@ -1723,6 +1809,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     inp.addEventListener('blur', function () { document.body.classList.remove('kbd'); });
     check();
     var hint = document.createElement('div'); hint.className = 'thint'; hint.textContent = 'Press Enter for the next question.';
+    if (state.practice) {
+      hint.textContent = pc && pc.done ? '' : 'Press Enter or Check to see if it is right.';
+      if (!(pc && pc.done)) {
+        var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'btn small pcheck'; cb.textContent = state.pending === cur.id ? 'Checking…' : 'Check';
+        cb.disabled = state.pending === cur.id;
+        cb.addEventListener('click', function () { pCheck(cur.id, inp.value); });
+        box.appendChild(lab); box.appendChild(inp); box.appendChild(cb); box.appendChild(warn); box.appendChild(hint);
+        setTimeout(function () { if (document.body.contains(inp)) inp.focus({ preventScroll: true }); }, 30);
+        return box;
+      }
+    }
     box.appendChild(lab); box.appendChild(inp); box.appendChild(warn); box.appendChild(hint);
     setTimeout(function () { if ($('lock').hidden && $('review').hidden && document.body.contains(inp)) inp.focus({ preventScroll: true }); }, 30);
     return box;
@@ -1809,10 +1906,71 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
 
   function choose(id, k) {
+    if (state.practice) return pCheck(id, k);
     var first = !state.answers[id];
     state.answers[id] = k; changed(); renderQuestion();
     if (first) autoNext(id);
   }
+
+  /* ---------- practice: each answer is checked at once ---------- */
+  function pScore() {
+    var ok = 0, no = 0;
+    Object.keys(state.checks || {}).forEach(function (id) { var c = state.checks[id]; if (c.tries && c.tries.length) { if (c.firstOk) ok++; else no++; } });
+    var el = $('x-warns'); el.className = 'pill pscore'; el.textContent = '✓ ' + ok + '   ✗ ' + no;
+    el.title = 'First answers: ' + ok + ' right, ' + no + ' wrong';
+  }
+  function pCheck(id, ans) {
+    var c = state.checks[id];
+    ans = String(ans || '').trim();
+    if (!ans || state.pending || (c && (c.done || (c.tries || []).indexOf(ans) >= 0))) return;
+    var first = !c;
+    state.answers[id] = ans; state.pending = id;
+    if (q().id === id) renderQuestion();
+    api('pcheck', { token: state.token, qid: id, answer: ans }).then(function (r) {
+      state.pending = null;
+      if (r.submitted) return finish(r.result);
+      state.checks[id] = r;
+      store(state.backupKey, { answers: {}, flags: state.flags, idx: state.idx, t: Date.now() });
+      if (q().id === id) renderQuestion(); else updatePalette();
+      pScore();
+      if (first && r.done) autoNext(id);
+    }).catch(function (e) {
+      state.pending = null;
+      if (first) delete state.answers[id];
+      toast(e.message, 5000);
+      if (q().id === id) renderQuestion();
+    });
+  }
+  // options may be shuffled: the letter the student sees for an original letter
+  function shownLetter(cur, k) { var i = cur.options.map(function (o) { return o.k; }).indexOf(k); return i >= 0 ? 'ABCDE'[i] : k; }
+  // the box under the options: ✓ / ✗, the correct answer when the question is finished, and the explanation
+  function pFeedback(cur) {
+    var c = state.checks[cur.id];
+    if (state.pending === cur.id) { var w = document.createElement('div'); w.className = 'pfb wait'; w.textContent = 'Checking…'; return w; }
+    if (!c || !(c.tries || []).length) return null;
+    var box = document.createElement('div'), b = document.createElement('b');
+    if (c.right) { box.className = 'pfb ok'; b.textContent = c.firstOk ? '✓ Correct!' : '✓ Correct, well done. (Your first answer counts for the score.)'; }
+    else if (c.done) {
+      box.className = 'pfb no'; b.textContent = '✗ Not quite.';
+      var k = document.createElement('div');
+      k.textContent = cur.type === 'text' ? 'Correct answer: ' + (c.key || []).join('  /  ')
+        : 'The correct answer is ' + (c.key || []).map(function (x) { return shownLetter(cur, x); }).join(', ') + '.';
+      box.appendChild(b); box.appendChild(k); b = null;
+    } else { box.className = 'pfb try'; b.textContent = '✗ Not quite. Try again.'; }
+    if (b) box.appendChild(b);
+    if (c.done && c.explain) {
+      var x = document.createElement('div'); x.className = 'ex';
+      x.innerHTML = rich(cur.type === 'text' ? c.explain : String(c.explain).replace(/^([A-E])([.)]\s)/, function (m, L, rest) { return shownLetter(cur, L) + rest; }));
+      box.appendChild(x);
+    }
+    return box;
+  }
+  $('x-later').addEventListener('click', function () {
+    saveNow();
+    toast('Saved. Open this page again with the same Student ID to continue.', 4000);
+    setTimeout(function () { state.active = false; timers.forEach(clearInterval); location.href = location.pathname + '?code=' + encodeURIComponent(state.test.code); }, 1200);
+  });
+  $('done-again').addEventListener('click', function () { location.href = location.pathname + '?code=' + encodeURIComponent(state.test.code); });
 
   /* Listening: after a first answer, open the next question of the same recording (the next one not yet answered).
      Players are kept per recording, so the audio keeps playing. Other parts are moved through with the arrows. */
@@ -1857,7 +2015,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var btns = $('x-palette').children, n = 0;
     state.questions.forEach(function (qq, i) {
       var a = !!state.answers[qq.id]; if (a) n++;
-      btns[i].className = (a ? 'answered ' : '') + (state.flags[qq.id] ? 'flag ' : '') + (i === state.idx ? 'current' : '');
+      var pc = state.practice && state.checks[qq.id], pk = pc && pc.tries && pc.tries.length ? (pc.firstOk ? 'p-ok ' : pc.done ? 'p-no ' : 'p-try ') : '';
+      btns[i].className = (a ? 'answered ' : '') + pk + (state.flags[qq.id] ? 'flag ' : '') + (i === state.idx ? 'current' : '');
       btns[i].title = 'Question ' + (i + 1) + (a ? ' (answered)' : ' (not answered)');
     });
     $('x-count').textContent = n + ' of ' + state.questions.length + ' answered';
@@ -1962,6 +2121,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   /* ---------- timer ---------- */
   var warned5 = false, warned1 = false;
   function tick() {
+    if (state.practice && !state.timeLimit) { var tp = $('x-timer'); tp.textContent = '✏️ Practice'; tp.className = 'timer practice'; if (state.active) checkRotate(); return; }
     var ms = Math.max(0, state.deadline - now()), s = Math.ceil(ms / 1000);
     var t = $('x-timer');
     t.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -1971,6 +2131,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (s <= 300 && s > 60 && !warned5) { warned5 = true; toast('5 minutes left.'); }
     if (s <= 60 && s > 0 && !warned1) { warned1 = true; toast('1 minute left. Your test will be submitted automatically.'); }
     if (s <= 0) return submit('time');
+    if (state.practice) return;
     // continuous checks (catch anything the events missed)
     if (!state.inEpisode && !state.submitting) {
       if (state.fsRequired && !FS.el()) violation('FULLSCREEN_EXIT', 'You left full screen.');
@@ -2032,6 +2193,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     list.forEach(function (ev) { sendEvent(ev.type, ev.detail + ' (sent late: was offline)', ev.counts); });
   }
   function renderWarnings() {
+    if (state.practice) return pScore();
     var max = state.test.maxWarnings, w = state.warnings, el = $('x-warns');
     el.textContent = w + ' warning' + (w === 1 ? '' : 's') + (max ? ' of ' + max : '');
     el.classList.toggle('zero', w === 0);
@@ -2179,8 +2341,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     exitFullscreen();
     result = result || {};
     var why = String(result.reason || '');
-    $('done-title').textContent = /warnings/i.test(why) ? 'Your test was submitted automatically' : /time/i.test(why) ? 'Time is up' : 'Your test has been submitted';
-    $('done-msg').textContent = /warnings/i.test(why) ? 'You left the test too many times. Your answers up to that point were saved and sent to your teacher.'
+    $('done-again').hidden = !state.practice;
+    $('done-title').textContent = state.practice ? 'Practice finished' : /warnings/i.test(why) ? 'Your test was submitted automatically' : /time/i.test(why) ? 'Time is up' : 'Your test has been submitted';
+    $('done-msg').textContent = state.practice ? 'Well done! Your result was sent to your teacher. The score counts your first answer to each question.' : /warnings/i.test(why) ? 'You left the test too many times. Your answers up to that point were saved and sent to your teacher.'
       : /time/i.test(why) ? 'Your answers were saved and sent to your teacher.' : 'Thank you. Your answers were sent to your teacher.';
     if (typeof result.score === 'number') { $('done-score').hidden = false; $('done-score').textContent = result.score + ' / ' + result.max + '  (' + result.percent + '%)'; }
     show('screen-done');
