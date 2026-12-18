@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- open the connections to the Google server early (its answers come back through script.googleusercontent.com) -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="google" content="notranslate">
@@ -15,7 +18,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbwegbXxxIKSXXO-DgPH3OvUdmvHHcKqb2VINmzEudGqIyLtDPqi9TjQQVAccLl8MpIP/exec';
+var API_URL = 'https://esl-exam.lehongphuc917.workers.dev/api';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -1189,9 +1192,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
 
   /* ---------- listening, transcript, pictures ---------- */
+  /* The whole file is loaded first (as before), so the recording never stops to buffer in the middle of the test. */
+  function fileBlobUrl(link) {
+    return fetch(link).then(function (res) {
+      if (!res.ok) throw new Error('File ' + res.status);
+      return res.blob();
+    }).then(function (b) { return URL.createObjectURL(b); });
+  }
   function rvMediaUrl(url) {
     if (!/^drive:/.test(url)) return Promise.resolve(url);
     if (!rv.media[url]) rv.media[url] = api('rv_media', { token: rv.token, id: url.slice(6) }, 120000).then(function (r) {
+      if (r.url) return fileBlobUrl(r.url);
       var bin = atob(r.data), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return URL.createObjectURL(new Blob([bytes], { type: r.mime }));
@@ -1326,6 +1337,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   });
 
   /* ------------------------------------------------------------------ 1. code */
+  // wake the Google server up while the student is still typing (the first request of a sleeping server is the slowest)
+  if (apiReady() && !reviewToken()) api('ping', {}, 20000).catch(function () {});
   var params = new URLSearchParams(location.search);
   if (params.get('code')) $('code-input').value = params.get('code').toUpperCase().slice(0, 20);
   if (!apiReady()) err($('code-err'), 'Setup needed: open index.html and paste your Google Apps Script Web app URL into API_URL.');
@@ -1896,6 +1909,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!/^drive:/.test(url)) return Promise.resolve(url);
     if (!mediaCache[url]) {
       mediaCache[url] = api('media', { token: state.token, id: url.slice(6) }, 120000).then(function (r) {
+        if (r.url) return fileBlobUrl(r.url);       // Cloudflare server: a short-lived link to the file
         var bin = atob(r.data), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return URL.createObjectURL(new Blob([bytes], { type: r.mime || 'audio/mpeg' }));
