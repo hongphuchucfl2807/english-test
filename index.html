@@ -196,6 +196,28 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .pg .wr .c { white-space: pre-wrap; color: var(--muted, #5d667a); font-size: .92rem; margin-top: 4px; }
   .pg .muted { color: var(--muted, #5d667a); font-size: .85rem; }
   @media (max-width: 600px) { .pg .skill { grid-template-columns: 110px 1fr 44px; } }
+  /* my page */
+  .melink { display: block; text-align: center; margin-top: 18px; color: var(--accent, #1f5f8b); font-weight: 600; text-decoration: none; font-size: .95rem; }
+  #screen-me { padding: 24px 16px 60px; }
+  .me-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .me-top button { background: none; border: 1px solid var(--line, #e2ded4); border-radius: 10px; padding: 6px 12px; cursor: pointer; color: var(--muted, #5d667a); }
+  .me-form { display: grid; gap: 10px; max-width: 360px; }
+  .me-form input { padding: 12px 14px; font-size: 1.05rem; border: 1.5px solid var(--line, #e2ded4); border-radius: 12px; }
+  .todo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line, #e2ded4); }
+  .todo:first-of-type { border-top: 0; }
+  .todo .t { font-weight: 600; } .todo .s { color: var(--muted, #5d667a); font-size: .85rem; margin-top: 2px; }
+  .todo .soon { color: #b42318; font-weight: 600; }
+  .todo a.go { flex: none; background: var(--accent, #1f5f8b); color: #fff; text-decoration: none; border-radius: 10px; padding: 9px 16px; font-weight: 600; }
+  .todo span.go { flex: none; color: var(--muted, #5d667a); font-size: .85rem; }
+  .chip { display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 99px; background: #eef3f8; color: #1f5f8b; margin-left: 6px; font-weight: 600; vertical-align: 2px; }
+  .chip.w { background: #f4eefa; color: #6b3fa0; } .chip.p { background: #eaf5ee; color: #2f7d4f; } .chip.f { background: #fff4e5; color: #a3620a; }
+  .essay { white-space: pre-wrap; line-height: 1.75; background: #fbfaf7; border-radius: 12px; padding: 14px 16px; margin: 10px 0; font-size: .98rem; }
+  .essay mark { background: #fde2e1; border-bottom: 2px solid #b42318; padding: 0 1px; border-radius: 2px; }
+  .essay mark.good { background: #e3f3e8; border-bottom-color: #2f7d4f; }
+  .essay sup { color: #b42318; font-weight: 700; font-size: .7rem; margin-left: 1px; }
+  .fixes { margin: 6px 0 0; padding-left: 20px; font-size: .92rem; } .fixes li { margin: 4px 0; }
+  .fixes .code { font-weight: 700; color: #b42318; } .fixes .arrow { color: #2f7d4f; font-weight: 600; }
+  .board td.me, .board tr.me td { background: #fffbea; font-weight: 700; }
   .media { margin: 0 0 20px; }
   .media img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--line); display: block; -webkit-user-drag: none; }
   .options { display: grid; gap: 10px; }
@@ -487,6 +509,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       <button class="btn block" id="code-btn" type="submit">Continue</button>
     </form>
     <div class="err" id="code-err" hidden></div>
+    <a class="melink" href="#me" id="me-link">📋 My page: my tests, scores and feedback</a>
   </div>
 </section>
 
@@ -666,6 +689,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 <!-- ===================== 4. Done ===================== -->
 <section id="screen-progress" hidden><div class="pg" id="pg"></div></section>
 
+<!-- ===================== My page (the student's own page) ===================== -->
+<section id="screen-me" hidden><div class="pg" id="me"></div></section>
+
 <section id="screen-done" class="center" hidden>
   <div class="card" style="text-align:center">
     <div class="brand" style="justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Finished</div>
@@ -725,7 +751,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
   /* ------------------------------------------------------------------ helpers */
   var $ = function (id) { return document.getElementById(id); };
-  function show(id) { ['screen-code', 'screen-info', 'screen-exam', 'screen-done', 'screen-review', 'screen-progress'].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function show(id) { ['screen-code', 'screen-info', 'screen-exam', 'screen-done', 'screen-review', 'screen-progress', 'screen-me'].forEach(function (s) { $(s).hidden = s !== id; }); }
   function err(el, msg) { el.textContent = msg || ''; el.hidden = !msg; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* Teachers may write [u]underline[/u], [b]bold[/b], [i]italic[/i] in questions and passages. */
@@ -1424,6 +1450,132 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   if (rvTok) startReview(rvTok);
   var pgTok = (location.hash.match(/#progress=([a-f0-9]{40})/) || [])[1];
   if (pgTok && !rvTok) startProgress(pgTok);
+  var meOk = !/script\.google\.com/.test(String(API_URL));   // My page needs the Cloudflare server
+  $('me-link').hidden = !meOk;
+  if (meOk && /^#me\b/.test(location.hash) && !rvTok && !pgTok) startMe();
+  if (params.get('from') === 'me' && params.get('code') && !rvTok && !pgTok) setTimeout(function () { $('code-btn').click(); }, 0);   // Start on My page: straight to the test
+  window.addEventListener('hashchange', function () { if (meOk && /^#me\b/.test(location.hash) && !state.active) startMe(); });
+
+  /* ------------------------------------------------------------------ my page: the student's own tests, scores and feedback */
+  var ME = { data: null };
+  function meEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function meDay(ms, time) {
+    var x = new Date(Number(ms)), d = ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2);
+    return time ? ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2) + ' ' + d : d + '/' + x.getFullYear();
+  }
+  function startMe() {
+    show('screen-me');
+    document.title = 'My page';
+    var me = load('eslexam:me');
+    if (!me || !me.exp || me.exp < Date.now()) return meSignIn();
+    var box = $('me'); box.innerHTML = '<div class="pg-card">Loading…</div>';
+    api('me_load', { me: me }, 30000).then(function (d) { store('eslexam:me', d.me); store('eslexam:lastId', d.student.id); ME.data = d; meRender(d); })
+      .catch(function (e) { if (e.code === 'ME_SIGNIN') { try { localStorage.removeItem('eslexam:me'); } catch (x) {} return meSignIn(e.message); } box.innerHTML = '<div class="pg-card">' + meEsc(e.message) + ' <button class="btn" id="me-retry" type="button">Try again</button></div>'; $('me-retry').onclick = startMe; });
+  }
+  function meSignIn(msg) {
+    var box = $('me');
+    box.innerHTML = '<div class="pg-card"><h1>My page</h1><p class="muted">See your tests, deadlines, scores and your teacher’s feedback.</p>' +
+      '<form class="me-form" id="me-form" autocomplete="off"><input id="me-id" placeholder="Student ID" maxlength="40" spellcheck="false" aria-label="Student ID">' +
+      '<input id="me-pin" placeholder="PIN (if your teacher gave you one)" maxlength="20" inputmode="numeric" type="password" aria-label="PIN">' +
+      '<button class="btn block" id="me-go" type="submit">Open my page</button><div class="err" id="me-err" hidden></div></form>' +
+      '<p style="margin-top:16px"><a href="' + location.pathname + '" class="muted">← Enter a test code instead</a></p></div>';
+    $('me-id').value = load('eslexam:lastId') || '';
+    if (msg) err($('me-err'), msg);
+    $('me-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var id = $('me-id').value.trim(); if (!id) return err($('me-err'), 'Type your Student ID.');
+      var b = $('me-go'); b.disabled = true; b.textContent = 'Checking…'; err($('me-err'));
+      api('me_login', { studentId: id, pin: $('me-pin').value.trim() }).then(function (r) { store('eslexam:me', r.me); startMe(); })
+        .catch(function (e2) { err($('me-err'), e2.message); b.disabled = false; b.textContent = 'Open my page'; });
+    });
+  }
+  function meRender(d) {
+    var box = $('me'), now = Date.now(), col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
+    var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + meEsc(d.student.name) + '</h1><div class="muted">' +
+      meEsc([d.student.id, d.student.cls ? 'Class ' + d.student.cls : ''].filter(String).join(' · ')) + '</div></div><button type="button" id="me-out">Sign out</button></div>';
+    // to do
+    h += '<div class="pg-card"><h2>To do</h2>';
+    if (!d.todo.length) h += '<div class="muted">Nothing to do right now. 🎉</div>';
+    d.todo.forEach(function (t) {
+      var chip = t.kind === 'writing' ? '<span class="chip w">Writing</span>' : t.fix ? '<span class="chip f">Fix my mistakes</span>' : t.kind === 'practice' ? '<span class="chip p">Practice</span>' : '<span class="chip">Test</span>';
+      var sub = [];
+      if (t.opensAt) sub.push('Opens ' + meDay(t.opensAt, true));
+      if (t.closesAt) { var left = t.closesAt - now; sub.push('<span class="' + (left < 86400000 ? 'soon' : '') + '">Due ' + meDay(t.closesAt, true) + '</span>'); }
+      if (t.minutes) sub.push(t.minutes + ' min');
+      if (t.working) sub.push('<b>You have started this one</b>');
+      else if (t.done) sub.push('Done ' + t.done + '×');
+      h += '<div class="todo"><div><div class="t">' + meEsc(t.title) + chip + '</div><div class="s">' + sub.join(' · ') + '</div></div>' +
+        (t.opensAt ? '<span class="go">Not open yet</span>' : '<a class="go" href="' + location.pathname + '?code=' + encodeURIComponent(t.code) + '&from=me">' + (t.working ? 'Continue' : 'Start') + '</a>') + '</div>';
+    });
+    h += '</div>';
+    // writing feedback
+    if (d.writing.length) {
+      h += '<div class="pg-card"><h2>My writing</h2>';
+      d.writing.forEach(function (w, i) {
+        h += '<div class="wr"><b>' + meEsc(w.title) + '</b> <span class="muted">' + meEsc(w.label) + ' · ' + meDay(w.at) + ' · ' + w.words + ' words</span>';
+        if (!w.released) h += '<div class="muted">Your teacher has not shared the marks yet.</div>';
+        else {
+          h += '<div>Mark: <b>' + meEsc(w.overall || '–') + '</b>' + Object.keys(w.scores || {}).map(function (k) { return ' · ' + meEsc(k) + ' ' + meEsc(w.scores[k]); }).join('') + '</div>';
+          if (w.comment) h += '<div class="c">' + meEsc(w.comment) + '</div>';
+          h += meEssay(w.text, w.notes, d.codes) + '<button class="btn" type="button" data-wpdf="' + i + '">⬇ Feedback PDF</button>';
+        }
+        h += '</div>';
+      });
+      if (d.errors && d.errors.length) h += '<div class="muted" style="margin-top:8px">Mistakes you make most: ' + d.errors.slice(0, 4).map(function (e) { return meEsc(e.label) + ' (' + e.n + ')'; }).join(', ') + '</div>';
+      h += '</div>';
+    }
+    // results
+    if (d.done.length) {
+      h += '<div class="pg-card"><h2>My results</h2><table><thead><tr><th>Date</th><th>Test</th><th class="num">Score</th><th></th></tr></thead><tbody>';
+      d.done.forEach(function (x) {
+        h += '<tr><td>' + meDay(x.at) + '</td><td>' + meEsc(x.title || x.code) + (x.practice ? '<span class="chip p">Practice</span>' : '') + '</td><td class="num">' +
+          (x.percent == null ? '<span class="muted">Hidden</span>' : x.score + ' / ' + x.max + ' <b style="color:' + col(x.percent) + '">(' + x.percent + '%)</b>') + '</td><td>' +
+          (x.review ? '<a href="' + meEsc(x.review) + '">See my answers</a>' : '') + '</td></tr>';
+      });
+      h += '</tbody></table><div class="muted" style="margin-top:6px">“See my answers” appears after a test has closed.</div></div>';
+    }
+    // skills
+    if (d.skills && d.skills.length) {
+      h += '<div class="pg-card"><h2>My skills</h2>';
+      d.skills.forEach(function (k) { h += '<div class="skill"><span>' + meEsc(k.skill) + '</span><span class="bar"><i style="width:' + k.percent + '%;background:' + col(k.percent) + '"></i></span><b class="num">' + k.percent + '%</b></div>'; });
+      h += '<div class="muted" style="margin-top:6px">The shortest bars show what to practise most.</div></div>';
+    }
+    // leaderboard
+    if (d.board) {
+      var b = d.board;
+      h += '<div class="pg-card board"><h2>Practice leaderboard · ' + meEsc(b.group) + '</h2><div class="muted" style="margin-bottom:8px">Points this week: 1 for each practice question you answer, +1 if right on the first try. 🔥 = days in a row.</div>' +
+        '<table><thead><tr><th>#</th><th>Name</th><th class="num">This week</th><th class="num">🔥</th></tr></thead><tbody>';
+      b.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td>' + x.rank + '</td><td>' + meEsc(x.name) + '</td><td class="num">' + x.week + '</td><td class="num">' + (x.streak || '') + '</td></tr>'; });
+      if (b.me && b.me.rank > b.top.length) h += '<tr class="me"><td>' + b.me.rank + '</td><td>' + meEsc(b.me.name) + ' (you)</td><td class="num">' + b.me.week + '</td><td class="num">' + (b.me.streak || '') + '</td></tr>';
+      h += '</tbody></table></div>';
+    }
+    box.innerHTML = h;
+    $('me-out').onclick = function () { try { localStorage.removeItem('eslexam:me'); } catch (e) {} meSignIn(); };
+    box.querySelectorAll('[data-wpdf]').forEach(function (btn) {
+      btn.onclick = function () {
+        var w = d.writing[Number(btn.getAttribute('data-wpdf'))], l = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Making…';
+        ReviewPDF.make({ writing: true, title: w.title, code: w.code, name: d.student.name, id: d.student.id, cls: d.student.cls, when: new Date(Number(w.at)).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }), label: w.label, prompt: '', text: w.text, words: w.words,
+          images: [], codes: d.codes, marks: { overall: w.overall, scores: w.scores, comment: w.comment, notes: w.notes } }).then(function (bytes) {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+          a.download = (w.code + ' - ' + d.student.name + ' - feedback').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ._-]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+        }).catch(function (e) { alert('The PDF could not be made: ' + e.message); }).then(function () { btn.disabled = false; btn.textContent = l; });
+      };
+    });
+  }
+  function meEssay(text, notes, codes) {
+    text = String(text || ''); notes = (notes || []).slice().sort(function (a, b) { return a.s - b.s; });
+    var h = '', at = 0, list = '';
+    notes.forEach(function (n, i) {
+      if (n.s < at) return;
+      var good = n.c === '✓', lab = (codes && codes[n.c]) || n.c;
+      h += meEsc(text.slice(at, n.s)) + '<mark class="' + (good ? 'good' : '') + '" title="' + meEsc(lab + (n.fix ? ': ' + n.fix : '')) + '">' + meEsc(text.slice(n.s, n.e)) + '</mark><sup>' + (i + 1) + '</sup>';
+      list += '<li><span class="code">' + meEsc(n.c) + '</span> ' + (good ? '' : meEsc(lab !== n.c ? lab : '') + ': ') + '“' + meEsc(text.slice(n.s, n.e)) + '”' + (n.fix ? ' <span class="arrow">→ ' + meEsc(n.fix) + '</span>' : '') + '</li>';
+      at = n.e;
+    });
+    h += meEsc(text.slice(at));
+    return '<div class="essay">' + h + '</div>' + (list ? '<ol class="fixes">' + list + '</ol>' : '');
+  }
 
   /* ------------------------------------------------------------------ progress page (a read-only link for parents) */
   function startProgress(token) {
@@ -2936,13 +3088,19 @@ var ReviewPDF = (function () {
     return P.PDFDocument.create().then(function (pdf) {
       doc = pdf;
       doc.registerFontkit(window.fontkit);
-      doc.setTitle(d.title + ' – ' + d.name);
-      doc.setAuthor(d.name); doc.setCreator('Secure English Test');
+      if (d.report) { d.title = d.report.title || 'Report cards'; d.name = d.report.period || ''; }
+      else if (d.paper) { d.title = d.paper.test.title; d.name = 'Version ' + d.paper.version; }
+      else if (d.keys) { d.title = d.keys.test.title; d.name = 'Answer keys'; }
+      doc.setTitle(String(d.title || '') + (d.name ? ' – ' + d.name : ''));
+      doc.setAuthor(String(d.name || '')); doc.setCreator('Secure English Test');
       // whole fonts are embedded: subsetting drops letters with this font
       return Promise.all(fontBytes.map(function (b) { return doc.embedFont(b, { subset: false }); }));
     }).then(function (fonts) {
       F = { r: fonts[0], b: fonts[1], i: fonts[2] };
       if (d.writing) return writing();
+      if (d.report) return reports();
+      if (d.paper) return paper();
+      if (d.keys) return keys();
       newPage();
       header();
       var lastInstr = null, lastPassage = null;
@@ -2978,9 +3136,29 @@ var ReviewPDF = (function () {
         y -= 6; ensure(60);
         page.drawLine({ start: { x: L, y: y }, end: { x: R, y: y }, thickness: 0.6, color: C.line }); y -= 16;
         para(d.marks ? 'Writing' : 'My writing', { size: 11.5, force: function () { return F.b; } }); y -= 2;
-        var text = String(d.text || '').trim();
+        var text = String(d.text || '').replace(/\[(\/?[biu])\]/g, '($1)'), notes = (d.marks && d.marks.notes || []).slice().sort(function (a, b) { return a.s - b.s; });
+        if (notes.length) {   // each marked error underlined, with its number
+          var outT = '', at = 0;
+          notes.forEach(function (n, i) {
+            if (n.s < at) return;
+            outT += text.slice(at, n.s) + (n.c === '✓' ? '[b]' : '[u]') + text.slice(n.s, n.e) + (n.c === '✓' ? '[/b]' : '[/u]') + ' [b][' + (i + 1) + '][/b]';
+            at = n.e;
+          });
+          text = outT + text.slice(at);
+        }
+        text = text.trim();
         if (!text) para('(Nothing was written.)', { size: 10.5, color: C.muted, force: function () { return F.i; } });
         text.split(/\n{2,}/).forEach(function (pg) { para(pg, { size: 11, lh: 1.6 }); y -= 6; });
+        if (notes.length) {
+          y -= 4; ensure(40);
+          para('Corrections', { size: 11.5, force: function () { return F.b; } });
+          var raw = String(d.text || '');
+          notes.forEach(function (n, i) {
+            var lab = (d.codes && d.codes[n.c]) || n.c, cc = n.c === '✓' ? 'GOOD' : n.c;   // the PDF font has no tick
+            if (n.c === '✓') lab = '';
+            para('[' + (i + 1) + ']  ' + cc + (lab && lab !== n.c ? ' (' + lab + ')' : '') + ':  “' + raw.slice(n.s, n.e) + '”' + (n.fix ? ',  correct: ' + n.fix : ''), { size: 10, lh: 1.45, x: L + 8 });
+          });
+        }
         if (d.marks) {
           y -= 8; ensure(80);
           page.drawLine({ start: { x: L, y: y }, end: { x: R, y: y }, thickness: 0.6, color: C.line }); y -= 16;
@@ -2990,6 +3168,148 @@ var ReviewPDF = (function () {
         }
         return footer();
       });
+    }
+    /* report cards: one page (or more) per student */
+    function reports() {
+      var rp = d.report;
+      d.name = rp.title || 'Report'; d.id = rp.period || ''; d.code = '';
+      rp.students.forEach(function (st) {
+        newPage();
+        para(rp.title || 'Progress report', { size: 15, force: function () { return F.b; }, color: C.accent, lh: 1.3 });
+        para(rp.period || '', { size: 10, color: C.muted });
+        y -= 6;
+        para(st.name, { size: 18, force: function () { return F.b; }, lh: 1.3 });
+        para([st.id, st.cls ? 'Class ' + st.cls : ''].filter(String).join('   ·   '), { size: 10, color: C.muted });
+        y -= 8;
+        var cols = [L, L + 78, L + 300, L + 370, L + 425];
+        var row = function (cells, bold, color) {
+          ensure(16);
+          cells.forEach(function (c, i) {
+            var f = bold ? F.b : F.r, t = String(c == null ? '' : c), max = (cols[i + 1] || R) - cols[i] - 6;
+            while (t.length > 1 && f.widthOfTextAtSize(t, 9.5) > max) t = t.slice(0, -2) + '…';
+            page.drawText(t, { x: cols[i], y: y - 10, size: 9.5, font: f, color: color || C.ink });
+          });
+          y -= 15;
+        };
+        para('Tests', { size: 12, force: function () { return F.b; } });
+        if (st.tests.length) {
+          row(['Date', 'Test', 'Score', '%', 'Everyone'], true, C.muted);
+          page.drawLine({ start: { x: L, y: y + 3 }, end: { x: R, y: y + 3 }, thickness: 0.5, color: C.line });
+          st.tests.forEach(function (t) {
+            var dt = new Date(Number(t.at)), ds = ('0' + dt.getDate()).slice(-2) + '/' + ('0' + (dt.getMonth() + 1)).slice(-2) + '/' + dt.getFullYear();
+            row([ds, t.title || t.code, t.score + ' / ' + t.max, t.percent + '%', t.avg == null ? '' : t.avg + '%']);
+          });
+          var avg = Math.round(st.tests.reduce(function (a, t) { return a + t.percent; }, 0) / st.tests.length * 10) / 10;
+          para('Average: ' + avg + '%', { size: 10.5, force: function () { return F.b; } });
+        } else para('No tests in this period.', { size: 10, color: C.muted });
+        if (st.practice && st.practice.count) para('Practice: ' + st.practice.count + ' set(s) done' + (st.practice.average != null ? ', ' + st.practice.average + '% right on the first try.' : '.'), { size: 10, color: C.muted });
+        y -= 8;
+        if (st.skills.length) {
+          ensure(40); para('Skills', { size: 12, force: function () { return F.b; } });
+          st.skills.forEach(function (k) {
+            ensure(16);
+            page.drawText(k.skill, { x: L, y: y - 10, size: 9.5, font: F.r, color: C.ink });
+            var bx = L + 170, bw = 230;
+            page.drawRectangle({ x: bx, y: y - 11, width: bw, height: 8, color: C.soft, borderColor: C.line, borderWidth: 0.5 });
+            page.drawRectangle({ x: bx, y: y - 11, width: Math.max(1, bw * k.percent / 100), height: 8, color: k.percent >= 70 ? C.green : k.percent >= 40 ? rgb(0.85, 0.6, 0.17) : C.red });
+            page.drawText(k.percent + '%', { x: bx + bw + 8, y: y - 10, size: 9.5, font: F.b, color: C.ink });
+            y -= 15;
+          });
+          y -= 6;
+        }
+        if (st.writing.length) {
+          ensure(40); para('Writing', { size: 12, force: function () { return F.b; } });
+          st.writing.forEach(function (w) { para(w.title + (w.overall ? ':  ' + w.overall : ':  not marked yet'), { size: 10, x: L + 8 }); });
+          if (st.errors && st.errors.length) para('Most common mistakes: ' + st.errors.map(function (e) { return e.label + ' ×' + e.n; }).join(', '), { size: 10, color: C.muted, x: L + 8 });
+          y -= 6;
+        }
+        ensure(70);
+        para('Teacher’s comment', { size: 12, force: function () { return F.b; } });
+        var top = y;
+        if (st.comment) String(st.comment).split(/\n{2,}/).forEach(function (pg) { para(pg, { size: 10.5, lh: 1.5, x: L + 8, right: R - 8 }); });
+        else y -= 50;
+        page.drawRectangle({ x: L, y: y - 4, width: R - L, height: top - y + 8, borderColor: C.line, borderWidth: 0.8 });
+      });
+      return footer();
+    }
+    /* a paper version of the test, with an answer sheet */
+    function paper() {
+      var pp = d.paper, t = pp.test;
+      d.name = t.title; d.id = 'Version ' + pp.version; d.code = t.code;
+      newPage();
+      para(t.title, { size: 17, force: function () { return F.b; }, lh: 1.3 });
+      para('Version ' + pp.version + '   ·   Test ' + t.code + (t.minutes ? '   ·   ' + t.minutes + ' minutes' : ''), { size: 10, color: C.accent, force: function () { return F.b; } });
+      y -= 10;
+      ['Name: ' + '_'.repeat(48) + '   Class: ' + '_'.repeat(14), 'Student ID: ' + '_'.repeat(20) + '   Date: ' + '_'.repeat(18)].forEach(function (l) { para(l, { size: 10.5, lh: 2 }); });
+      if (t.instructions) { y -= 4; para(t.instructions, { size: 10, color: C.muted, force: function () { return F.i; } }); }
+      y -= 8;
+      var lastInstr = null, lastPassage = null;
+      pp.items.forEach(function (q) {
+        if (q.instruction && q.instruction !== lastInstr) { y -= 4; ensure(40); para(q.instruction, { size: 10, color: C.muted, x: L + 10, force: function () { return F.i; }, bar: C.accent }); y -= 6; }
+        lastInstr = q.instruction;
+        if (q.passage && q.passage !== lastPassage) passage(pp.passages[q.passage]);
+        lastPassage = q.passage;
+        var hgt = questionHeight(q);
+        if (hgt < TOP - BOT && y - hgt < BOT) newPage();
+        ensure(30);
+        page.drawText('Question ' + q.no, { x: L, y: y - 10, size: 10, font: F.b, color: C.accent });
+        y -= 16;
+        para(q.text, { size: 11, lh: 1.5 });
+        if (q.media) para(q.media.type === 'audio' ? '[Listening recording]' : '[Picture]', { size: 9.5, color: C.muted, force: function () { return F.i; } });
+        y -= 3;
+        if (q.type === 'text') { para('Answer: ' + '_'.repeat(40), { size: 10.5, x: L + 20, lh: 1.9 }); }
+        else q.options.forEach(function (o, i) {
+          var lines = wrap(runs(o.t), 10.5, R - (L + 42)), lh = 10.5 * 1.45;
+          ensure(lh + 3);
+          page.drawText('ABCDE'[i] + '.', { x: L + 20, y: y - 10.5, size: 10.5, font: F.b, color: C.muted });
+          lines.forEach(function (ln, k) { if (k) ensure(lh); drawLine(ln, L + 42, 10.5, C.ink); y -= lh; });
+          y -= 3;
+        });
+        y -= 12;
+      });
+      // answer sheet
+      newPage();
+      para('Answer sheet  ·  ' + t.title, { size: 15, force: function () { return F.b; }, lh: 1.3 });
+      para('Version ' + pp.version + '   ·   Test ' + t.code, { size: 10, color: C.accent, force: function () { return F.b; } });
+      y -= 8;
+      ['Name: ' + '_'.repeat(48) + '   Class: ' + '_'.repeat(14), 'Student ID: ' + '_'.repeat(20)].forEach(function (l) { para(l, { size: 10.5, lh: 2 }); });
+      para('Fill in one circle for each question. Write typed answers on the line.', { size: 9.5, color: C.muted, force: function () { return F.i; } });
+      y -= 10;
+      var colW = (R - L) / 3, rowH = 22, perCol = Math.floor((y - BOT) / rowH), top = y;
+      pp.items.forEach(function (q, i) {
+        var c = Math.floor(i / perCol) % 3, r = i % perCol;
+        if (i && i % (perCol * 3) === 0) { newPage(); top = y; perCol = Math.floor((y - BOT) / rowH); }
+        var x = L + c * colW, yy = top - r * rowH;
+        page.drawText(String(q.no) + '.', { x: x, y: yy - 12, size: 10, font: F.b, color: C.ink });
+        if (q.type === 'text') page.drawLine({ start: { x: x + 24, y: yy - 13 }, end: { x: x + colW - 14, y: yy - 13 }, thickness: 0.7, color: C.muted });
+        else q.options.forEach(function (o, k) {
+          var cx = x + 34 + k * 30;
+          page.drawCircle({ x: cx, y: yy - 8.5, size: 8.5, borderColor: C.muted, borderWidth: 0.9 });
+          page.drawText('ABCDE'[k], { x: cx - F.r.widthOfTextAtSize('ABCDE'[k], 8) / 2, y: yy - 11.3, size: 8, font: F.r, color: C.muted });
+        });
+      });
+      return footer();
+    }
+    /* answer keys of every version (for the teacher) */
+    function keys() {
+      var k = d.keys;
+      d.name = k.test.title; d.id = 'Answer keys'; d.code = k.test.code;
+      newPage();
+      para('Answer keys  ·  ' + k.test.title, { size: 16, force: function () { return F.b; }, lh: 1.3 });
+      para('Test ' + k.test.code + '   ·   keep this page for the teacher', { size: 10, color: C.muted });
+      k.versions.forEach(function (v) {
+        y -= 12; ensure(60);
+        para('Version ' + v.name, { size: 13, force: function () { return F.b; }, color: C.accent });
+        var colW = (R - L) / 5;
+        v.keys.forEach(function (key, i) {
+          if (i % 5 === 0) { ensure(16); if (i) y -= 15; }
+          var x = L + (i % 5) * colW, t = (i + 1) + '.  ' + key;
+          while (t.length > 2 && F.r.widthOfTextAtSize(t, 10) > colW - 6) t = t.slice(0, -2) + '…';
+          page.drawText(t, { x: x, y: y - 11, size: 10, font: i % 5 === 0 ? F.r : F.r, color: C.ink });
+        });
+        y -= 18;
+      });
+      return footer();
     }
     function footer() {
       var pages = doc.getPages();
