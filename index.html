@@ -219,6 +219,31 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px;
            z-index: 95; font-size: .92rem; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: 90vw; }
   .score { font-size: 2.6rem; font-weight: 600; color: var(--accent); margin: 10px 0 0; }
+  /* finished screen: which questions were right, wrong or not answered (the correct answers are never shown) */
+  #screen-done .card.wide { max-width: 760px; }
+  .dl-sum { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 18px 0 10px; }
+  .dl-sum button { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 13px; cursor: pointer; font-size: .9rem; }
+  .dl-sum button[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; text-align: center; }
+  .dq { border: 1.5px solid; border-radius: 9px; padding: 6px 0 4px; cursor: pointer; font-weight: 600; font-size: .95rem; line-height: 1.1; background: #fff; }
+  .dq small { display: block; font-size: .75rem; font-weight: 700; }
+  .dq.ok { border-color: #9fd0b3; background: #e8f5ee; color: #23683f; }
+  .dq.bad { border-color: #f0b4ad; background: #fdecea; color: #a32a1d; }
+  .dq.blank { border-color: #d9d4c8; border-style: dashed; color: #8a8f9c; }
+  .dq.unk { border-color: #d9d4c8; color: #5d667a; }
+  .dq[aria-pressed=true] { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .dl-detail { text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; background: #fbfaf7; }
+  .dl-detail .dh { font-weight: 600; margin-bottom: 4px; }
+  .dl-detail .dh.ok { color: #23683f; } .dl-detail .dh.bad { color: #a32a1d; } .dl-detail .dh.blank, .dl-detail .dh.unk { color: #5d667a; }
+  .dl-detail .dtext { white-space: pre-wrap; margin: 4px 0 8px; }
+  .dl-detail .dans { font-size: .95rem; }
+  .dl-note { font-size: .82rem; color: var(--muted); margin-top: 8px; }
+  /* phones: Do Not Disturb before the test */
+  .mprep { border: 1.5px solid #f2c98a; background: #fff8ec; border-radius: 12px; padding: 12px 16px; margin-top: 16px; }
+  .mprep h3 { margin: 0 0 6px; font-size: 1rem; }
+  .mprep ol { margin: 0; padding-left: 20px; }
+  .mprep li { margin: 4px 0; }
+  .mprep .agree { margin: 10px 0 0; }
   .spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -474,6 +499,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <h2 id="checks-h">Computer check</h2>
     <ul class="checks" id="checks"></ul>
 
+    <div class="mprep" id="mprep" hidden>
+      <h3>📵 Before you start on this phone or tablet</h3>
+      <ol>
+        <li id="mp-android"><b>Android:</b> swipe down from the top of the screen and tap <b>Do Not Disturb</b> (<i>Không làm phiền</i>). Messages and calls will not pop up during the test. If your teacher asks: turn on <b>App pinning</b> (<i>Ghim ứng dụng</i>) and pin the browser after the test opens.</li>
+        <li id="mp-ios"><b>iPhone / iPad:</b> open Control Center and tap <b>Focus → Do Not Disturb</b> (<i>Không làm phiền</i>). If your teacher asks: turn on <b>Guided Access</b> (<i>Truy cập được hướng dẫn</i>) and triple-click the side button after the test opens.</li>
+        <li>Opening a notification, switching apps or pulling down the notification bar counts as <b>leaving the test</b>.</li>
+      </ol>
+      <label class="agree"><input type="checkbox" id="dnd"><span>I turned on <b>Do Not Disturb</b>.</span></label>
+    </div>
+
     <label class="agree"><input type="checkbox" id="agree"><span>I understand the rules. I will do this test by myself, without help, notes, or other devices.</span></label>
     <button class="btn block" id="start-btn" disabled>Start test in full screen</button>
     <div class="err" id="info-err" hidden></div>
@@ -601,6 +636,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <h1 id="done-title">Your test has been submitted</h1>
     <p class="sub" id="done-msg"></p>
     <div class="score" id="done-score" hidden></div>
+    <div id="done-list" hidden>
+      <div class="dl-sum" id="dl-sum"></div>
+      <div class="dl-grid" id="dl-grid"></div>
+      <div class="dl-detail" id="dl-detail" hidden></div>
+      <p class="dl-note">Tap a number to see your answer. Ask your teacher about the questions you got wrong.</p>
+    </div>
     <div id="done-review" hidden>
       <p class="sub" id="done-review-msg" style="margin:18px 0 10px"></p>
       <a class="btn" id="done-pdf" hidden>⬇ Download my answers (PDF)</a>
@@ -1403,6 +1444,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('rule-typed').hidden = !state.info.typedCount;
     $('rule-audio').hidden = !state.info.hasAudio;
     $('rule-mobile').hidden = deviceKind() === 'computer';
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    $('mprep').hidden = deviceKind() === 'computer' || practice;
+    $('mp-android').hidden = ios; $('mp-ios').hidden = !ios;
     $('start-btn').textContent = startLabel();
     $('name-field').hidden = !!state.info.roster;      // with a student list, the name comes from the list
     $('rule-max').textContent = t.maxWarnings > 0
@@ -1441,7 +1485,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   function updateStart() {
     var practice = state.info && state.info.test.mode === 'practice';
-    $('start-btn').disabled = !(checksOk && (practice || $('agree').checked) && (!state.info || !state.info.roster || state.who));
+    var dnd = practice || $('mprep').hidden || $('dnd').checked;
+    $('start-btn').disabled = !(checksOk && dnd && (practice || $('agree').checked) && (!state.info || !state.info.roster || state.who));
   }
 
   /* Student list: "Check" shows the student's full name from the list, so nobody has to type it */
@@ -1470,6 +1515,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     state.who = null; $('who-box').hidden = true; $('pin-field').hidden = true; $('f-pin').value = ''; updateStart();
   });
   $('agree').addEventListener('change', updateStart);
+  $('dnd').addEventListener('change', updateStart);
   if (screen.addEventListener) { try { screen.addEventListener('change', function () { if (!state.active && !$('screen-info').hidden) runChecks(); }); } catch (e) {} }
 
   $('start-btn').addEventListener('click', function () {
@@ -2285,8 +2331,21 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     block: function (e) { if (e.type === 'selectstart' && e.target && e.target.tagName === 'INPUT') return; e.preventDefault(); return false; },
     copy: function (e) { e.preventDefault(); logOnly('COPY_ATTEMPT', 'Tried to copy, cut or paste.'); },
     wheel: function (e) { if (e.ctrlKey) e.preventDefault(); },
-    visibility: function () { if (document.visibilityState === 'hidden') violation('TAB_HIDDEN', 'You switched to another tab or minimized the window.'); },
-    blur: function () { setTimeout(function () { if (!document.hasFocus()) violation('FOCUS_LOST', 'You clicked outside the test or opened another window or app.'); }, 150); showShield(); },
+    visibility: function () {
+      if (document.visibilityState === 'hidden') violation('TAB_HIDDEN', 'You switched to another tab or minimized the window.');
+      else keepAwake();
+    },
+    /* On phones and tablets a notification banner can cover the test for a moment: that is only recorded.
+       Staying away (reading the message, pulling down the notification bar, another app) is a warning. */
+    blur: function () {
+      var mobile = deviceKind() !== 'computer';
+      setTimeout(function () {
+        if (!state.active || state.finished) return;
+        if (!document.hasFocus()) violation('FOCUS_LOST', mobile ? 'You opened a notification, the notification bar or another app.' : 'You clicked outside the test or opened another window or app.');
+        else if (mobile) logOnly('FOCUS_BLIP', 'Something covered the test for a moment (for example a notification).');
+      }, mobile ? 2500 : 150);
+      showShield();
+    },
     focus: function () { if (!state.inEpisode && inFs()) setTimeout(hideShield, 200); },
     fullscreen: function () { if (state.fsRequired && !FS.el()) violation('FULLSCREEN_EXIT', 'You left full screen.'); else setTimeout(measureBaseline, 600); },
     popstate: function () { try { history.pushState({ exam: 1 }, ''); } catch (e) {} violation('BACK_BUTTON', 'You pressed Back or swiped to leave the test.'); },
@@ -2317,12 +2376,25 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     [document.documentElement, 'mouseleave', guards.mouseleave], [window, 'online', guards.online], [window, 'offline', guards.offline]
   ];
   var translateObserver;
+  /* The screen stays on during the test (a screen that turns itself off would count as leaving) */
+  var wakeLock = null;
+  function keepAwake() {
+    try {
+      if (!navigator.wakeLock || wakeLock || !state.active || state.finished) return;
+      navigator.wakeLock.request('screen').then(function (l) {
+        wakeLock = l; l.addEventListener('release', function () { wakeLock = null; });
+      }, function () {});
+    } catch (e) {}
+  }
+  function letSleep() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
   function installGuards() {
+    keepAwake();
     bindings.forEach(function (b) { b[0].addEventListener(b[1], b[2], b[3] || false); });
     translateObserver = new MutationObserver(function () { if (isTranslated()) violation('TRANSLATE', 'A translation tool changed the page.'); });
     translateObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'lang'] });
   }
   function removeGuards() {
+    letSleep();
     bindings.forEach(function (b) { b[0].removeEventListener(b[1], b[2], b[3] || false); });
     if (translateObserver) translateObserver.disconnect();
   }
@@ -2363,6 +2435,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('done-msg').textContent = state.practice ? 'Well done! Your result was sent to your teacher. The score counts your first answer to each question.' : /warnings/i.test(why) ? 'You left the test too many times. Your answers up to that point were saved and sent to your teacher.'
       : /time/i.test(why) ? 'Your answers were saved and sent to your teacher.' : 'Thank you. Your answers were sent to your teacher.';
     if (typeof result.score === 'number') { $('done-score').hidden = false; $('done-score').textContent = result.score + ' / ' + result.max + '  (' + result.percent + '%)'; }
+    $('done-list').hidden = true; $('screen-done').querySelector('.card').classList.remove('wide');
     show('screen-done');
     if (result.review && state.test && state.test.reviewPdf !== false && state.questions.length) makeReview(result);
   }
@@ -2382,8 +2455,56 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
                  options: q.options, a: r.a, ok: r.ok };
       })
     };
+    drawDoneList(reviewData.questions);
     $('done-review').hidden = false;
     buildReview(true);
+  }
+  /* Right / wrong / not answered for every question, on screen (the PDF is still saved as proof) */
+  function drawDoneList(qs) {
+    var kind = function (x) { return !x.a ? 'blank' : x.ok === 1 ? 'ok' : x.ok === -1 ? 'unk' : 'bad'; };
+    var n = { ok: 0, bad: 0, blank: 0, unk: 0 };
+    qs.forEach(function (x) { n[kind(x)]++; });
+    var sum = $('dl-sum'), grid = $('dl-grid'), box = $('dl-detail'), filter = 'all', picked = null;
+    sum.textContent = '';
+    [['all', 'All ' + qs.length], ['ok', '✓ ' + n.ok + ' right'], ['bad', '✗ ' + n.bad + ' wrong'], ['blank', '○ ' + n.blank + ' not answered'], ['unk', '? ' + n.unk + ' not marked yet']]
+      .forEach(function (f) {
+        if (f[0] === 'unk' && !n.unk) return;
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = f[1]; b.dataset.f = f[0];
+        b.setAttribute('aria-pressed', f[0] === 'all' ? 'true' : 'false');
+        b.addEventListener('click', function () { filter = f[0]; draw(); });
+        sum.appendChild(b);
+      });
+    function detail(x) {
+      var k = kind(x), head = { ok: '✓ Right', bad: '✗ Wrong', blank: '○ Not answered', unk: '? Not marked yet' }[k];
+      var ans = !x.a ? 'You did not answer this question.' : x.type === 'text' ? 'Your answer: “' + x.a + '”'
+        : (function () {   // the letter the student saw (options may have been shuffled)
+            var opts = x.options || [], i = opts.map(function (o) { return o.k; }).indexOf(x.a);
+            return 'Your answer: ' + (i >= 0 ? 'ABCDE'[i] + '. ' + opts[i].t : x.a);
+          })();
+      box.innerHTML = '<div class="dh ' + k + '">Question ' + x.no + ' · ' + head + '</div>' +
+        (x.instruction ? '<div class="tsub" style="color:var(--muted);font-size:.85rem">' + rich(x.instruction) + '</div>' : '') +
+        '<div class="dtext">' + rich(x.text || '') + '</div><div class="dans">' + esc(ans) + '</div>';
+      box.hidden = false;
+    }
+    function draw() {
+      Array.prototype.forEach.call(sum.children, function (b) { b.setAttribute('aria-pressed', b.dataset.f === filter ? 'true' : 'false'); });
+      grid.textContent = '';
+      qs.forEach(function (x) {
+        var k = kind(x);
+        if (filter !== 'all' && filter !== k) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'dq ' + k;
+        b.innerHTML = x.no + '<small>' + { ok: '✓', bad: '✗', blank: '–', unk: '?' }[k] + '</small>';
+        b.title = 'Question ' + x.no;
+        b.setAttribute('aria-pressed', picked === x ? 'true' : 'false');
+        b.addEventListener('click', function () { picked = x; detail(x); draw(); });
+        grid.appendChild(b);
+      });
+      if (!grid.children.length) grid.innerHTML = '<span style="grid-column:1/-1;color:var(--muted)">None.</span>';
+    }
+    box.hidden = true;
+    draw();
+    $('done-list').hidden = false;
+    $('screen-done').querySelector('.card').classList.add('wide');
   }
   function reviewName() {
     // plain letters only: some browsers refuse a download name with Vietnamese accents
