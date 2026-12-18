@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbxdUaGsuxe5ZZO5-roz8frxkQvVKUJLyV04pUVbeppgh4X22s-hR_jAD1cf8MWIZlII/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbwegbXxxIKSXXO-DgPH3OvUdmvHHcKqb2VINmzEudGqIyLtDPqi9TjQQVAccLl8MpIP/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -1952,10 +1952,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (c.right) { box.className = 'pfb ok'; b.textContent = c.firstOk ? '✓ Correct!' : '✓ Correct, well done. (Your first answer counts for the score.)'; }
     else if (c.done) {
       box.className = 'pfb no'; b.textContent = '✗ Not quite.';
-      var k = document.createElement('div');
-      k.textContent = cur.type === 'text' ? 'Correct answer: ' + (c.key || []).join('  /  ')
-        : 'The correct answer is ' + (c.key || []).map(function (x) { return shownLetter(cur, x); }).join(', ') + '.';
-      box.appendChild(b); box.appendChild(k); b = null;
+      box.appendChild(b); b = null;
+      if (c.key && c.key.length) {                       // only when the teacher shows the correct answer
+        var k = document.createElement('div');
+        k.textContent = cur.type === 'text' ? 'Correct answer: ' + c.key.join('  /  ')
+          : 'The correct answer is ' + c.key.map(function (x) { return shownLetter(cur, x); }).join(', ') + '.';
+        box.appendChild(k);
+      }
     } else { box.className = 'pfb try'; b.textContent = '✗ Not quite. Try again.'; }
     if (b) box.appendChild(b);
     if (c.done && c.explain) {
