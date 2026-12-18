@@ -1434,6 +1434,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     chips.forEach(function (s, i) {
       var c = document.createElement('span'); c.className = 'chip' + (i === 3 ? ' late' : i === 2 ? ' due' : ''); c.textContent = s; meta.appendChild(c);
     });
+    if (t.classes && t.classes.length) {   // only some classes may take this test
+      var cc = document.createElement('span'); cc.className = 'chip'; cc.textContent = 'Class ' + t.classes.join(', '); meta.appendChild(cc);
+    }
     if (practice) { var pc = document.createElement('span'); pc.className = 'chip'; pc.textContent = '✏️ Practice'; meta.insertBefore(pc, meta.firstChild); }
     $('info-instr').textContent = t.instructions; $('info-instr').hidden = !t.instructions;
     state.who = null;
