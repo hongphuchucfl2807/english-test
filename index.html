@@ -35,6 +35,25 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   body { font-family: var(--font); font-size: var(--fs); color: var(--ink); background: var(--paper); line-height: 1.55; }
   button, input { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
+  /* ---------- display options (dark, easy-to-read font) ---------- */
+  body.dark { --ink: #e8e6e1; --muted: #a9b0bf; --paper: #14171e; --card: #1e222b; --line: #3a404d; --accent: #6aa9d8; --accent-soft: #213649;
+              --ok: #6cc58f; --ok-soft: #1d3628; --warn: #e3ab4f; --warn-soft: #37301c; --danger: #ff8d7d; --danger-soft: #3b2220; color-scheme: dark; }
+  body.dark :is(input[type=text], input[type=password], input[type=number], textarea, select, .sizer button, .qnum .autonext, #w-text, .pg-card, .palette button,
+    .jump button, .dl-sum button, .tbtn, .hlbar, .sw-erase, #rv-missed button, .drawer-head button, .typed input, .hlpop, .me-top button, .disp-btn, .disp, .option) { background: var(--card); color: var(--ink); }
+  body.dark :is(.passage, .essay, .dl-detail, .pill.warns.zero, mark.blank, .pfb.wait, .option .letter, .bar) { background: #282d38; color: var(--ink); }
+  body.dark :is(#notice, .board tr.me td, .onote, .rv-note-ro, .onote-btn.has) { background: #3a3320; color: var(--ink); }
+  body.dark .essay mark { background: #5a2a26; color: var(--ink); } body.dark .essay mark.good { background: #1f4a30; }
+  body.dark img { filter: brightness(.92); }
+  body.easyfont { --font: Verdana, Tahoma, 'Segoe UI', system-ui, sans-serif; letter-spacing: .035em; word-spacing: .14em; line-height: 1.8; }
+  body.easyfont :is(.option, .q-text, .passage, #w-text, .essay) { line-height: 1.9; }
+  .disp-btn { position: fixed; top: 12px; right: 12px; z-index: 70; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px;
+              height: 36px; min-width: 44px; padding: 0 10px; cursor: pointer; font-weight: 600; box-shadow: 0 2px 8px rgba(28,35,51,.08); }
+  body.examining .disp-btn.float { display: none; }
+  .disp { position: fixed; z-index: 9600; top: 54px; right: 12px; width: 260px; background: #fff; border: 1px solid var(--line); border-radius: 14px;
+          box-shadow: 0 12px 36px rgba(0,0,0,.18); padding: 14px; font-size: 15px; }
+  .disp h3 { margin: 0 0 10px; font-size: 15px; } .disp .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
+  .disp .row button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; min-width: 40px; height: 34px; cursor: pointer; font: inherit; }
+  .disp .row button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
   /* ---------- entry screens ---------- */
   .center { min-height: 100%; display: grid; place-items: center; padding: 32px 16px; }
@@ -197,6 +216,24 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .pg .muted { color: var(--muted, #5d667a); font-size: .85rem; }
   @media (max-width: 600px) { .pg .skill { grid-template-columns: 110px 1fr 44px; } }
   /* my page */
+  .micbox { background: #fff7e6; border: 1px solid #f0d9a8; border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: .95rem; }
+  .microw { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .micbar { width: 140px; height: 8px; background: #e8e4da; border-radius: 4px; overflow: hidden; display: inline-block; } .micbar i { display: block; height: 100%; width: 0; background: #2f7d4f; transition: width .08s; }
+  .recbox .rec-ui { display: flex; align-items: center; gap: 12px; margin: 14px 0; } .recbox audio { width: 100%; max-width: 480px; margin-top: 6px; }
+  .recdot { width: 14px; height: 14px; border-radius: 50%; background: #d92d20; animation: blink 1s infinite; } @keyframes blink { 50% { opacity: .2; } }
+  .gapfill { display: inline-block; min-width: 7em; border-bottom: 2px dashed var(--accent); color: var(--muted); padding: 0 6px; margin: 0 2px; text-align: center; }
+  .gapfill.filled { color: var(--accent); font-weight: 600; border-bottom-style: solid; background: var(--accent-soft); border-radius: 4px 4px 0 0; }
+  .wbank { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; max-width: 620px; }
+  .wchip { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: .92em; }
+  .wchip.on { background: var(--accent); border-color: var(--accent); color: #fff; } .wchip.used { opacity: .55; text-decoration: line-through; }
+  .mhint { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
+  .options.multi .letter.box { border-radius: 7px; }
+  .order-mine { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+  .order-mine .slot { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 12px 16px; color: var(--muted); }
+  .order-mine .option.placed { border-color: var(--accent); background: var(--accent-soft); }
+  .order-mine .option.placed .letter { background: var(--accent); color: #fff; }
+  .olab { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 6px 0; }
+  .preview-note { background: #eef3f8; border: 1px solid #c9d9e8; color: #1f5f8b; border-radius: 12px; padding: 10px 14px; margin: 12px 0; font-size: .95rem; }
   .melink { display: block; text-align: center; margin-top: 18px; color: var(--accent, #1f5f8b); font-weight: 600; text-decoration: none; font-size: .95rem; }
   #screen-me { padding: 24px 16px 60px; }
   .me-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
@@ -217,6 +254,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .essay sup { color: #b42318; font-weight: 700; font-size: .7rem; margin-left: 1px; }
   .fixes { margin: 6px 0 0; padding-left: 20px; font-size: .92rem; } .fixes li { margin: 4px 0; }
   .fixes .code { font-weight: 700; color: #b42318; } .fixes .arrow { color: #2f7d4f; font-weight: 600; }
+  .review-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 2px solid #c9d9e8; }
+  .rvq .rvt { font-size: 1.1rem; margin: 10px 0 14px; } .rvq .rvo { display: grid; gap: 10px; }
+  .rvq .option.rv-key { border-color: var(--ok); background: var(--ok-soft); } .rvq .option[aria-checked=true]:not(.rv-key) { border-color: var(--danger); background: var(--danger-soft); }
+  .rv-in { width: 100%; max-width: 420px; padding: 12px 14px; font-size: 1.1em; border: 1.5px solid var(--line); border-radius: var(--radius); }
+  .rv-fb { margin-top: 12px; padding: 10px 14px; border-radius: 10px; } .rv-fb.ok { background: var(--ok-soft); } .rv-fb.no { background: var(--danger-soft); }
+  .rvp { background: #fbfaf7; border-radius: 10px; padding: 8px 12px; margin: 8px 0; } .rvp summary { cursor: pointer; font-weight: 600; }
   .board td.me, .board tr.me td { background: #fffbea; font-weight: 700; }
   .media { margin: 0 0 20px; }
   .media img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--line); display: block; -webkit-user-drag: none; }
@@ -497,6 +540,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 </style>
 </head>
 <body>
+<button class="disp-btn float" id="disp-btn" type="button" title="Display: text size, dark mode, easy-to-read font" aria-label="Display options">Aa</button>
+<div class="disp" id="disp" hidden role="dialog" aria-label="Display options">
+  <h3>Display</h3>
+  <div class="row"><span>Text size</span><span><button type="button" id="d-fs-down" aria-label="Smaller text">A−</button> <button type="button" id="d-fs-up" aria-label="Larger text">A+</button></span></div>
+  <div class="row"><span>Dark mode</span><button type="button" id="d-dark" aria-pressed="false">Off</button></div>
+  <div class="row"><span>Easy-to-read font</span><button type="button" id="d-font" aria-pressed="false">Off</button></div>
+</div>
 
 <!-- ===================== 1. Test code ===================== -->
 <section id="screen-code" class="center">
@@ -521,8 +571,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="meta" id="info-meta"></div>
     <div class="instructions" id="info-instr" hidden></div>
 
-    <h2>Your details</h2>
-    <div class="idfield"><label for="f-id">Student ID</label>
+    <div class="preview-note" id="preview-note" hidden>👁 <b>Teacher preview.</b> This is exactly what students see. Nothing is saved: no result, no session, no warnings.</div>
+    <h2 id="details-h">Your details</h2>
+    <div class="idfield" id="id-field"><label for="f-id">Student ID</label>
       <div class="idrow"><input id="f-id" type="text" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="go"><button class="btn primary" id="who-btn" type="button" hidden>Check</button></div>
     </div>
     <div class="who" id="who-box" hidden>
@@ -566,6 +617,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       <label class="agree"><input type="checkbox" id="dnd"><span>I turned on <b>Do Not Disturb</b>.</span></label>
     </div>
 
+    <div class="micbox" id="micbox" hidden>
+      <b>🎤 This is a speaking test.</b> Your answer is recorded. Allow the microphone now (the browser asks once), then check that the bar moves when you speak.
+      <div class="microw"><button class="btn small" type="button" id="mic-btn">Allow the microphone</button><span class="micbar"><i id="mic-level"></i></span><span id="mic-msg" class="muted"></span></div>
+    </div>
     <label class="agree"><input type="checkbox" id="agree"><span>I understand the rules. I will do this test by myself, without help, notes, or other devices.</span></label>
     <button class="btn block" id="start-btn" disabled>Start test in full screen</button>
     <div class="err" id="info-err" hidden></div>
@@ -597,7 +652,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         <button class="sw sw-erase" data-c="erase" aria-label="Eraser" aria-pressed="false">⌫</button>
       </span>
     </div>
-    <div class="sizer" aria-label="Text size"><button id="fs-down" title="Smaller text">A−</button><button id="fs-up" title="Larger text">A+</button></div>
+    <div class="sizer" aria-label="Text size"><button id="fs-down" title="Smaller text">A−</button><button id="fs-up" title="Larger text">A+</button><button id="x-disp" title="Dark mode, easy-to-read font" aria-label="Display options" style="font-weight:700">Aa</button></div>
     <div class="timer" id="x-timer">--:--</div>
   </header>
   <div class="body">
@@ -810,11 +865,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function store(k, v) { try { if (v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 
+  var PREVIEW = (new URLSearchParams(location.search)).get('preview') || '';
   function api(action, data, timeoutMs) {
     if (!apiReady()) return Promise.reject(Object.assign(new Error('This website is not connected to the teacher\'s Google Sheet yet (API_URL is missing).'), { code: 'NO_API' }));
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 30000);
     var body = Object.assign({ action: action }, data || {});
+    if (PREVIEW) body.preview = PREVIEW;   // a teacher preview link
     return fetch(API_URL, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             redirect: 'follow', signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -979,9 +1036,14 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         wrap.appendChild(tl);
       }
     } else {
+      if (cur.type === 'order' || cur.type === 'multi') {
+        var oh = document.createElement('div'); oh.className = 'rv-answer';
+        oh.textContent = cur.type === 'order' ? (shown ? '✓ Right order: ' + cur.answer.join(' → ') : 'Put the parts in order.') : (shown ? '✓ Right answers: ' + cur.answer.join(', ') : 'Several answers are right.');
+        wrap.appendChild(oh);
+      }
       var opts = document.createElement('div'); opts.className = 'options';
       cur.options.forEach(function (o) {
-        var picked = rvPicks(cur.id).indexOf(o.k) >= 0, right = cur.answer.indexOf(o.k) >= 0;
+        var picked = rvPicks(cur.id).indexOf(o.k) >= 0, right = cur.type !== 'order' && cur.answer.indexOf(o.k) >= 0;
         var nkey = 'o:' + cur.id + ':' + o.k, has = !!rv.d.notes[nkey];
         var item = document.createElement('div'); item.className = 'optwrap';
         var row = document.createElement('div');
@@ -1493,6 +1555,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var box = $('me'), now = Date.now(), col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
     var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + meEsc(d.student.name) + '</h1><div class="muted">' +
       meEsc([d.student.id, d.student.cls ? 'Class ' + d.student.cls : ''].filter(String).join(' · ')) + '</div></div><button type="button" id="me-out">Sign out</button></div>';
+    // spaced review
+    if (d.review && (d.review.due || d.review.waiting || d.review.learnt)) {
+      var rv = d.review;
+      h += '<div class="pg-card review-card"><div><h2>🔁 Review</h2><div class="muted">' +
+        (rv.due ? '<b>' + rv.due + '</b> question' + (rv.due > 1 ? 's' : '') + ' to review today (about ' + Math.max(1, Math.round(Math.min(rv.due, 10) * 0.5)) + ' min). ' : 'Nothing to review today. ') +
+        (rv.next && !rv.due ? 'Next review: ' + meDay(rv.next, true) + '. ' : '') + (rv.learnt ? rv.learnt + ' learnt so far. ' : '') +
+        'Questions you got wrong come back after 1, 3, 7 and 14 days.</div></div>' +
+        (rv.due ? '<button class="btn" type="button" id="rv-start">Start review</button>' : '') + '</div>';
+    }
     // to do
     h += '<div class="pg-card"><h2>To do</h2>';
     if (!d.todo.length) h += '<div class="muted">Nothing to do right now. 🎉</div>';
@@ -1540,6 +1611,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       d.skills.forEach(function (k) { h += '<div class="skill"><span>' + meEsc(k.skill) + '</span><span class="bar"><i style="width:' + k.percent + '%;background:' + col(k.percent) + '"></i></span><b class="num">' + k.percent + '%</b></div>'; });
       h += '<div class="muted" style="margin-top:6px">The shortest bars show what to practise most.</div></div>';
     }
+    if (d.cefr && d.cefr.levels.length) {
+      h += '<div class="pg-card"><h2>My level' + (d.cefr.estimate ? ': about <b>' + meEsc(d.cefr.estimate) + '</b>' : '') + '</h2>';
+      d.cefr.levels.forEach(function (k) { h += '<div class="skill"><span>' + meEsc(k.level) + '</span><span class="bar"><i style="width:' + k.percent + '%;background:' + col(k.percent) + '"></i></span><b class="num">' + k.percent + '%</b></div>'; });
+      h += '</div>';
+    }
     // leaderboard
     if (d.board) {
       var b = d.board;
@@ -1551,6 +1627,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     }
     box.innerHTML = h;
     $('me-out').onclick = function () { try { localStorage.removeItem('eslexam:me'); } catch (e) {} meSignIn(); };
+    if ($('rv-start')) $('rv-start').onclick = meReview;
     box.querySelectorAll('[data-wpdf]').forEach(function (btn) {
       btn.onclick = function () {
         var w = d.writing[Number(btn.getAttribute('data-wpdf'))], l = btn.textContent;
@@ -1562,6 +1639,60 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         }).catch(function (e) { alert('The PDF could not be made: ' + e.message); }).then(function () { btn.disabled = false; btn.textContent = l; });
       };
     });
+  }
+  /* review: one question at a time, the answer is shown after each try */
+  function meReview() {
+    var box = $('me'), me = load('eslexam:me'), items = [], i = 0, right = 0;
+    box.innerHTML = '<div class="pg-card">Loading…</div>';
+    api('me_review', { me: me }, 30000).then(function (d) {
+      items = d.items;
+      if (!items.length) { box.innerHTML = '<div class="pg-card">Nothing to review right now. 🎉 <button class="btn" type="button" id="rv-back">Back</button></div>'; $('rv-back').onclick = startMe; return; }
+      one();
+    }).catch(function (e) { box.innerHTML = '<div class="pg-card">' + meEsc(e.message) + ' <button class="btn" type="button" id="rv-back">Back</button></div>'; $('rv-back').onclick = startMe; });
+    function fmt(t) { return meEsc(t).replace(/\[b\]/g, '<b>').replace(/\[\/b\]/g, '</b>').replace(/\[i\]/g, '<i>').replace(/\[\/i\]/g, '</i>').replace(/\[u\]/g, '<u>').replace(/\[\/u\]/g, '</u>').replace(/\n/g, '<br>'); }
+    function mediaHtml(m) { if (!m || !/^https:\/\//.test(m.url) && !/^http:\/\/localhost/.test(m.url)) return ''; return m.type === 'audio' ? '<audio controls src="' + meEsc(m.url) + '"></audio>' : '<img src="' + meEsc(m.url) + '" alt="" style="max-width:100%;border-radius:10px">'; }
+    function one() {
+      var q = items[i], h = '<div class="pg-card rvq"><div class="muted">Review ' + (i + 1) + ' of ' + items.length + ' · from ' + meEsc(q.from) + '</div>';
+      if (q.passage) h += '<details class="rvp"' + (String(q.passage.text).length < 600 ? ' open' : '') + '><summary>' + meEsc(q.passage.title || 'Text') + '</summary>' + mediaHtml(q.passage.media) + '<div>' + fmt(q.passage.text) + '</div></details>';
+      if (q.instruction) h += '<div class="muted" style="margin:8px 0">' + fmt(q.instruction) + '</div>';
+      h += mediaHtml(q.media) + '<div class="rvt">' + fmt(q.text) + '</div>';
+      if (q.type === 'text') h += '<input type="text" id="rv-in" class="rv-in" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Type your answer">';
+      else if (q.type === 'multi' || q.type === 'order') h += '<div class="muted" style="margin-bottom:8px">' + (q.type === 'multi' ? 'Choose ALL the right answers, then press Check.' : 'Click the parts in the right order, then press Check.') + '</div><div class="rvo">'
+        + q.options.map(function (o, n) { return '<button type="button" class="option" data-k="' + o.k + '"><span class="letter">' + 'ABCDE'[n] + '</span><span>' + fmt(o.t) + '</span></button>'; }).join('') + '</div>';
+      else h += '<div class="rvo">' + q.options.map(function (o, n) { return '<button type="button" class="option" data-k="' + o.k + '"><span class="letter">' + 'ABCDE'[n] + '</span><span>' + fmt(o.t) + '</span></button>'; }).join('') + '</div>';
+      h += '<div id="rv-fb"></div><div class="bar" style="margin-top:12px"><button class="btn" type="button" id="rv-check"' + (q.type === 'text' || q.type === 'multi' || q.type === 'order' ? '' : ' hidden') + '>Check</button><button class="btn" type="button" id="rv-next" hidden>' + (i + 1 < items.length ? 'Next' : 'Finish') + '</button></div></div>';
+      box.innerHTML = h;
+      var send = function (ans, btn) {
+        box.querySelectorAll('.option, #rv-check').forEach(function (b) { b.disabled = true; });
+        api('me_review_check', { me: me, id: q.id, answer: ans }).then(function (r) {
+          if (r.right) right++;
+          if (btn) btn.setAttribute('aria-checked', 'true');
+          box.querySelectorAll('.option').forEach(function (b) { if (r.key.indexOf(b.getAttribute('data-k')) >= 0) b.classList.add('rv-key'); });
+          $('rv-fb').innerHTML = '<div class="rv-fb ' + (r.right ? 'ok' : 'no') + '"><b>' + (r.right ? '✓ Right!' : '✗ Not quite.') + '</b> ' +
+            (q.type === 'text' ? 'Answer: <b>' + meEsc(r.key.join(' / ')) + '</b>. ' : q.type === 'order' ? 'Right order: <b>' + r.key.map(function (k) { var j = q.options.map(function (o) { return o.k; }).indexOf(k); return j >= 0 ? 'ABCDE'[j] : k; }).join(' → ') + '</b>. ' : r.right ? '' : 'The right answer is shown in green. ') +
+            (r.learnt ? 'Learnt! It will not come back. 🎉' : 'It comes back in ' + r.nextDays + ' day' + (r.nextDays > 1 ? 's' : '') + '.') +
+            (r.explain ? '<div class="muted" style="margin-top:6px">' + fmt(r.explain) + '</div>' : '') + '</div>';
+          $('rv-check').hidden = true; $('rv-next').hidden = false; $('rv-next').focus();
+        }).catch(function (e) { $('rv-fb').innerHTML = '<div class="err">' + meEsc(e.message) + '</div>'; box.querySelectorAll('.option, #rv-check').forEach(function (b) { b.disabled = false; }); });
+      };
+      var pick = [];
+      box.querySelectorAll('.option').forEach(function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-k');
+          if (q.type === 'multi') { var at = pick.indexOf(k); if (at >= 0) pick.splice(at, 1); else pick.push(k); b.setAttribute('aria-checked', at >= 0 ? 'false' : 'true'); }
+          else if (q.type === 'order') { if (pick.indexOf(k) < 0) { pick.push(k); b.querySelector('.letter').textContent = pick.length; b.setAttribute('aria-checked', 'true'); } }
+          else send(k, b);
+        };
+      });
+      if ($('rv-in')) { $('rv-in').focus(); $('rv-in').onkeydown = function (e) { if (e.key === 'Enter') $('rv-check').click(); }; }
+      $('rv-check').onclick = function () { var v = $('rv-in') ? $('rv-in').value.trim() : pick.join(','); if (v) send(v); };
+      $('rv-next').onclick = function () {
+        i++;
+        if (i < items.length) return one();
+        box.innerHTML = '<div class="pg-card"><h2>Review done 🎉</h2><p>' + right + ' of ' + items.length + ' right.</p><button class="btn" type="button" id="rv-back">Back to my page</button></div>';
+        $('rv-back').onclick = startMe;
+      };
+    }
   }
   function meEssay(text, notes, codes) {
     text = String(text || ''); notes = (notes || []).slice().sort(function (a, b) { return a.s - b.s; });
@@ -1662,6 +1793,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   /* ------------------------------------------------------------------ 2. info + checks */
   function renderInfo() {
     var t = state.info.test;
+    setTimeout(micSetup, 0);
     $('info-title').textContent = t.title;
     var meta = $('info-meta'); meta.textContent = '';
     var practice = t.mode === 'practice';
@@ -1700,6 +1832,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       ? 'After ' + t.maxWarnings + ' warning' + (t.maxWarnings > 1 ? 's' : '') + ', your test is submitted automatically.'
       : 'All warnings are recorded for your teacher.';
     var saved = load('eslexam:lastId'); if (saved && !$('f-id').value) $('f-id').value = saved;
+    var pv = !!state.info.preview;   // teacher preview: no details to type
+    $('preview-note').hidden = !pv; $('details-h').hidden = pv; $('id-field').hidden = pv;
+    if (pv) { $('f-id').value = 'PREVIEW'; $('f-name').value = 'Teacher preview'; $('name-field').hidden = true; }
     show('screen-info');
     runChecks();
   }
@@ -1733,7 +1868,78 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function updateStart() {
     var practice = state.info && state.info.test.mode === 'practice';
     var dnd = practice || $('mprep').hidden || $('dnd').checked;
-    $('start-btn').disabled = !(checksOk && dnd && (practice || $('agree').checked) && (!state.info || !state.info.roster || state.who));
+    var micOk = !(state.info && state.info.test.writing && state.info.test.writing.speaking) || !!MIC.stream;
+    $('start-btn').disabled = !(checksOk && dnd && micOk && (practice || $('agree').checked) && (!state.info || !state.info.roster || state.who));
+  }
+
+  /* ------------------------------------------------------------------ speaking: microphone and recorder */
+  var MIC = { stream: null, rec: null, chunks: [], t0: 0, timer: null };
+  function micSetup() {
+    var sp = state.info && state.info.test.writing && state.info.test.writing.speaking;
+    $('micbox').hidden = !sp;
+  }
+  function micLevel(stream) {   // a moving bar, so the student sees the microphone works
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), an = ac.createAnalyser(), data = new Uint8Array(256);
+      ac.createMediaStreamSource(stream).connect(an);
+      (function tick() { an.getByteTimeDomainData(data); var m = 0; for (var i = 0; i < data.length; i++) m = Math.max(m, Math.abs(data[i] - 128)); var el = $('mic-level'); if (el) el.style.width = Math.min(100, m * 1.6) + '%'; MIC.raf = requestAnimationFrame(tick); })();
+    } catch (e) {}
+  }
+  $('mic-btn').addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { $('mic-msg').textContent = 'This browser cannot record. Use Chrome, Edge or Safari.'; return; }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (st) {
+      MIC.stream = st; $('mic-btn').hidden = true; $('mic-msg').textContent = '✓ Microphone ready. Say something: the bar should move.'; micLevel(st); updateStart();
+    }).catch(function () { $('mic-msg').textContent = 'The microphone was blocked. Click the 🔒 or 🎤 sign in the address bar, allow the microphone, then reload the page.'; });
+  });
+  function recMime() {
+    var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < c.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i];
+    return '';
+  }
+  function renderSpeaking(cur, wrap) {
+    var w = state.test.writing || {}, box = document.createElement('div'); box.className = 'wbox recbox';
+    var left = Math.max(0, (w.retakes || 0) + 1 - ((state.rec && state.rec.used) || 0));
+    box.innerHTML = '<div class="whead"><b>Your answer</b><span class="wcount" id="rec-time"></span></div>' +
+      '<div class="rec-ui"><button class="btn" type="button" id="rec-go">● Start recording</button><button class="btn" type="button" id="rec-stop" hidden>■ Stop</button>' +
+      '<span class="recdot" id="rec-dot" hidden></span><span id="rec-msg" class="muted"></span></div>' +
+      '<div id="rec-play"></div><div class="whint">You can speak for up to ' + Math.round((w.maxSeconds || 120) / 6) / 10 + ' minutes. ' +
+      (w.retakes ? 'You may record again ' + w.retakes + ' time' + (w.retakes > 1 ? 's' : '') + ': only the last recording is kept.' : 'You can record only once.') + '</div>';
+    wrap.textContent = ''; wrap.appendChild(box);
+    function showPlayer(url) { $('rec-play').innerHTML = url ? '<audio controls preload="metadata" src="' + esc(url) + '"></audio><div class="muted">✓ Saved: ' + esc(state.answers[cur.id] || '') + '</div>' : ''; }
+    function refresh() {
+      left = Math.max(0, (w.retakes || 0) + 1 - ((state.rec && state.rec.used) || 0));
+      $('rec-go').textContent = state.rec && state.rec.used ? '● Record again (' + left + ' left)' : '● Start recording';
+      $('rec-go').disabled = !left || !MIC.stream;
+      if (!MIC.stream) $('rec-msg').textContent = 'The microphone is not on. Reload the page and allow the microphone.';
+    }
+    showPlayer(state.rec && state.rec.url); refresh();
+    $('rec-go').addEventListener('click', function () {
+      if (!MIC.stream || !left) return;
+      if (state.rec && state.rec.used && !confirm('Record again? Your last recording will be replaced.')) return;
+      var mime = recMime(); MIC.chunks = [];
+      try { MIC.rec = mime ? new MediaRecorder(MIC.stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(MIC.stream); } catch (e) { $('rec-msg').textContent = 'Recording could not start: ' + e.message; return; }
+      MIC.rec.ondataavailable = function (e) { if (e.data && e.data.size) MIC.chunks.push(e.data); };
+      MIC.rec.onstop = function () {
+        clearInterval(MIC.timer); $('rec-dot').hidden = true; $('rec-stop').hidden = true; $('rec-go').hidden = false;
+        var secs = Math.round((Date.now() - MIC.t0) / 1000), blob = new Blob(MIC.chunks, { type: (MIC.rec.mimeType || mime || 'audio/webm').split(';')[0] });
+        $('rec-msg').textContent = 'Saving your recording…'; $('rec-go').disabled = true;
+        fetch(String(API_URL).replace(/\/api\/?$/, '') + '/rec?token=' + encodeURIComponent(state.token) + '&secs=' + secs, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob })
+          .then(function (r) { return r.json(); }).then(function (r) {
+            if (!r.ok) throw new Error(r.error || 'not saved');
+            state.answers[cur.id] = r.result.answer; state.rec = { url: r.result.url, used: ((state.rec && state.rec.used) || 0) + 1 };
+            store(state.backupKey, { answers: state.answers, flags: state.flags, idx: state.idx, t: Date.now() });
+            $('rec-msg').textContent = ''; showPlayer(r.result.url); refresh(); updatePalette && updatePalette();
+          }).catch(function (e) { $('rec-msg').textContent = 'The recording was not saved: ' + e.message + '. Try again.'; refresh(); });
+      };
+      MIC.rec.start(1000); MIC.t0 = Date.now();
+      $('rec-go').hidden = true; $('rec-stop').hidden = false; $('rec-dot').hidden = false; $('rec-msg').textContent = 'Recording… speak now.';
+      var max = w.maxSeconds || 120;
+      MIC.timer = setInterval(function () {
+        var t = Math.round((Date.now() - MIC.t0) / 1000); $('rec-time').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + ' / ' + Math.floor(max / 60) + ':' + String(max % 60).padStart(2, '0');
+        if (t >= max && MIC.rec.state === 'recording') MIC.rec.stop();
+      }, 250);
+    });
+    $('rec-stop').addEventListener('click', function () { if (MIC.rec && MIC.rec.state === 'recording') MIC.rec.stop(); });
   }
 
   /* Student list: "Check" shows the student's full name from the list, so nobody has to type it */
@@ -1778,7 +1984,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var btn = this;
     if (state.info.test.mode === 'practice') {                 // practice: no full screen, no lockdown
       btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Starting…';
-      store('eslexam:lastId', id);
+      if (!PREVIEW) store('eslexam:lastId', id);
       api('start', { code: state.code, studentId: id, name: name, pin: pin, client: clientInfo() }).then(beginExam).catch(function (e) {
         err($('info-err'), e.message); btn.textContent = startLabel(); updateStart();
       });
@@ -1790,7 +1996,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     fs.then(function () {
       lockKeys(); lockLandscape();
       btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Starting…';
-      store('eslexam:lastId', id);
+      if (!PREVIEW) store('eslexam:lastId', id);
       return api('start', { code: state.code, studentId: id, name: name, pin: pin, client: clientInfo() });
     }, function () {
       throw new Error('Full screen was blocked. Please allow full screen and try again.');
@@ -1808,6 +2014,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     state.deadline = r.deadline; state.offset = r.serverNow - Date.now();
     state.warnings = r.warnings || 0; state.audioPlays = r.audioPlays || {};
     state.answers = r.answers || {};
+    state.rec = r.rec || null;
+    state.times = r.times || {}; QT.id = null; QT.at = 0;
     state.practice = r.test.mode === 'practice';
     state.writing = r.test.mode === 'writing';
     document.body.classList.toggle('writing', state.writing);
@@ -1820,7 +2028,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (backup) {
       Object.keys(backup.answers || {}).forEach(function (q) {
         var qq = state.questions.filter(function (x) { return x.id === q; })[0];
-        if (qq && (qq.type === 'text' || qq.type === 'essay' ? typeof backup.answers[q] === 'string' : qq.options.some(function (o) { return o.k === backup.answers[q]; }))) state.answers[q] = backup.answers[q];
+        var ok = qq && (qq.type === 'text' || qq.type === 'essay' ? typeof backup.answers[q] === 'string'
+          : qq.type === 'multi' || qq.type === 'order' ? String(backup.answers[q]).split(',').every(function (L) { return qq.options.some(function (o) { return o.k === L; }); })
+          : qq.options.some(function (o) { return o.k === backup.answers[q]; }));
+        if (ok) state.answers[q] = backup.answers[q];
       });
       state.flags = backup.flags || {};
       state.idx = Math.min(backup.idx || 0, state.questions.length - 1);
@@ -1837,7 +2048,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     checkRotate();
     if (!state.practice) drawWatermark();
     $('x-later').hidden = !state.practice;
-    $('x-finish').innerHTML = state.practice ? 'Finish<span class="lbl">&nbsp;practice</span>' : state.writing ? 'Hand in<span class="lbl">&nbsp;my writing</span>' : 'Finish<span class="lbl">&nbsp;test</span>';
+    $('x-finish').innerHTML = state.practice ? 'Finish<span class="lbl">&nbsp;practice</span>' : state.writing ? 'Hand in<span class="lbl">&nbsp;' + ((r.test.writing || {}).speaking ? 'my recording' : 'my writing') + '</span>' : 'Finish<span class="lbl">&nbsp;test</span>';
     buildPalette(); renderQuestion(); renderWarnings(); tick();
     state.active = true;
     if (channel) channel.postMessage({ t: 'started', from: tabId });
@@ -1874,6 +2085,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       });
     }
     pp.hidden = false; stage.classList.add('with-passage');
+    if ((state.test.writing || {}).speaking) { if (wrap.dataset.w !== cur.id + 'sp') { wrap.dataset.w = cur.id + 'sp'; renderSpeaking(cur, wrap); } return; }
     if (wrap.dataset.w !== cur.id) {
       wrap.dataset.w = cur.id; wrap.textContent = '';
       var box = document.createElement('div'); box.className = 'wbox';
@@ -1891,6 +2103,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       });
       ['drop', 'dragover'].forEach(function (ev) { ta.addEventListener(ev, function (e) { e.preventDefault(); }); });
       setTimeout(function () { try { ta.focus(); } catch (e) {} }, 50);
+      var wt = (state.test.writing || {}).type;
+      if ((wt === 'letter' || wt === 'ieltsgt') && !ta.value.trim()) {   // a letter: offer the usual layout
+        var lb = document.createElement('div'); lb.className = 'whint';
+        lb.innerHTML = '<button type="button" class="btn small" id="w-layout">✉ Start with a letter layout</button> <button type="button" class="btn small ghost" id="w-layout2">✉ Formal letter layout</button>';
+        box.insertBefore(lb, ta);
+        var put = function (t, at) { ta.value = t; ta.dispatchEvent(new Event('input')); lb.remove(); ta.focus(); ta.setSelectionRange(at, at); };
+        $('w-layout').onclick = function () { put('Dear ,\n\n\n\n\n\nBest wishes,\n', 5); };
+        $('w-layout2').onclick = function () { put('Dear Sir or Madam,\n\n\n\n\n\nYours faithfully,\n', 20); };
+      }
     }
     countWords();
   }
@@ -1902,9 +2123,20 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     return n;
   }
 
+  /* time on each question: counted only while the page is in front of the student */
+  var QT = { id: null, at: 0 };
+  function qTime(nextId) {
+    if (!state.times) state.times = {};
+    if (QT.id && QT.at) state.times[QT.id] = (state.times[QT.id] || 0) + Math.min(Date.now() - QT.at, 30 * 60000);
+    if (nextId !== undefined) QT.id = nextId;
+    QT.at = document.hidden ? 0 : Date.now();
+    return state.times;
+  }
+  document.addEventListener('visibilitychange', function () { if (state.active) qTime(); });
   function renderQuestion() {
     popHide();
     if (state.writing) return renderWriting();
+    qTime(q().id);
     var cur = q(), wrap = $('x-question');
     var p = cur.passage ? state.passages[cur.passage] : null;
     var compact = p && !String(p.text || '').trim() && !String(p.title || '').trim();   // e.g. a listening part with only a recording
@@ -1932,7 +2164,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (pp.dataset.pid !== 'q:' + cur.id) {
         pp.textContent = ''; pp.dataset.pid = 'q:' + cur.id; pp.scrollTop = 0;
         if (cur.instruction) { var si = document.createElement('div'); si.className = 'instr'; si.textContent = cur.instruction; pp.appendChild(si); words(si, 'iq:' + cur.id); }
-        var sq = document.createElement('div'); sq.className = 'qtext qleft'; sq.innerHTML = rich(cur.text); pp.appendChild(sq); words(sq, 'q:' + cur.id);
+        var sq = document.createElement('div'); sq.className = 'qtext qleft'; sq.innerHTML = rich(cur.text); gapify(sq, cur); pp.appendChild(sq); words(sq, 'q:' + cur.id);
       }
       pp.hidden = false; stage.classList.add('with-passage');
     } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
@@ -1951,12 +2183,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if ((!p || compact) && !side && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); words(ins, 'iq:' + cur.id); }
     if (compact) { var cm = mediaEl(p.media, 'p:' + cur.passage); if (cm) wrap.appendChild(cm); }
     wrap.appendChild(num);
-    if (!side) { var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); wrap.appendChild(qt); words(qt, 'q:' + cur.id); }
+    if (!side) { var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); gapify(qt, cur); wrap.appendChild(qt); words(qt, 'q:' + cur.id); }
     var qm = mediaEl(cur.media, 'q:' + cur.id); if (qm) wrap.appendChild(qm);
     if (cur.type === 'text') {
       wrap.appendChild(typedBox(cur));
       if (state.practice) { var tf = pFeedback(cur); if (tf) wrap.appendChild(tf); }
       finishRender(cur, wrap); return;
+    }
+    if (cur.type === 'multi' || cur.type === 'order') { wrap.appendChild(cur.type === 'multi' ? multiBox(cur) : orderBox(cur)); finishRender(cur, wrap); return; }
+    if (cur.type === 'match') {   // matching: the same list for the questions of this group
+      var grp = state.questions.filter(function (x) { return x.type === 'match' && x.instruction === cur.instruction && x.options.map(function (o) { return o.k; }).join() === cur.options.map(function (o) { return o.k; }).join(); });
+      if (grp.length > 1) { var mh = document.createElement('div'); mh.className = 'mhint'; mh.textContent = 'Matching: questions ' + grp.map(function (x) { return indexOfId(x.id) + 1; }).join(', ') + ' use the same list. A choice can be used more than once unless your teacher says otherwise.'; wrap.appendChild(mh); }
     }
     var opts = document.createElement('div'); opts.className = 'options'; opts.setAttribute('role', 'radiogroup');
     cur.options.forEach(function (o, i) {
@@ -2150,6 +2387,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     warn.textContent = 'Vietnamese typing seems to be on (Unikey / EVKey / Telex). Turn it off, then retype your answer.';
     function check() { warn.hidden = !/[^\x00-\x7F’‘]/.test(inp.value); }
     inp.addEventListener('input', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.gapfill[data-q="' + cur.id + '"]'), function (g) { g.textContent = inp.value.trim() || '…'; g.classList.toggle('filled', !!inp.value.trim()); });
       var v = inp.value.replace(/\s+/g, ' ');
       if (v.trim()) state.answers[cur.id] = v.trim(); else delete state.answers[cur.id];
       check(); changed(); updatePalette(); updateBlanks(cur);
@@ -2169,6 +2407,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     });
     inp.addEventListener('blur', function () { document.body.classList.remove('kbd'); });
     check();
+    var bank = wordBank(cur.instruction);
+    if (bank.length && !(pc && pc.done)) {   // word bank: tap a word to put it in the box
+      var chips = document.createElement('div'); chips.className = 'wbank';
+      var used = {}; Object.keys(state.answers).forEach(function (k) { if (k !== cur.id) used[String(state.answers[k]).toLowerCase()] = true; });
+      bank.forEach(function (w) {
+        var c = document.createElement('button'); c.type = 'button'; c.className = 'wchip' + (used[w.toLowerCase()] ? ' used' : '') + (inp.value.toLowerCase() === w.toLowerCase() ? ' on' : ''); c.textContent = w;
+        c.addEventListener('click', function () { inp.value = w; inp.dispatchEvent(new Event('input')); renderQuestion(); });
+        chips.appendChild(c);
+      });
+      box.appendChild(chips);
+    }
     var hint = document.createElement('div'); hint.className = 'thint'; hint.textContent = 'Press Enter for the next question.';
     if (state.practice) {
       hint.textContent = pc && pc.done ? '' : 'Press Enter or Check to see if it is right.';
@@ -2184,6 +2433,102 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     box.appendChild(lab); box.appendChild(inp); box.appendChild(warn); box.appendChild(hint);
     setTimeout(function () { if ($('lock').hidden && $('review').hidden && document.body.contains(inp)) inp.focus({ preventScroll: true }); }, 30);
     return box;
+  }
+  /* "It's ........ the garden.": the dotted gap shows what the student types (rewrite, key word, gap-fill) */
+  function gapify(el, cur) {
+    if (cur.type !== 'text') return;
+    var a = String(state.answers[cur.id] || '').trim(), done = false;
+    el.innerHTML = el.innerHTML.replace(/_{3,}|\.{4,}|…{2,}|(?:\s*\.\s*){5,}/, function () {
+      done = true;
+      return '<span class="gapfill' + (a ? ' filled' : '') + '" data-q="' + cur.id + '">' + (a ? esc(a) : '…') + '</span>';
+    });
+    return done;
+  }
+  /* "Word bank: go, went, gone" (or "Words: …", "Use these words: …") in the section instruction */
+  function wordBank(instr) {
+    var m = String(instr || '').replace(/\[\/?[biu]\]/g, '').match(/(?:word bank|words? box|words?|use (?:these|the) words(?: given| below| in the box)?|từ gợi ý|từ cho sẵn)\s*[:：]\s*([^\n]+)/i);
+    if (!m) return [];
+    var seen = {};
+    return m[1].split(/\s*(?:,|;|\/|\||·|•)\s*/).map(function (w) { return w.trim().replace(/[.]$/, ''); })
+      .filter(function (w) { if (!w || w.length > 40 || seen[w.toLowerCase()]) return false; seen[w.toLowerCase()] = 1; return true; }).slice(0, 30);
+  }
+  /* several right answers: tick every one */
+  function multiSel(cur) { return String(state.answers[cur.id] || '').split(',').filter(String); }
+  function multiToggle(cur, k) {
+    var pc = state.practice ? state.checks[cur.id] : null;
+    if (pc && pc.done) return;
+    var sel = multiSel(cur), at = sel.indexOf(k);
+    if (at >= 0) sel.splice(at, 1); else sel.push(k);
+    sel.sort();
+    if (sel.length) state.answers[cur.id] = sel.join(','); else delete state.answers[cur.id];
+    changed(); renderQuestion();
+  }
+  function multiBox(cur) {
+    var box = document.createElement('div'), sel = multiSel(cur), pc = state.practice ? state.checks[cur.id] : null;
+    var hint = document.createElement('div'); hint.className = 'mhint'; hint.textContent = 'Choose ALL the right answers (there is more than one). Click again to untick.'; box.appendChild(hint);
+    var opts = document.createElement('div'); opts.className = 'options multi'; opts.setAttribute('role', 'group');
+    cur.options.forEach(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.setAttribute('role', 'checkbox');
+      b.setAttribute('aria-checked', sel.indexOf(o.k) >= 0 ? 'true' : 'false');
+      if (pc && pc.done) { b.disabled = true; if ((pc.key || []).indexOf(o.k) >= 0) b.classList.add('p-ok'); else if (sel.indexOf(o.k) >= 0) b.classList.add('p-no'); }
+      var l = document.createElement('span'); l.className = 'letter box'; l.textContent = sel.indexOf(o.k) >= 0 ? '✓' : 'ABCDE'[i];
+      var t = document.createElement('span'); t.className = 'otext'; t.innerHTML = rich(o.t);
+      b.appendChild(l); b.appendChild(t); words(t, 'o:' + cur.id + ':' + o.k);
+      b.addEventListener('click', function (e) { var onL = e.target.closest && e.target.closest('.letter'); if (hlOn() && !onL) return; multiToggle(cur, o.k); });
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    practiceTail(cur, box, sel.length ? sel.join(',') : '');
+    return box;
+  }
+  /* put the parts in order: click them one after another */
+  function orderSeq(cur) { return String(state.answers[cur.id] || '').split(',').filter(String); }
+  function orderAdd(cur, k) {
+    var pc = state.practice ? state.checks[cur.id] : null;
+    if (pc && pc.done) return;
+    var seq = orderSeq(cur); if (seq.indexOf(k) >= 0) return;
+    seq.push(k); state.answers[cur.id] = seq.join(','); changed(); renderQuestion();
+  }
+  function orderBox(cur) {
+    var box = document.createElement('div'), seq = orderSeq(cur), pc = state.practice ? state.checks[cur.id] : null, done = pc && pc.done;
+    var byK = {}; cur.options.forEach(function (o) { byK[o.k] = o; });
+    var hint = document.createElement('div'); hint.className = 'mhint'; hint.textContent = 'Click the parts in the right order. Click a part in your answer to take it out.'; box.appendChild(hint);
+    var mine = document.createElement('ol'); mine.className = 'order-mine';
+    seq.forEach(function (k, i) {
+      var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'option placed'; b.disabled = !!done;
+      b.innerHTML = '<span class="letter">' + (i + 1) + '</span><span class="otext">' + rich(byK[k] ? byK[k].t : k) + '</span>';
+      b.title = 'Take this part out';
+      b.addEventListener('click', function () { var s2 = orderSeq(cur); s2.splice(s2.indexOf(k), 1); if (s2.length) state.answers[cur.id] = s2.join(','); else delete state.answers[cur.id]; changed(); renderQuestion(); });
+      li.appendChild(b); mine.appendChild(li);
+    });
+    for (var e = seq.length; e < cur.options.length; e++) { var li2 = document.createElement('li'); li2.className = 'slot'; li2.textContent = (e + 1) + '.'; mine.appendChild(li2); }
+    var lab = document.createElement('div'); lab.className = 'olab'; lab.textContent = 'Your order'; box.appendChild(lab); box.appendChild(mine);
+    var left = cur.options.filter(function (o) { return seq.indexOf(o.k) < 0; });
+    if (left.length) {
+      var lab2 = document.createElement('div'); lab2.className = 'olab'; lab2.textContent = 'Parts'; box.appendChild(lab2);
+      var pool = document.createElement('div'); pool.className = 'options';
+      left.forEach(function (o) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.disabled = !!done;
+        b.innerHTML = '<span class="letter">+</span><span class="otext">' + rich(o.t) + '</span>';
+        b.addEventListener('click', function () { orderAdd(cur, o.k); });
+        pool.appendChild(b);
+      });
+      box.appendChild(pool);
+    }
+    if (seq.length && !done) { var cl = document.createElement('button'); cl.className = 'clear'; cl.textContent = 'Start again'; cl.addEventListener('click', function () { delete state.answers[cur.id]; changed(); renderQuestion(); }); box.appendChild(cl); }
+    practiceTail(cur, box, seq.length === cur.options.length ? seq.join(',') : '');
+    return box;
+  }
+  function practiceTail(cur, box, ans) {   // practice: a Check button and the feedback
+    if (!state.practice) return;
+    var pc = state.checks[cur.id];
+    if (!(pc && pc.done)) {
+      var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'btn small pcheck'; cb.textContent = state.pending === cur.id ? 'Checking…' : 'Check';
+      cb.disabled = !ans || state.pending === cur.id;
+      cb.addEventListener('click', function () { pCheck(cur.id, ans); });
+      box.appendChild(cb);
+    }
+    var fb = pFeedback(cur); if (fb) box.appendChild(fb);
   }
   function updateBlanks(cur) {
     Array.prototype.forEach.call($('x-passage').querySelectorAll('mark.blank'), function (mk) { mk.classList.toggle('answered', !!state.answers[mk.dataset.q]); });
@@ -2304,6 +2649,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     });
   }
   // options may be shuffled: the letter the student sees for an original letter
+  function plainOpt(t) { return String(t || '').replace(/\[\/?[biu]\]/g, ''); }
   function shownLetter(cur, k) { var i = cur.options.map(function (o) { return o.k; }).indexOf(k); return i >= 0 ? 'ABCDE'[i] : k; }
   // the box under the options: ✓ / ✗, the correct answer when the question is finished, and the explanation
   function pFeedback(cur) {
@@ -2317,8 +2663,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       box.appendChild(b); b = null;
       if (c.key && c.key.length) {                       // only when the teacher shows the correct answer
         var k = document.createElement('div');
+        var byT = {}; (cur.options || []).forEach(function (o) { byT[o.k] = plainOpt(o.t); });
         k.textContent = cur.type === 'text' ? 'Correct answer: ' + c.key.join('  /  ')
-          : 'The correct answer is ' + c.key.map(function (x) { return shownLetter(cur, x); }).join(', ') + '.';
+          : cur.type === 'order' ? 'The right order: ' + c.key.map(function (x) { return byT[x] || x; }).join('  →  ')
+          : 'The correct answer' + (c.key.length > 1 ? 's are ' : ' is ') + c.key.map(function (x) { return shownLetter(cur, x); }).join(', ') + '.';
         box.appendChild(k);
       }
     } else { box.className = 'pfb try'; b.textContent = '✗ Not quite. Try again.'; }
@@ -2423,15 +2771,33 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   $('fs-down').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 17) - 1); });
   $('fs-up').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 17) + 1); });
   function applyFontSize(px) { px = Math.max(14, Math.min(24, px)); store('eslexam:fs', px); document.documentElement.style.setProperty('--fs', px + 'px'); }
+  /* display options: remembered on this device */
+  function applyDisplay() {
+    var d = load('eslexam:display') || {};
+    document.body.classList.toggle('dark', !!d.dark); document.body.classList.toggle('easyfont', !!d.font);
+    [['d-dark', d.dark], ['d-font', d.font]].forEach(function (x) { $(x[0]).setAttribute('aria-pressed', x[1] ? 'true' : 'false'); $(x[0]).textContent = x[1] ? 'On' : 'Off'; });
+  }
+  function toggleDisplay(k) { var d = load('eslexam:display') || {}; d[k] = !d[k]; store('eslexam:display', d); applyDisplay(); }
+  $('d-dark').addEventListener('click', function () { toggleDisplay('dark'); });
+  $('d-font').addEventListener('click', function () { toggleDisplay('font'); });
+  $('d-fs-down').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 17) - 1); });
+  $('d-fs-up').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 17) + 1); });
+  function dispToggle(e) { e.stopPropagation(); $('disp').hidden = !$('disp').hidden; }
+  $('disp-btn').addEventListener('click', dispToggle);
+  $('x-disp').addEventListener('click', dispToggle);
+  document.addEventListener('click', function (e) { if (!$('disp').hidden && !$('disp').contains(e.target)) $('disp').hidden = true; });
+  applyDisplay();
+  if (load('eslexam:fs')) applyFontSize(load('eslexam:fs'));
 
   /* ---------- review & submit ---------- */
   $('x-finish').addEventListener('click', openReview);
   function openReview() {
     if (state.writing) {
       var w = state.test.writing || {}, n = wordCount(state.answers[q().id]);
-      $('review-title').textContent = 'Hand in your writing?';
-      $('review-summary').textContent = 'Your writing has ' + n + ' word' + (n === 1 ? '' : 's') + '.' +
-        (w.minWords && n < w.minWords ? ' This is fewer than the ' + w.minWords + ' words asked for.' : '');
+      $('review-title').textContent = w.speaking ? 'Hand in your recording?' : 'Hand in your writing?';
+      $('review-summary').textContent = w.speaking ? (state.rec && state.rec.url ? 'Your recording ' + String(state.answers[q().id] || '').replace(/[\[\]]/g, '') + ' will be handed in.' : 'You have not recorded anything yet.')
+        : 'Your writing has ' + n + ' word' + (n === 1 ? '' : 's') + '.' + (w.minWords && n < w.minWords ? ' This is fewer than the ' + w.minWords + ' words asked for.' : '');
+      if (MIC.rec && MIC.rec.state === 'recording') MIC.rec.stop();
       $('review-unanswered').textContent = ''; $('review-flagged').textContent = '';
       $('review-submit').textContent = 'Hand in';
       $('review').hidden = false;
@@ -2460,7 +2826,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var btn = $('review-submit'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Submitting…';
     if (reason !== 'student') { $('review').hidden = true; toast(reason === 'time' ? 'Time is up. Submitting your test…' : 'Submitting your test…', 20000); }
     var attempt = function (n) {
-      api('submit', { token: state.token, answers: state.answers, audioPlays: state.audioPlays, reason: reason })
+      api('submit', { token: state.token, answers: state.answers, audioPlays: state.audioPlays, times: qTime(), reason: reason })
         .then(function (r) { finish(r.result); })
         .catch(function (e) {
           if (e.code === 'SESSION_REPLACED') return replaced(e.message);
@@ -2479,7 +2845,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!state.active || state.finished || state.submitting) return;
     if (saving) { saveAgain = true; return; }
     saving = true;
-    api('save', { token: state.token, answers: state.answers, audioPlays: state.audioPlays }).then(function (r) {
+    api('save', { token: state.token, answers: state.answers, audioPlays: state.audioPlays, times: state.writing ? undefined : qTime() }).then(function (r) {
       if (r.submitted) return finish(r.result);
       if (r.serverNow) state.offset = r.serverNow - Date.now();
       if (r.deadline) {
@@ -2512,8 +2878,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (state.practice && !state.timeLimit) { var tp = $('x-timer'); tp.textContent = '✏️ Practice'; tp.className = 'timer practice'; if (state.active) checkRotate(); return; }
     var ms = Math.max(0, state.deadline - now()), s = Math.ceil(ms / 1000);
     var t = $('x-timer');
-    t.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-    t.className = 'timer' + (s <= 60 ? ' critical' : s <= 300 ? ' low' : '');
+    var noLimit = s > 7 * 86400;   // a test with no time limit (the deadline is far away)
+    t.textContent = noLimit ? 'No time limit' : (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    t.className = 'timer' + (noLimit ? ' practice' : s <= 60 ? ' critical' : s <= 300 ? ' low' : '');
     if (!state.active) return;
     checkRotate();
     if (s <= 300 && s > 60 && !warned5) { warned5 = true; toast('5 minutes left.'); }
@@ -2563,7 +2930,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     sendEvent(type, detail, false);
   }
   function sendEvent(type, detail, counts) {
-    var ev = { token: state.token, type: type, detail: detail, counts: counts, answers: state.answers, audioPlays: state.audioPlays };
+    var ev = { token: state.token, type: type, detail: detail, counts: counts, answers: state.answers, audioPlays: state.audioPlays, times: state.writing ? undefined : qTime() };
     api('event', ev).then(function (r) {
       if (r.submitted) return finish(r.result);
       if (typeof r.warnings === 'number' && r.warnings > state.warnings) { state.warnings = r.warnings; renderWarnings(); }
@@ -2646,7 +3013,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (!$('lock').hidden || !$('review').hidden || mod || e.altKey) return;
       // Handy keys: A–E choose an answer, arrows move between questions
       var i = 'abcde'.indexOf(lk);
-      if (i >= 0 && k.length === 1 && q().options[i]) { e.preventDefault(); choose(q().id, q().options[i].k); }
+      if (i >= 0 && k.length === 1 && q().options[i]) {
+        e.preventDefault();
+        if (q().type === 'multi') multiToggle(q(), q().options[i].k); else if (q().type === 'order') orderAdd(q(), q().options[i].k); else choose(q().id, q().options[i].k);
+      }
       else if (k === 'ArrowRight') { e.preventDefault(); go(state.idx + 1); }
       else if (k === 'ArrowLeft') { e.preventDefault(); go(state.idx - 1); }
     },
@@ -2812,7 +3182,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var k = kind(x), head = { ok: '✓ Right', bad: '✗ Wrong', blank: '○ Not answered', unk: '? Not marked yet' }[k];
       var ans = !x.a ? 'You did not answer this question.' : x.type === 'text' ? 'Your answer: “' + x.a + '”'
         : (function () {   // the letter the student saw (options may have been shuffled)
-            var opts = x.options || [], i = opts.map(function (o) { return o.k; }).indexOf(x.a);
+            var opts = x.options || [], ks = opts.map(function (o) { return o.k; });
+            if (x.type === 'multi' || x.type === 'order') {
+              return (x.type === 'order' ? 'Your order: ' : 'Your answers: ') + String(x.a).split(',').map(function (L) { var j = ks.indexOf(L); return j >= 0 ? 'ABCDE'[j] + '. ' + plainOpt(opts[j].t) : L; }).join(x.type === 'order' ? '  →  ' : ';  ');
+            }
+            var i = ks.indexOf(x.a);
             return 'Your answer: ' + (i >= 0 ? 'ABCDE'[i] + '. ' + opts[i].t : x.a);
           })();
       box.innerHTML = '<div class="dh ' + k + '">Question ' + x.no + ' · ' + head + '</div>' +
@@ -3066,8 +3440,9 @@ var ReviewPDF = (function () {
         if (q.a) page.drawLine({ start: { x: x2, y: y - size - 4 }, end: { x: x2 + F.b.widthOfTextAtSize(ans, size + 0.5), y: y - size - 4 }, thickness: 0.5, color: col });
         y -= size * 1.7;
       } else {
+        var picked = q.type === 'multi' ? String(q.a || '').split(',') : q.type === 'order' ? [] : [q.a];
         q.options.forEach(function (o, i) {
-          var chosen = q.a === o.k;
+          var chosen = picked.indexOf(o.k) >= 0 && !!q.a;
           var col = chosen ? (q.ok === 1 ? C.green : q.ok === 0 ? C.red : C.accent) : C.ink;
           var lines = wrap(runs(o.t), size, R - (L + 42), chosen ? function (r) { return r.i ? F.i : F.b; } : null);
           var lh = size * 1.45;
@@ -3081,6 +3456,14 @@ var ReviewPDF = (function () {
           lines.forEach(function (ln, k) { if (k) ensure(lh); drawLine(ln, L + 42, size, col); y -= lh; });
           y -= 3;
         });
+        if (q.type === 'order' && q.a) {   // the order the student chose, with the letters they saw
+          var ks = q.options.map(function (o) { return o.k; });
+          ensure(size * 1.8);
+          mark(q.ok, L + 2, size + 1);
+          var seqT = 'Your order:  ' + String(q.a).split(',').map(function (Lt) { var j = ks.indexOf(Lt); return j >= 0 ? 'ABCDE'[j] : Lt; }).join(' – ');
+          page.drawText(seqT, { x: L + 20, y: y - size - 1, size: size + 0.5, font: F.b, color: q.ok === 1 ? C.green : q.ok === 0 ? C.red : C.ink });
+          y -= size * 1.8;
+        }
       }
       y -= 12;
     }
@@ -3217,6 +3600,12 @@ var ReviewPDF = (function () {
           });
           y -= 6;
         }
+        if (st.cefr && st.cefr.levels.length) {
+          ensure(30);
+          para('CEFR levels' + (st.cefr.estimate ? ':  estimated ' + st.cefr.estimate : ''), { size: 12, force: function () { return F.b; } });
+          para(st.cefr.levels.map(function (x) { return x.level + ' ' + x.percent + '% (' + x.right + '/' + x.total + ')'; }).join('     '), { size: 10, x: L + 8 });
+          y -= 6;
+        }
         if (st.writing.length) {
           ensure(40); para('Writing', { size: 12, force: function () { return F.b; } });
           st.writing.forEach(function (w) { para(w.title + (w.overall ? ':  ' + w.overall : ':  not marked yet'), { size: 10, x: L + 8 }); });
@@ -3257,6 +3646,7 @@ var ReviewPDF = (function () {
         para(q.text, { size: 11, lh: 1.5 });
         if (q.media) para(q.media.type === 'audio' ? '[Listening recording]' : '[Picture]', { size: 9.5, color: C.muted, force: function () { return F.i; } });
         y -= 3;
+        if (q.type === 'multi') para('(Choose ALL the correct answers.)', { size: 9.5, x: L + 20, color: C.muted, force: function () { return F.i; } });
         if (q.type === 'text') { para('Answer: ' + '_'.repeat(40), { size: 10.5, x: L + 20, lh: 1.9 }); }
         else q.options.forEach(function (o, i) {
           var lines = wrap(runs(o.t), 10.5, R - (L + 42)), lh = 10.5 * 1.45;
@@ -3265,6 +3655,7 @@ var ReviewPDF = (function () {
           lines.forEach(function (ln, k) { if (k) ensure(lh); drawLine(ln, L + 42, 10.5, C.ink); y -= lh; });
           y -= 3;
         });
+        if (q.type === 'order') para('Right order (letters):  ___  ___  ___  ___' + (q.options.length > 4 ? '  ___' : ''), { size: 10.5, x: L + 20, lh: 1.9 });
         y -= 12;
       });
       // answer sheet
@@ -3281,7 +3672,7 @@ var ReviewPDF = (function () {
         if (i && i % (perCol * 3) === 0) { newPage(); top = y; perCol = Math.floor((y - BOT) / rowH); }
         var x = L + c * colW, yy = top - r * rowH;
         page.drawText(String(q.no) + '.', { x: x, y: yy - 12, size: 10, font: F.b, color: C.ink });
-        if (q.type === 'text') page.drawLine({ start: { x: x + 24, y: yy - 13 }, end: { x: x + colW - 14, y: yy - 13 }, thickness: 0.7, color: C.muted });
+        if (q.type === 'text' || q.type === 'order') page.drawLine({ start: { x: x + 24, y: yy - 13 }, end: { x: x + colW - 14, y: yy - 13 }, thickness: 0.7, color: C.muted });
         else q.options.forEach(function (o, k) {
           var cx = x + 34 + k * 30;
           page.drawCircle({ x: cx, y: yy - 8.5, size: 8.5, borderColor: C.muted, borderWidth: 0.9 });
