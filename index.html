@@ -15,7 +15,7 @@
 /* =====================================================================
    SETTINGS: paste your Google Apps Script Web app URL between the quotes.
    ===================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbydxyfGaKCq1KxZMZhVJc95SR8tAjjrF2cXnnk_QQMG2LZMYNhU53vBCmbfmkKi0Yrb/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycby0gLJxjHOka65eHGxldbNH1WDI4elkQnNcMEFIRuboI-4g_AiUsaKRrCcpnt50MdQA/exec';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
 </script>
 <style>
@@ -124,6 +124,14 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .qnum .autonext.on::before { content: '⏵ '; }
   .qnum .flagged { color: var(--warn); background: var(--warn-soft); padding: 1px 8px; border-radius: 999px; font-size: .78rem; }
   .qtext { font-size: 1.15em; font-weight: 500; white-space: pre-wrap; margin: 0 0 22px; }
+  .passage .qleft { margin: 0; line-height: 1.65; font-size: 1.04em; }
+  /* hiding the question list on large screens */
+  @media (min-width: 1101px) {
+    #x-qlist, #rv-qlist { display: inline-flex !important; }
+    body.x-noside #screen-exam > .body, body.rv-noside #screen-review > .body { grid-template-columns: 1fr; }
+    body.x-noside #x-side, body.rv-noside #rv-side { display: none; }
+    #x-qlist[aria-pressed=true], #rv-qlist[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  }
   .media { margin: 0 0 20px; }
   .media img { max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--line); display: block; -webkit-user-drag: none; }
   .options { display: grid; gap: 10px; }
@@ -764,6 +772,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var shown = rv.all || rv.reveal[cur.id];
     // passage (re-drawn only when it changes, so highlights and audio stay)
     var compact = p && !String(p.text || '').trim() && !String(p.title || '').trim() && !p.transcript;
+    var side = !(p && !compact) && longStem(cur.text);
     if (p && !compact) {
       if (pp.dataset.pid !== cur.passage) {
         pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0;
@@ -782,10 +791,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         if (mk.dataset.q === cur.id) scrollIntoPane(mk, pp);
       });
       pp.hidden = false; stage.classList.add('with-passage');
+    } else if (side) {
+      pp.textContent = ''; pp.dataset.pid = 'q:' + cur.id; pp.scrollTop = 0;
+      if (cur.instruction) { var si = document.createElement('div'); si.className = 'instr'; si.textContent = cur.instruction; pp.appendChild(si); }
+      var sq = document.createElement('div'); sq.className = 'qtext qleft'; sq.dataset.hkey = 'q:' + cur.id; sq.dataset.html = rich(cur.text);
+      pp.appendChild(sq); rvPaint(sq);
+      pp.hidden = false; stage.classList.add('with-passage');
     } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
 
     wrap.textContent = '';
-    if ((!p || compact) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); }
+    if ((!p || compact) && !side && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); }
     if (compact && p.media) wrap.appendChild(rvMedia(p.media, 'p:' + cur.passage));
     var num = document.createElement('div'); num.className = 'qnum';
     num.textContent = 'Question ' + cur.no + ' of ' + d.questions.length;
@@ -795,8 +810,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       bd.textContent = pct + '% correct · ' + st.correct + ' of ' + d.stats.students; num.appendChild(bd);
     }
     wrap.appendChild(num);
-    var qt = document.createElement('p'); qt.className = 'qtext'; qt.dataset.hkey = 'q:' + cur.id; qt.dataset.html = rich(cur.text);
-    wrap.appendChild(qt); rvPaint(qt);
+    if (!side) {
+      var qt = document.createElement('p'); qt.className = 'qtext'; qt.dataset.hkey = 'q:' + cur.id; qt.dataset.html = rich(cur.text);
+      wrap.appendChild(qt); rvPaint(qt);
+    }
     if (cur.media) wrap.appendChild(rvMedia(cur.media, 'q:' + cur.id));
     if (cur.type === 'text') {
       wrap.appendChild(rvTryBox(cur));
@@ -917,6 +934,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       api('rv_save', { token: rv.token, key: key, note: value }).then(function () { stt.textContent = 'Saved ✓'; rvPalette(); })
         .catch(function (e) { stt.textContent = e.code === 'NETWORK' ? 'Not saved: check the internet' : e.message; });
     }, 900);
+  }
+
+  /* A question too long to sit above its options (sentences a–e to put in order, a short text…) is shown like a passage:
+     the question on the left, the options on the right, so all of them can be seen without scrolling. */
+  function longStem(t) {
+    var plain = String(t || '').replace(/\[\/?[biu]\]/g, '');
+    var lines = plain.split('\n').filter(function (l) { return l.trim(); });
+    var lettered = lines.filter(function (l) { return /^\s*[a-eA-E][.)]\s/.test(l); }).length;
+    return lettered >= 3 || lines.length >= 5 || plain.length > 320;
   }
 
   /* ---------- colour pop-up, shared by the exam and the review page ---------- */
@@ -1200,7 +1226,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   $('rv-fs-down').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 18) - 1); });
   $('rv-fs-up').addEventListener('click', function () { applyFontSize((load('eslexam:fs') || 18) + 1); });
   function rvCloseDrawer() { $('rv-side').classList.remove('open'); $('rv-drawer-bg').classList.remove('open'); }
-  $('rv-qlist').addEventListener('click', function () { $('rv-side').classList.add('open'); $('rv-drawer-bg').classList.add('open'); });
+  $('rv-qlist').addEventListener('click', function () {
+    if (wide.matches) return sideToggle('rv-noside', this, 'eslexam:rvnoside', document.body.classList.contains('rv-noside'));
+    $('rv-side').classList.add('open'); $('rv-drawer-bg').classList.add('open');
+  });
   $('rv-close').addEventListener('click', rvCloseDrawer);
   $('rv-drawer-bg').addEventListener('click', rvCloseDrawer);
   document.addEventListener('keydown', function (e) {
@@ -1452,6 +1481,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var p = cur.passage ? state.passages[cur.passage] : null;
     var compact = p && !String(p.text || '').trim() && !String(p.title || '').trim();   // e.g. a listening part with only a recording
     var stage = $('x-stage'), pp = $('x-passage');
+    var side = !(p && !compact) && longStem(cur.text);   // a long question (e.g. sentences a–e to put in order): its text goes on the left
     if (p && !compact) {
       if (pp.dataset.pid !== cur.passage) {
         pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0;
@@ -1470,6 +1500,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         if (on) scrollIntoPane(mk, pp);
       });
       pp.hidden = false; stage.classList.add('with-passage');
+    } else if (side) {
+      if (pp.dataset.pid !== 'q:' + cur.id) {
+        pp.textContent = ''; pp.dataset.pid = 'q:' + cur.id; pp.scrollTop = 0;
+        if (cur.instruction) { var si = document.createElement('div'); si.className = 'instr'; si.textContent = cur.instruction; pp.appendChild(si); words(si, 'iq:' + cur.id); }
+        var sq = document.createElement('div'); sq.className = 'qtext qleft'; sq.innerHTML = rich(cur.text); pp.appendChild(sq); words(sq, 'q:' + cur.id);
+      }
+      pp.hidden = false; stage.classList.add('with-passage');
     } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
 
     wrap.textContent = '';
@@ -1483,10 +1520,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       an.addEventListener('click', function () { store('eslexam:autonext', autoNextOn() ? 'off' : 'on'); renderQuestion(); });
       num.appendChild(an);
     }
-    if ((!p || compact) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); words(ins, 'iq:' + cur.id); }
+    if ((!p || compact) && !side && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); words(ins, 'iq:' + cur.id); }
     if (compact) { var cm = mediaEl(p.media, 'p:' + cur.passage); if (cm) wrap.appendChild(cm); }
     wrap.appendChild(num);
-    var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); wrap.appendChild(qt); words(qt, 'q:' + cur.id);
+    if (!side) { var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); wrap.appendChild(qt); words(qt, 'q:' + cur.id); }
     var qm = mediaEl(cur.media, 'q:' + cur.id); if (qm) wrap.appendChild(qm);
     if (cur.type === 'text') { wrap.appendChild(typedBox(cur)); finishRender(cur, wrap); return; }
     var opts = document.createElement('div'); opts.className = 'options'; opts.setAttribute('role', 'radiogroup');
@@ -1832,7 +1869,20 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   $('x-flag').addEventListener('click', function () { var id = q().id; if (state.flags[id]) delete state.flags[id]; else state.flags[id] = true; changed(); renderQuestion(); });
   /* Question list drawer (tablets and phones) */
   function closeDrawer() { $('x-side').classList.remove('open'); $('drawer-bg').classList.remove('open'); }
-  $('x-qlist').addEventListener('click', function () { $('x-side').classList.add('open'); $('drawer-bg').classList.add('open'); });
+  // large screens: show / hide the question list (remembered); small screens: open it as a drawer
+  var wide = window.matchMedia ? window.matchMedia('(min-width: 1101px)') : { matches: true };
+  function sideToggle(cls, btn, key, on) {
+    document.body.classList.toggle(cls, !on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = on ? 'Hide the question list' : 'Show the question list';
+    store(key, on ? '' : '1');
+  }
+  sideToggle('x-noside', $('x-qlist'), 'eslexam:noside', load('eslexam:noside') !== '1');
+  sideToggle('rv-noside', $('rv-qlist'), 'eslexam:rvnoside', load('eslexam:rvnoside') !== '1');
+  $('x-qlist').addEventListener('click', function () {
+    if (wide.matches) return sideToggle('x-noside', this, 'eslexam:noside', document.body.classList.contains('x-noside'));
+    $('x-side').classList.add('open'); $('drawer-bg').classList.add('open');
+  });
   $('x-close').addEventListener('click', closeDrawer);
   $('drawer-bg').addEventListener('click', closeDrawer);
   /* Swipe left / right on the question to move between questions */
