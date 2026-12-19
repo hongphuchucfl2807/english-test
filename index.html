@@ -11,6 +11,11 @@
 <meta name="google" content="notranslate">
 <meta name="robots" content="noindex, nofollow">
 <title>Secure English Test</title>
+<!-- installable as an app (needs manifest.webmanifest, sw.js and the icons next to this page; without them nothing changes) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5f8b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -118,7 +123,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .spacer { flex: 1; }
   .pill { border-radius: 999px; padding: 4px 12px; font-size: .82rem; white-space: nowrap; }
   .pill.save { color: var(--muted); }
+  .pill.media { color: var(--accent); background: var(--accent-soft); font-variant-numeric: tabular-nums; }
   .pill.save.offline { background: var(--danger-soft); color: var(--danger); }
+  #offline-bar { position: fixed; left: 0; right: 0; top: 0; z-index: 9000; background: #b3261e; color: #fff; padding: 10px 16px; text-align: center; font-size: .95rem; line-height: 1.4; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  #offline-bar.back { background: #1e7b45; }
   .pill.warns { background: var(--warn-soft); color: var(--warn); }
   .pill.warns.zero { background: #f1efe9; color: var(--muted); }
   .timer { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; padding: 6px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); min-width: 92px; text-align: center; }
@@ -140,8 +148,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   mark.blank { background: #f1efe9; color: inherit; border-radius: 4px; padding: 0 3px; cursor: pointer; transition: background .2s; white-space: nowrap; }
   mark.blank.answered { background: var(--accent-soft); }
   mark.blank.active { background: #ffe9a8; box-shadow: 0 0 0 2px #f2c94c; }
+  .me-inst { margin-top: 8px; font-size: .85rem; }
+  .who-extra { margin-top: 6px; color: var(--ok); font-weight: 600; font-size: .9rem; }
   .done-exam { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin: 6px 0 0; }
   .done-exam small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); margin-top: 3px; }
+  .mockrow { padding: 10px 0; border-top: 1px solid var(--line); } .mockrow:first-of-type { border-top: 0; } .mockrow .t { font-weight: 600; margin-bottom: 6px; }
+  .mks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .mk { background: var(--accent-soft); border-radius: 10px; padding: 6px 4px; text-align: center; } .mk span { display: block; font-size: .72rem; color: var(--muted); } .mk b { font-size: 1.15rem; }
+  .mk.ov { background: var(--accent); color: #fff; } .mk.ov span { color: rgba(255,255,255,.85); }
+  .small { font-size: .8rem; }
   .me-band { font-size: .8rem; color: var(--accent); font-weight: 600; }
   .qnum { color: var(--muted); font-size: .85rem; letter-spacing: .03em; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; }
   /* practice */
@@ -593,6 +608,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="who" id="who-box" hidden>
       <div class="who-name" id="who-name"></div>
       <div class="who-sub" id="who-sub"></div>
+      <div class="who-extra" id="who-extra" hidden></div>
     </div>
     <label class="field" id="name-field"><span>Full name</span><input id="f-name" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
     <label class="field" id="pin-field" hidden><span>PIN</span><input id="f-pin" type="password" maxlength="20" autocomplete="off"></label>
@@ -648,6 +664,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <div class="who"><div class="title" id="x-title"></div><div class="student" id="x-student"></div></div>
     <div class="spacer"></div>
     <span class="pill save" id="x-save">All answers saved</span>
+    <span class="pill media" id="x-media" hidden></span>
     <span class="pill warns zero" id="x-warns">0 warnings</span>
     <button class="btn ghost small" id="x-later" type="button" hidden title="Your answers are kept. Open the practice again with the same Student ID to continue.">Continue later</button>
     <div class="hlbar xhl" id="x-hlbar" title="Tap a word, or drag over words, and a colour menu appears. Or turn this on to colour many words in a row.">
@@ -812,6 +829,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
 <div id="watermark" hidden></div>
 <div id="toast" hidden></div>
+<div id="offline-bar" role="alert" hidden><b>⚠ No internet connection.</b> Your answers are kept on this computer and will be sent by themselves when the internet comes back. <b>Do not close or reload this page.</b></div>
 <div id="notice" hidden role="alertdialog" aria-live="assertive"><b>📢 Message from your teacher</b><p id="notice-text"></p><button class="btn small" id="notice-ok">OK</button></div>
 
 <script>
@@ -1373,12 +1391,49 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
   /* ---------- listening, transcript, pictures ---------- */
   /* The whole file is loaded first (as before), so the recording never stops to buffer in the middle of the test. */
-  function fileBlobUrl(link) {
+  function fileBlobUrl(link, progress) {
     return fetch(link).then(function (res) {
       if (!res.ok) throw new Error('File ' + res.status);
-      return res.blob();
+      var total = Number(res.headers.get('Content-Length')) || 0;
+      if (!progress || !total || !res.body || !res.body.getReader) return res.blob();
+      var reader = res.body.getReader(), parts = [], got = 0, type = res.headers.get('Content-Type') || '';
+      return (function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) return new Blob(parts, { type: type });
+          parts.push(x.value); got += x.value.length; progress(got / total);
+          return pump();
+        });
+      })();
     }).then(function (b) { return URL.createObjectURL(b); });
   }
+  /* All recordings of the test are downloaded one after another as soon as the test starts, so a later section never
+     stops to load (and still plays if the internet drops). Pictures come along too. */
+  var preload = {
+    cur: null,
+    show: function (f) {
+      var el = $('x-media'); if (!el || !preload.list) return;
+      el.hidden = false;
+      el.textContent = '🎧 Loading recordings ' + (preload.i + 1) + '/' + preload.list.length + (f !== undefined ? ' · ' + Math.round(f * 100) + '%' : '');
+    },
+    start: function () {
+      var seen = {}, list = [];
+      var add = function (m) { if (m && m.url && /^drive:/.test(m.url) && !seen[m.url]) { seen[m.url] = 1; list.push(m); } };
+      state.questions.forEach(function (q) { if (q.passage && state.passages[q.passage]) add(state.passages[q.passage].media); add(q.media); });
+      var audio = list.filter(function (m) { return m.type !== 'image'; });
+      preload.list = audio; preload.i = 0;
+      if (!audio.length) return;
+      (function next() {
+        if (!state.active || preload.i >= audio.length) {
+          var el = $('x-media'); preload.cur = null;
+          if (el && state.active) { el.textContent = '🎧 Recordings ready'; setTimeout(function () { el.hidden = true; }, 4000); }
+          list.filter(function (m) { return m.type === 'image'; }).forEach(function (m) { mediaUrl(m.url).catch(function () {}); });
+          return;
+        }
+        var url = audio[preload.i].url; preload.cur = url; preload.show();
+        mediaUrl(url).catch(function () {}).then(function () { preload.i++; next(); });
+      })();
+    }
+  };
   function rvMediaUrl(url) {
     if (!/^drive:/.test(url)) return Promise.resolve(url);
     if (!rv.media[url]) rv.media[url] = api('rv_media', { token: rv.token, id: url.slice(6) }, 120000).then(function (r) {
@@ -1528,9 +1583,30 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   if (pgTok && !rvTok) startProgress(pgTok);
   var meOk = !/script\.google\.com/.test(String(API_URL));   // My page needs the Cloudflare server
   $('me-link').hidden = !meOk;
+  // opened from the installed app: straight to My page (the student can still type a code from there)
+  if (meOk && params.get('app') === '1' && !location.hash && !params.get('code') && !rvTok && !pgTok) { try { history.replaceState(null, '', location.pathname + '#me'); } catch (e) {} }
   if (meOk && /^#me\b/.test(location.hash) && !rvTok && !pgTok) startMe();
   if (params.get('from') === 'me' && params.get('code') && !rvTok && !pgTok) setTimeout(function () { $('code-btn').click(); }, 0);   // Start on My page: straight to the test
   window.addEventListener('hashchange', function () { if (meOk && /^#me\b/.test(location.hash) && !state.active) startMe(); });
+
+  /* ------------------------------------------------------------------ installable app (phones, tablets, computers) */
+  var installAsk = null;
+  var isApp = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installAsk = e; var b = $('me-install'); if (b) b.hidden = false; });
+  window.addEventListener('appinstalled', function () { installAsk = null; var b = $('me-install'); if (b) b.hidden = true; });
+  function installHtml() {
+    if (isApp()) return '';
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) return '<div class="me-inst muted">📲 Put this page on your Home Screen: tap <b>Share</b> <span aria-hidden="true">⬆</span> then <b>Add to Home Screen</b>.</div>';
+    return '<button type="button" class="btn ghost me-inst" id="me-install"' + (installAsk ? '' : ' hidden') + '>📲 Install as an app</button>';
+  }
+  function installWire() {
+    var b = $('me-install'); if (!b) return;
+    b.onclick = function () { if (!installAsk) return; installAsk.prompt(); installAsk.userChoice.then(function () { installAsk = null; b.hidden = true; }); };
+  }
 
   /* ------------------------------------------------------------------ my page: the student's own tests, scores and feedback */
   var ME = { data: null };
@@ -1568,7 +1644,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function meRender(d) {
     var box = $('me'), now = Date.now(), col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
     var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + meEsc(d.student.name) + '</h1><div class="muted">' +
-      meEsc([d.student.id, d.student.cls ? 'Class ' + d.student.cls : ''].filter(String).join(' · ')) + '</div></div><button type="button" id="me-out">Sign out</button></div>';
+      meEsc([d.student.id, d.student.cls ? 'Class ' + d.student.cls : ''].filter(String).join(' · ')) + '</div>' + installHtml() + '</div><button type="button" id="me-out">Sign out</button></div>';
     // spaced review
     if (d.review && (d.review.due || d.review.waiting || d.review.learnt)) {
       var rv = d.review;
@@ -1593,6 +1669,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         (t.opensAt ? '<span class="go">Not open yet</span>' : '<a class="go" href="' + location.pathname + '?code=' + encodeURIComponent(t.code) + '&from=me">' + (t.working ? 'Continue' : 'Start') + '</a>') + '</div>';
     });
     h += '</div>';
+    // IELTS full mock tests: a band for each skill and the Overall band
+    if (d.mocks && d.mocks.length) {
+      h += '<div class="pg-card"><h2>🏁 My IELTS mock tests</h2>';
+      d.mocks.forEach(function (m) {
+        var cell = function (lab, v) { return '<div class="mk"><span>' + lab + '</span><b>' + (v == null ? '–' : v) + '</b></div>'; };
+        h += '<div class="mockrow"><div class="t">' + meEsc(m.name) + '</div><div class="mks">' + cell('Listening', m.L) + cell('Reading', m.R) + cell('Writing', m.W) + cell('Speaking', m.S) +
+          '<div class="mk ov"><span>Overall</span><b>' + (m.overall == null ? '–' : m.overall) + '</b></div></div>' +
+          (m.overall == null ? '<div class="muted small">The Overall band shows when all four skills have a band (some may not be marked or shown yet).</div>' : '') + '</div>';
+      });
+      h += '<div class="muted small">Listening and Reading bands are estimates from the published IELTS score tables.</div></div>';
+    }
     // writing feedback
     if (d.writing.length) {
       h += '<div class="pg-card"><h2>My writing</h2>';
@@ -1641,6 +1728,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     }
     box.innerHTML = h;
     $('me-out').onclick = function () { try { localStorage.removeItem('eslexam:me'); } catch (e) {} meSignIn(); };
+    installWire();
     if ($('rv-start')) $('rv-start').onclick = meReview;
     box.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { meAttempt(b.getAttribute('data-view')); }; });
     box.querySelectorAll('[data-wpdf]').forEach(function (btn) {
@@ -2026,6 +2114,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       state.who = r;
       $('who-name').textContent = r.name;
       $('who-sub').textContent = 'Student ID ' + r.id + (r.cls ? ' · Class ' + r.cls : '') + (r.resume ? ' · You started this test before: it will continue where you left off.' : '') + ' · Not you? Check your ID.';
+      $('who-extra').hidden = !r.extra;
+      if (r.extra) $('who-extra').textContent = '⏱ You have extra time: ' + (r.extra.share ? r.extra.share + ' more, ' : '') + '+' + r.extra.minutes + ' minute' + (r.extra.minutes === 1 ? '' : 's') + ' on this test.';
       $('who-box').hidden = false;
       $('pin-field').hidden = !r.needsPin;
       if (r.needsPin) $('f-pin').focus();
@@ -2127,7 +2217,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (channel) channel.postMessage({ t: 'started', from: tabId });
     if (!state.practice) installGuards();
     timers.push(setInterval(tick, 1000));
-    timers.push(setInterval(function () { saveNow(); }, 30000));
+    state.lastContact = Date.now(); state.sentSnap = lastSent();
+    timers.push(setInterval(heartbeat, 30000));
+    if (!state.writing) setTimeout(function () { if (state.active) preload.start(); }, 300);
     setTimeout(measureBaseline, 800);
     if (r.resumed) { toast(state.practice ? 'Welcome back. You can carry on where you left off.' : 'Welcome back. Your answers were restored. The timer did not stop while you were away.', 7000); saveNow(); }
   }
@@ -2678,7 +2770,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!/^drive:/.test(url)) return Promise.resolve(url);
     if (!mediaCache[url]) {
       mediaCache[url] = api('media', { token: state.token, id: url.slice(6) }, 120000).then(function (r) {
-        if (r.url) return fileBlobUrl(r.url);       // Cloudflare server: a short-lived link to the file
+        if (r.url) return fileBlobUrl(r.url, function (f) { if (preload.cur === url) preload.show(f); });   // Cloudflare server: a short-lived link to the file
         var bin = atob(r.data), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return URL.createObjectURL(new Blob([bytes], { type: r.mime || 'audio/mpeg' }));
@@ -2909,11 +3001,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var btn = $('review-submit'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Submitting…';
     if (reason !== 'student') { $('review').hidden = true; toast(reason === 'time' ? 'Time is up. Submitting your test…' : 'Submitting your test…', 20000); }
     var attempt = function (n) {
-      api('submit', { token: state.token, answers: state.answers, audioPlays: state.audioPlays, times: qTime(), reason: reason })
-        .then(function (r) { finish(r.result); })
+      api('submit', { token: state.token, answers: state.answers, audioPlays: state.audioPlays, times: qTime(), reason: reason, offline: state.wasOffline ? true : undefined })
+        .then(function (r) { backOnline(); finish(r.result); })
         .catch(function (e) {
           if (e.code === 'SESSION_REPLACED') return replaced(e.message);
           if (e.server) { state.submitting = false; btn.disabled = false; btn.textContent = 'Submit test'; return toast(e.message, 8000); }
+          goneOffline();
           toast('No internet connection. Trying to submit again… Do not close this window.', 6000);
           setTimeout(function () { attempt(n + 1); }, Math.min(15000, 3000 * n));
         });
@@ -2924,11 +3017,33 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   /* ---------- saving ---------- */
   var saving = false, saveAgain = false;
   function setSave(t, off) { var s = $('x-save'); s.textContent = t; s.classList.toggle('offline', !!off); }
+  /* Lost connection: a red bar, the answers stay on this computer, and every request says "I was offline" until one gets through
+     (then the server still takes answers that arrive a little after the time is up). */
+  function goneOffline() {
+    if (!state.active && !state.submitting) return;
+    if (!state.wasOffline) state.wasOffline = Date.now();
+    var b = $('offline-bar'); b.classList.remove('back'); b.hidden = false;
+    b.innerHTML = '<b>⚠ No internet connection.</b> Your answers are kept on this computer and will be sent by themselves when the internet comes back. <b>Do not close or reload this page.</b>';
+  }
+  function backOnline() {
+    state.lastContact = Date.now();
+    if (!state.wasOffline) return;
+    state.wasOffline = 0;
+    var b = $('offline-bar'); b.classList.add('back'); b.textContent = '✓ Back online. All your answers were sent.'; b.hidden = false;
+    clearTimeout(backOnline.t); backOnline.t = setTimeout(function () { b.hidden = true; }, 4000);
+  }
+  function lastSent() { return JSON.stringify([state.answers, state.audioPlays]); }
+  function heartbeat() {   // every 30 s: send only if something changed, but reach the server at least once a minute (messages, extra time)
+    if (!state.wasOffline && state.sentSnap === lastSent() && Date.now() - (state.lastContact || 0) < 55000) return;
+    saveNow();
+  }
   function saveNow() {
     if (!state.active || state.finished || state.submitting) return;
     if (saving) { saveAgain = true; return; }
     saving = true;
-    api('save', { token: state.token, answers: state.answers, audioPlays: state.audioPlays, times: state.writing ? undefined : qTime() }).then(function (r) {
+    var snap = lastSent();
+    api('save', { token: state.token, answers: state.answers, audioPlays: state.audioPlays, times: state.writing ? undefined : qTime(), offline: state.wasOffline ? true : undefined }).then(function (r) {
+      state.sentSnap = snap; backOnline();
       if (r.submitted) return finish(r.result);
       if (r.serverNow) state.offset = r.serverNow - Date.now();
       if (r.deadline) {
@@ -2942,6 +3057,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     }).catch(function (e) {
       if (e.code === 'SESSION_REPLACED') return replaced(e.message);
       setSave(e.server ? 'Not saved' : 'Offline: answers kept on this computer', true);
+      if (!e.server) goneOffline();
       setTimeout(saveNow, 5000);
     }).then(function () { saving = false; if (saveAgain) { saveAgain = false; saveNow(); } });
   }
@@ -3013,13 +3129,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     sendEvent(type, detail, false);
   }
   function sendEvent(type, detail, counts) {
-    var ev = { token: state.token, type: type, detail: detail, counts: counts, answers: state.answers, audioPlays: state.audioPlays, times: state.writing ? undefined : qTime() };
+    var ev = { token: state.token, type: type, detail: detail, counts: counts, answers: state.answers, audioPlays: state.audioPlays, times: state.writing ? undefined : qTime(), offline: state.wasOffline ? true : undefined };
     api('event', ev).then(function (r) {
+      backOnline();
       if (r.submitted) return finish(r.result);
       if (typeof r.warnings === 'number' && r.warnings > state.warnings) { state.warnings = r.warnings; renderWarnings(); }
       showNotice(r.notice);
     }).catch(function (e) {
       if (e.code === 'SESSION_REPLACED') return replaced(e.message);
+      if (!e.server) goneOffline();
       if (counts) {
         state.pendingEvents.push(ev);
         var max = state.test.maxWarnings;
@@ -3140,7 +3258,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     },
     mouseleave: function () { if (FS.el() && deviceKind() === 'computer') logOnly('MOUSE_LEFT_SCREEN', 'The mouse moved off the test screen (possible second screen).'); },
     online: function () { setSave('Back online'); saveNow(); },
-    offline: function () { setSave('Offline: answers kept on this computer', true); }
+    offline: function () { setSave('Offline: answers kept on this computer', true); goneOffline(); }
   };
   var bindings = [
     [document, 'keydown', guards.keydown, true], [document, 'keyup', guards.keyup, true],
@@ -3202,6 +3320,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     timers.forEach(clearInterval); removeGuards();
     Object.keys(players).forEach(function (k) { var a = players[k].querySelector('audio'); if (a) a.pause(); });
     store(state.backupKey, undefined); store(state.backupKey + ':hl', undefined); setHl(false);
+    if (!$('offline-bar').classList.contains('back')) $('offline-bar').hidden = true;
     document.body.classList.remove('examining');
     $('vp').setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
     $('rotate').hidden = true; closeDrawer();
