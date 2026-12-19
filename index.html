@@ -145,6 +145,33 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .passage .ptext { white-space: pre-wrap; line-height: 1.75; }
   .qwrap { max-width: 760px; margin: 0 auto; width: 100%; }
   .instr { font-style: italic; color: var(--muted); font-size: .9em; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 0 0 18px; white-space: pre-line; }
+  /* tables in a text ([table]): a form like on paper */
+  table.rtab { border-collapse: collapse; width: 100%; margin: 6px 0 12px; white-space: normal; line-height: 1.7; }
+  table.rtab td { border: 1px solid #8a8678; padding: 6px 12px; vertical-align: top; }
+  table.rtab td.rh { font-weight: 700; background: var(--paper); } table.rtab td.rt { text-align: center; font-size: 1.08em; background: var(--card); }
+  /* a whole part on one page */
+  .stage.partmode .qwrap { max-width: 900px; }
+  .parthead { position: sticky; top: -28px; z-index: 3; background: var(--paper); margin: -28px -36px 18px; padding: 12px 36px 10px; border-bottom: 1px solid var(--line); }
+  .parthead .partt { font-weight: 700; font-size: .95em; margin-bottom: 6px; } .parthead .media { margin: 0; }
+  .notes { margin: 0 0 26px; } .notes h3 { margin: 0 0 10px; font-size: 1.05em; text-align: center; }
+  .notes .ntext { white-space: pre-wrap; line-height: 2.1; }
+  .notes table.rtab { line-height: 2.2; } .notes table.rtab td { padding: 4px 12px; }   /* each line as tall as a box, so labels and boxes stay side by side */
+  table.rtab td:first-child:not(:last-child) { min-width: 11em; }
+  .gapw { display: inline-flex; align-items: center; gap: 0; margin: 2px 3px; vertical-align: middle; white-space: nowrap; line-height: 1.3; }
+  .gapw .gapn { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 32px; padding: 0 6px; border: 1.5px dashed #a9a597; border-right: 0; border-radius: 8px 0 0 8px; font-size: .85em; color: var(--muted); background: var(--paper); }
+  .gapw .gapin { width: 11em; height: 32px; border: 1.5px dashed #a9a597; border-radius: 0 8px 8px 0; padding: 0 10px; font: inherit; font-size: .98em; background: var(--card); color: var(--ink); }
+  .gapw .gapin:focus { outline: none; border-style: solid; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .gapw.filled .gapn { background: var(--accent-soft); color: var(--accent); border-style: solid; border-color: var(--accent); } .gapw.filled .gapin { border-style: solid; border-color: var(--accent); }
+  .gapw.flag .gapn { background: #ffe9a8; color: #8a5a00; }
+  .gapw.p-ok .gapin, .gapw.p-ok .gapn { border-color: #2e7d32; background: #e8f5e9; } .gapw.p-no .gapin, .gapw.p-no .gapn { border-color: #c62828; background: #fdecea; } .gapw.p-try .gapin { border-color: #d9730d; }
+  .gapw .gapk { margin-left: 6px; color: #2e7d32; font-weight: 600; }
+  .pq { padding: 14px 16px 10px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .pq.cur { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); } .pq.flag { border-left: 5px solid #f2c94c; }
+  .pqh { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .pqn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line); font-weight: 700; font-size: .9em; }
+  .pqt { font-weight: 600; white-space: pre-wrap; padding-top: 3px; } .pqtyped { margin: 0 0 6px 42px; } .pq .options { margin-left: 42px; }
+  .audio select.speed { margin-left: 8px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); font: inherit; font-size: .85em; background: var(--card); color: var(--ink); }
+  @media (max-width: 700px) { .parthead { margin: -10px -14px 12px; padding: 8px 14px; top: -10px; } .pq .options, .pqtyped { margin-left: 0; } .gapw .gapin { width: 8.5em; } }
   mark.blank { background: #f1efe9; color: inherit; border-radius: 4px; padding: 0 3px; cursor: pointer; transition: background .2s; white-space: nowrap; }
   mark.blank.answered { background: var(--accent-soft); }
   mark.blank.active { background: #ffe9a8; box-shadow: 0 0 0 2px #f2c94c; }
@@ -880,8 +907,25 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
      (the same list as richHtml in import-core.js; anything else stays as plain text). */
   var RICH_COL = { red: '#c62828', blue: '#1f5f8b', green: '#2e7d32', orange: '#d9730d', purple: '#6a3fa0', grey: '#6b6b6b' };
   var RICH_HL = { yellow: '#fff1a8', green: '#d4f2d4', blue: '#d6e8ff', pink: '#ffd9e6' };
+  /* [table] … [/table]: each line "| cell | cell |" is a row; a row with one cell spans the table (a heading like "Details of injury");
+     [br] is a new line inside a cell. Gaps "(1) ____" in the cells work like gaps in any text. */
+  function richTable(body) {
+    var rows = String(body).split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.charAt(0) === '|'; })
+      .map(function (l) { return l.replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim(); }); });
+    var cols = rows.reduce(function (a, r) { return Math.max(a, r.length); }, 1);
+    return '<table class="rtab"><tbody>' + rows.map(function (r, i) {
+      if (r.length === 1 && cols > 1) return '<tr><td colspan="' + cols + '" class="rh' + (i === 0 ? ' rt' : '') + '">' + r[0] + '</td></tr>';
+      return '<tr>' + r.map(function (c, j) { return '<td' + (j === r.length - 1 && r.length < cols ? ' colspan="' + (cols - r.length + 1) + '"' : '') + '>' + c + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+  }
+  function tablePlain(body) {   // the same table as lines of text (lists, PDF): cells side by side
+    return String(body).split('\n').filter(function (l) { return l.trim().charAt(0) === '|'; })
+      .map(function (l) { return l.trim().replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim().replace(/\[br\]/g, ' / '); }).filter(Boolean).join('   '); }).join('\n');
+  }
   function richHtml(h) {
-    h = String(h == null ? '' : h);
+    h = String(h == null ? '' : h)
+      .replace(/\[table\]\n?([\s\S]*?)\n?\[\/table\]\n?/g, function (m, b) { return richTable(b); })
+      .replace(/\[br\]/g, '<br>');
     for (var round = 0; round < 3; round++) {   // tags inside tags
       h = h.replace(/\[(b|i|u|s|sup|sub)\]([\s\S]*?)\[\/\1\]/g, '<$1>$2</$1>')
         .replace(/\[color=(red|blue|green|orange|purple|grey)\]([\s\S]*?)\[\/color\]/g, function (m, c, t) { return '<span style="color:' + RICH_COL[c] + '">' + t + '</span>'; })
@@ -2510,7 +2554,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!state.practice) drawWatermark();
     $('x-later').hidden = !state.practice;
     $('x-finish').innerHTML = state.practice ? 'Finish<span class="lbl">&nbsp;practice</span>' : state.writing ? 'Hand in<span class="lbl">&nbsp;' + ((r.test.writing || {}).speaking ? 'my recording' : 'my writing') + '</span>' : 'Finish<span class="lbl">&nbsp;test</span>';
-    buildPalette(); renderQuestion(); renderWarnings(); tick();
+    buildPages(); buildPalette(); renderQuestion(); renderWarnings(); tick();
     state.active = true;
     if (channel) channel.postMessage({ t: 'started', from: tabId });
     if (!state.practice) installGuards();
@@ -2599,6 +2643,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function renderQuestion() {
     popHide();
     if (state.writing) return renderWriting();
+    if (partMode() && !classicPage()) return renderPart();
+    $('x-question').dataset.part = ''; $('x-stage').classList.remove('partmode');
     qTime(q().id);
     var cur = q(), wrap = $('x-question');
     var p = cur.passage ? state.passages[cur.passage] : null;
@@ -2707,6 +2753,222 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('x-flag').classList.toggle('on', !!state.flags[cur.id]);
     wrap.parentNode.scrollTop = 0;
     updatePalette();
+  }
+
+  /* ---------- a whole part on one page (IELTS listening; teacher's choice for any test) ----------
+     The questions of one recording (or one reading text) are shown together and the student scrolls. Gaps of a form, notes or a
+     table are typed in place ("(1) ____" becomes a box). Questions to put in order and dictation keep their own page. */
+  function partMode() { return state.test && state.test.layout === 'part' && !state.writing && state.pages && state.pages.length; }
+  function classicPage() { var pg = state.pages[state.pageOf[state.idx]]; return pg.length === 1 && /^(order|dictation)$/.test(state.questions[pg[0]].type); }
+  function pageKey(qq) {
+    if (/^(order|dictation)$/.test(qq.type)) return 'own:' + qq.id;
+    var a = audioOf(qq); if (a) return 'a:' + a;
+    if (qq.passage) return 'p:' + qq.passage;
+    return 'i:' + (qq.instruction || '');
+  }
+  function buildPages() {
+    state.pages = []; state.pageOf = [];
+    if (!state.test || state.test.layout !== 'part' || state.writing) return;
+    var last = null;
+    state.questions.forEach(function (qq, i) {
+      var k = pageKey(qq);
+      if (k !== last || /^own:/.test(k)) state.pages.push([]);
+      state.pages[state.pages.length - 1].push(i); state.pageOf[i] = state.pages.length - 1; last = k;
+    });
+  }
+  /** the gaps of this page's typed questions in a text: question id → true */
+  function gapIds(text, page) {
+    var ids = {}, want = {};
+    page.forEach(function (i) { var x = state.questions[i]; if (x.type === 'text') want[x.id] = 1; });
+    String(text || '').replace(/\((\d{1,3})\)\s*(?:_{2,}|…+|\.{3,})/g, function (m, n) { if (want[n]) ids[n] = 1; return m; });
+    return ids;
+  }
+  function gapInput(cur) {
+    var w = document.createElement('span'); w.className = 'gapw'; w.dataset.q = cur.id;
+    var n = document.createElement('b'); n.className = 'gapn'; n.textContent = qLabel(indexOfId(cur.id)); w.appendChild(n);
+    var inp = document.createElement('input'); inp.className = 'gapin'; inp.type = 'text'; inp.maxLength = 60; inp.dataset.q = cur.id;
+    inp.value = state.answers[cur.id] || '';
+    ['autocomplete', 'autocorrect', 'autocapitalize'].forEach(function (a) { inp.setAttribute(a, 'off'); });
+    inp.spellcheck = false; inp.setAttribute('translate', 'no'); inp.setAttribute('data-gramm', 'false');
+    inp.setAttribute('aria-label', 'Answer ' + n.textContent);
+    inp.addEventListener('focus', function () { state.idx = indexOfId(cur.id); updatePalette(); });
+    inp.addEventListener('input', function () {
+      var v = inp.value.replace(/\s+/g, ' ');
+      if (v.trim()) state.answers[cur.id] = v.trim(); else delete state.answers[cur.id];
+      changed(); updatePalette(); w.classList.toggle('filled', !!v.trim());
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      var pc = state.practice ? state.checks[cur.id] : null;
+      if (state.practice && !(pc && pc.done) && inp.value.trim()) { pCheck(cur.id, inp.value); return; }
+      nextInPage(cur.id);
+    });
+    w.appendChild(inp);
+    paintGap(w, cur);
+    return w;
+  }
+  function paintGap(w, cur) {
+    var inp = w.querySelector('input'), pc = state.practice ? state.checks[cur.id] : null, old = w.querySelector('.gapk'); if (old) old.remove();
+    w.classList.toggle('filled', !!state.answers[cur.id]); w.classList.toggle('flag', !!state.flags[cur.id]);
+    w.classList.remove('p-ok', 'p-no', 'p-try');
+    if (state.pending === cur.id) w.classList.add('p-try');
+    if (pc && pc.tries && pc.tries.length) {
+      w.classList.add(pc.right ? 'p-ok' : pc.done ? 'p-no' : 'p-try');
+      if (pc.done) inp.readOnly = true;
+      if (pc.done && !pc.right && pc.key && pc.key.length) { var k = document.createElement('small'); k.className = 'gapk'; k.textContent = '→ ' + pc.key.join(' / '); w.appendChild(k); }
+      w.title = pc.right ? 'Right' : pc.done ? 'Not right' : 'Not right: try again (Enter)';
+    }
+  }
+  function nextInPage(id) {   // Enter: the next box (or question) of the page
+    var all = Array.prototype.slice.call($('x-question').querySelectorAll('input.gapin, [data-qb]'));
+    var at = all.findIndex(function (x) { return x.dataset.q === id || x.dataset.qb === id; });
+    var nx = all[at + 1]; if (!nx) return;
+    if (nx.tagName === 'INPUT') nx.focus(); else { nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); var ni = nx.querySelector('input'); if (ni) ni.focus({ preventScroll: true }); }
+  }
+  /** one question of the page (A–D, several answers, matching, a typed answer) */
+  function partBlock(cur) {
+    var i = indexOfId(cur.id), box = document.createElement('div'); box.className = 'pq' + (state.flags[cur.id] ? ' flag' : '') + (i === state.idx ? ' cur' : ''); box.dataset.qb = cur.id; box.id = 'pq-' + cur.id;
+    box.addEventListener('click', function () { if (state.idx !== i) { state.idx = i; updatePalette(); markCur(); partNav(); } }, true);   // this question is the current one (flag, palette)
+    var h = document.createElement('div'); h.className = 'pqh';
+    var n = document.createElement('span'); n.className = 'pqn'; n.textContent = qLabel(i); h.appendChild(n);
+    var t = document.createElement('div'); t.className = 'pqt';
+    var gapHere = false;
+    if (cur.type === 'text' && /_{3,}|\.{4,}|…{2,}/.test(cur.text)) {   // "The company began in ____": the box goes in the gap
+      gapHere = true; var parts = rich(cur.text).split(/_{3,}|\.{4,}|…{2,}/);
+      t.innerHTML = parts[0]; t.appendChild(gapInput(cur)); var rest = document.createElement('span'); rest.innerHTML = parts.slice(1).join(' ____ '); t.appendChild(rest);
+    } else t.innerHTML = rich(cur.text);
+    h.appendChild(t); box.appendChild(h);
+    words(t, 'q:' + cur.id);
+    if (state.readAloud) box.appendChild(speakBtn(function () { return plain(cur.text).replace(/_{2,}|\.{3,}|…+/g, ' blank ') + (cur.options && cur.options.length ? '. ' + cur.options.map(function (o, k) { return 'ABCDE'[k] + '. ' + plain(o.t); }).join('. ') : ''); }, 'Read the question aloud'));
+    var qm = mediaEl(cur.media && cur.media.type === 'image' ? cur.media : null, 'q:' + cur.id); if (qm) box.appendChild(qm);
+    if (cur.type === 'text') {
+      if (!gapHere) { var tb = document.createElement('div'); tb.className = 'pqtyped'; tb.appendChild(gapInput(cur)); box.appendChild(tb); }
+      if (state.practice) { var tf = pFeedback(cur); if (tf) box.appendChild(tf); }
+      return box;
+    }
+    if (cur.type === 'multi') { box.appendChild(multiBox(cur)); return box; }
+    var opts = document.createElement('div'); opts.className = 'options'; opts.setAttribute('role', 'radiogroup');
+    cur.options.forEach(function (o, k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', state.answers[cur.id] === o.k ? 'true' : 'false');
+      if (state.practice) {
+        var pc = state.checks[cur.id], tried = pc && (pc.tries || []).indexOf(o.k) >= 0;
+        if (state.pending === cur.id && state.answers[cur.id] === o.k) b.classList.add('p-wait');
+        if (pc && tried) b.classList.add(pc.right && pc.tries[pc.tries.length - 1] === o.k ? 'p-ok' : 'p-no');
+        else if (pc && pc.done && (pc.key || []).indexOf(o.k) >= 0) b.classList.add('p-ok');
+        if (pc && (pc.done || tried)) b.disabled = true;
+      }
+      var l = document.createElement('span'); l.className = 'letter'; l.textContent = 'ABCDE'[k];
+      var ot = document.createElement('span'); ot.className = 'otext'; ot.innerHTML = rich(o.t);
+      b.appendChild(l); b.appendChild(ot); words(ot, 'o:' + cur.id + ':' + o.k);
+      b.addEventListener('click', function (e) {
+        var onLetter = e.target.closest && e.target.closest('.letter');
+        if (hlOn() && !onLetter) return;
+        if (!onLetter && Date.now() - (hl.dragAt || 0) < 400) return;
+        state.idx = i; choose(cur.id, o.k);
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    if (state.practice) { var fb = pFeedback(cur); if (fb) box.appendChild(fb); }
+    else if (state.answers[cur.id]) {
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'clear'; c.textContent = 'Clear my answer';
+      c.addEventListener('click', function () { state.idx = i; delete state.answers[cur.id]; changed(); renderQuestion(); });
+      box.appendChild(c);
+    }
+    return box;
+  }
+  function markCur() { Array.prototype.forEach.call($('x-question').querySelectorAll('[data-qb]'), function (b) { b.classList.toggle('cur', b.dataset.qb === q().id); }); }
+  /** after an answer: redraw only that question (the page keeps its scroll and the box being typed in) */
+  function refreshPart(id) {
+    var cur = state.questions[indexOfId(id)]; if (!cur) return;
+    var b = $('x-question').querySelector('[data-qb="' + id + '"]');
+    if (b && !b.querySelector('input.gapin:focus')) { b.replaceWith(partBlock(cur)); return; }
+    var g = $('x-question').querySelector('.gapw[data-q="' + id + '"]');
+    if (g) paintGap(g, cur);
+    if (b && state.practice) { var old = b.querySelector('.pfb'); if (old) old.remove(); var fb = pFeedback(cur); if (fb) b.appendChild(fb); }
+  }
+  function renderPart() {
+    var pi = state.pageOf[state.idx], page = state.pages[pi], wrap = $('x-question'), stage = $('x-stage'), pp = $('x-passage');
+    qTime(q().id);
+    if (wrap.dataset.part === String(pi)) { refreshPart(q().id); markCur(); partNav(); updatePalette(); return; }
+    wrap.dataset.part = String(pi); wrap.textContent = ''; stage.classList.add('partmode');
+    var qs = page.map(function (i) { return state.questions[i]; });
+    // the recording of the page, at the top (it stays in sight while scrolling)
+    var audio = '', au = null;
+    qs.some(function (x) { audio = audioOf(x); if (audio) { var px = x.passage ? state.passages[x.passage] : null; au = px && px.media && px.media.type !== 'image' ? px.media : x.media; } return !!audio; });
+    var head = document.createElement('div'); head.className = 'parthead';
+    var first = qLabel(page[0]), lastL = qLabel(page[page.length - 1]);
+    var t0 = qs[0].passage && state.passages[qs[0].passage] && state.passages[qs[0].passage].title;
+    var ht = document.createElement('div'); ht.className = 'partt'; ht.textContent = (state.pages.length > 1 ? 'Part ' + (pi + 1) + ' of ' + state.pages.length + ' · ' : '') + 'Questions ' + first + (page.length > 1 ? '–' + lastL : '');
+    head.appendChild(ht);
+    if (au) { var pm = mediaEl(au, 'pg'); if (pm) head.appendChild(pm); }
+    wrap.appendChild(head);
+    // a reading text (no gaps of this page in it) goes on the left, as usual
+    var leftP = null;
+    qs.some(function (x) { var p = x.passage ? state.passages[x.passage] : null; if (p && String(p.text || '').trim() && !Object.keys(gapIds(p.text, page)).length) { leftP = x.passage; return true; } return false; });
+    if (leftP) {
+      var p = state.passages[leftP];
+      if (pp.dataset.pid !== leftP) {
+        pp.textContent = ''; pp.dataset.pid = leftP; pp.scrollTop = 0;
+        if (p.title) { var h3 = document.createElement('h3'); h3.innerHTML = rich(p.title); pp.appendChild(h3); words(h3, 'pt:' + leftP); }
+        var mm = mediaEl(p.media && p.media.type === 'image' ? p.media : null, 'p:' + leftP); if (mm) pp.appendChild(mm);
+        var ptx = document.createElement('div'); ptx.className = 'ptext'; ptx.innerHTML = markBlanks(rich(p.text), leftP);
+        if (state.readAloud === 'all') pp.appendChild(speakBtn(function () { return (p.title ? plain(p.title) + '. ' : '') + plain(p.text); }, 'Read the text aloud'));
+        pp.appendChild(ptx); words(ptx, 'p:' + leftP);
+        Array.prototype.forEach.call(ptx.querySelectorAll('mark.blank'), function (mk) { mk.addEventListener('click', function () { if (hlOn()) return; var k = indexOfId(mk.dataset.q); if (k >= 0) go(k); }); });
+      }
+      pp.hidden = false; stage.classList.add('with-passage');
+    } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
+    // the questions in order: each group's instruction, a form / notes with its boxes, the other questions
+    var shownP = {}, inline = {}, lastInstr = null, groups = 0;
+    qs.forEach(function (x, k) { if (x.instruction && (k === 0 || x.instruction !== qs[k - 1].instruction)) groups++; });
+    qs.forEach(function (cur, k) {
+      if (cur.instruction && cur.instruction !== lastInstr) {
+        var nos = []; for (var j = k; j < qs.length && qs[j].instruction === cur.instruction; j++) nos.push(qLabel(page[j]));
+        var ins = document.createElement('div'); ins.className = 'instr';
+        ins.textContent = (/^questions?\s+\d/i.test(cur.instruction) || nos.length < 2 || groups < 2 ? '' : 'Questions ' + nos[0] + '–' + nos[nos.length - 1] + '\n') + cur.instruction;
+        wrap.appendChild(ins); words(ins, 'iq:' + cur.id);
+      }
+      lastInstr = cur.instruction;
+      var p = cur.passage ? state.passages[cur.passage] : null;
+      if (p && !shownP[cur.passage] && cur.passage !== leftP) {
+        shownP[cur.passage] = 1;
+        var ids = gapIds(p.text, page);
+        if (Object.keys(ids).length || String(p.text || '').trim() || String(p.title || '').trim() || (p.media && p.media.type === 'image')) {
+          var nb = document.createElement('div'); nb.className = 'notes';
+          if (p.title) { var nt = document.createElement('h3'); nt.innerHTML = rich(p.title); nb.appendChild(nt); }
+          var im = mediaEl(p.media && p.media.type === 'image' ? p.media : null, 'p:' + cur.passage); if (im) nb.appendChild(im);
+          var tx = document.createElement('div'); tx.className = 'ntext';
+          tx.innerHTML = rich(p.text).replace(/\((\d{1,3})\)\s*(?:_{2,}|…+|\.{3,})/g, function (m, n) { if (!ids[n]) return m; inline[n] = 1; return '<span class="gapslot" data-q="' + n + '"></span>'; });
+          words(tx, 'p:' + cur.passage);
+          Array.prototype.forEach.call(tx.querySelectorAll('.gapslot'), function (sl) { var gq = state.questions[indexOfId(sl.dataset.q)]; sl.replaceWith(gapInput(gq)); });
+          nb.appendChild(tx); wrap.appendChild(nb);
+        }
+      }
+      if (!inline[cur.id]) wrap.appendChild(partBlock(cur));
+    });
+    partNav(); updatePalette();
+    var pane = wrap.parentNode; pane.scrollTop = 0;
+    scrollToQ(q().id, false);
+  }
+  function scrollToQ(id, smooth) {
+    var t = $('x-question').querySelector('.gapw[data-q="' + id + '"]') || $('x-question').querySelector('[data-qb="' + id + '"]');
+    if (!t || (t === $('x-question').querySelector('.gapw, [data-qb]') && !smooth)) return;
+    t.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    var inp = t.querySelector('input.gapin'); if (inp && smooth) inp.focus({ preventScroll: true });
+  }
+  function partNav() {
+    var pi = state.pageOf[state.idx];
+    $('x-prev').disabled = pi === 0; $('x-next').disabled = pi === state.pages.length - 1;
+    $('x-prev').setAttribute('aria-label', 'Previous part'); $('x-next').setAttribute('aria-label', 'Next part');
+    $('x-flag-lbl').textContent = '\u00a0' + (state.flags[q().id] ? 'Unmark ' + qLabel(state.idx) : 'Mark ' + qLabel(state.idx) + ' for review');
+    $('x-flag').classList.toggle('on', !!state.flags[q().id]);
+  }
+  function goPage(d) {
+    var pi = state.pageOf[state.idx] + d; if (pi < 0 || pi >= state.pages.length) return;
+    go(state.pages[pi][0]);
   }
 
   /* ---------- student highlighter: tap or drag over whole words (no text selection, so copying stays blocked) ---------- */
@@ -3090,16 +3352,27 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     box.appendChild(players[key]);
     return box;
   }
+  /* the teacher may let students change the speed of the recording (0.75× – 1.25×) */
+  function speedPicker(a) {
+    var sel = document.createElement('select'); sel.className = 'speed'; sel.title = 'Speed of the recording'; sel.setAttribute('aria-label', 'Speed of the recording');
+    [0.75, 0.9, 1, 1.1, 1.25].forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v + '×'; sel.appendChild(o); });
+    var v0 = Number(load('eslexam:speed')) || 1; if ([0.75, 0.9, 1, 1.1, 1.25].indexOf(v0) < 0) v0 = 1;
+    sel.value = String(v0); a.defaultPlaybackRate = v0; a.playbackRate = v0;
+    sel.addEventListener('change', function () { var v = Number(sel.value) || 1; a.defaultPlaybackRate = v; a.playbackRate = v; store('eslexam:speed', String(v)); });
+    a.addEventListener('loadedmetadata', function () { a.playbackRate = Number(sel.value) || 1; });
+    return sel;
+  }
   function makePlayer(url, key) {
     var max = state.test.audioMaxPlays;
     var wrap = document.createElement('div'); wrap.className = 'audio';
     var a = document.createElement('audio'); a.preload = 'auto'; var ready = false;
+    var spd = state.test.speed ? speedPicker(a) : null;
     a.setAttribute('controlsList', 'nodownload noplaybackrate'); a.oncontextmenu = function () { return false; };
     var loading = document.createElement('span'); loading.className = 'left'; loading.textContent = 'Loading the recording…';
     mediaUrl(url).then(function (u) { a.src = u; ready = true; loading.remove(); if (refresh) refresh(); },
       function () { loading.textContent = 'The recording could not load. Check your internet, then click here to try again.'; loading.style.cursor = 'pointer';
         loading.onclick = function () { delete mediaCache[url]; wrap.replaceWith(players[key] = makePlayer(url, key)); }; });
-    if (!max) { a.controls = true; wrap.appendChild(loading); wrap.appendChild(a); return wrap; }
+    if (!max) { a.controls = true; wrap.appendChild(loading); wrap.appendChild(a); if (spd) wrap.appendChild(spd); return wrap; }
     var refresh;
     var btn = document.createElement('button'); btn.className = 'btn play'; btn.type = 'button';
     var bar = document.createElement('div'); bar.className = 'bar'; var fill = document.createElement('i'); bar.appendChild(fill);
@@ -3118,7 +3391,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     a.addEventListener('play', refresh); a.addEventListener('ended', function () { fill.style.width = '0'; refresh(); });
     a.addEventListener('pause', function () { if (!a.ended) a.play().catch(function () {}); });  // no pausing in limited mode
     a.addEventListener('timeupdate', function () { if (a.duration) fill.style.width = (a.currentTime / a.duration * 100) + '%'; });
-    wrap.appendChild(btn); wrap.appendChild(bar); wrap.appendChild(left); wrap.appendChild(loading); wrap.appendChild(a);
+    wrap.appendChild(btn); wrap.appendChild(bar); wrap.appendChild(left); wrap.appendChild(loading); wrap.appendChild(a); if (spd) wrap.appendChild(spd);
     refresh();
     return wrap;
   }
@@ -3159,13 +3432,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!ans || state.pending || (c && (c.done || (c.tries || []).indexOf(ans) >= 0))) return;
     var first = !c;
     state.answers[id] = ans; state.pending = id;
-    if (q().id === id) renderQuestion();
+    if (partMode() && !classicPage()) refreshPart(id); else if (q().id === id) renderQuestion();
     api('pcheck', { token: state.token, qid: id, answer: ans }).then(function (r) {
       state.pending = null;
       if (r.submitted) return finish(r.result);
       state.checks[id] = r;
       store(state.backupKey, { answers: {}, flags: state.flags, idx: state.idx, t: Date.now() });
-      if (q().id === id) renderQuestion(); else updatePalette();
+      if (partMode() && !classicPage()) { refreshPart(id); updatePalette(); } else if (q().id === id) renderQuestion(); else updatePalette();
       pScore();
       if (first && r.done) autoNext(id);
     }).catch(function (e) {
@@ -3220,7 +3493,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var m = p && p.media && p.media.type !== 'image' ? p.media : qq && qq.media && qq.media.type !== 'image' ? qq.media : null;
     return m ? m.url : '';
   }
-  function autoNextOn() { return state.test.autoNext !== false && load('eslexam:autonext') !== 'off'; }
+  function autoNextOn() { return state.test.autoNext !== false && load('eslexam:autonext') !== 'off' && !partMode(); }
   function sameRecordingNext(i) {
     var a = audioOf(state.questions[i]), first = -1;
     if (!a) return -1;
@@ -3243,7 +3516,14 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     setSave('Saving…');
     clearTimeout(changed.t); changed.t = setTimeout(saveNow, 1200);
   }
-  function go(i) { clearTimeout(autoNext.t); if (i < 0 || i >= state.questions.length) return; state.idx = i; store(state.backupKey, { answers: state.answers, flags: state.flags, idx: i, t: Date.now() }); renderQuestion(); }
+  function go(i) {
+    clearTimeout(autoNext.t); if (i < 0 || i >= state.questions.length) return;
+    var same = partMode() && state.pageOf[i] === state.pageOf[state.idx] && $('x-question').dataset.part === String(state.pageOf[i]);
+    state.idx = i; store(state.backupKey, { answers: state.answers, flags: state.flags, idx: i, t: Date.now() });
+    if (same) { markCur(); partNav(); updatePalette(); scrollToQ(state.questions[i].id, true); return; }
+    renderQuestion();
+    if (partMode() && !classicPage()) scrollToQ(state.questions[i].id, true);
+  }
 
   function buildPalette() {
     var pal = $('x-palette'); pal.textContent = '';
@@ -3271,8 +3551,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('x-qlist-n').textContent = n + '/' + state.questions.length;
   }
 
-  $('x-prev').addEventListener('click', function () { go(state.idx - 1); });
-  $('x-next').addEventListener('click', function () { go(state.idx + 1); });
+  $('x-prev').addEventListener('click', function () { if (partMode()) goPage(-1); else go(state.idx - 1); });
+  $('x-next').addEventListener('click', function () { if (partMode()) goPage(1); else go(state.idx + 1); });
   $('x-flag').addEventListener('click', function () { var id = q().id; if (state.flags[id]) delete state.flags[id]; else state.flags[id] = true; changed(); renderQuestion(); });
   /* Question list drawer (tablets and phones) */
   function closeDrawer() { $('x-side').classList.remove('open'); $('drawer-bg').classList.remove('open'); }
@@ -3569,6 +3849,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (!$('lock').hidden || !$('review').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.querySelector('.modal:not([hidden]), dialog[open]')) return;
     if (state.writing || !q()) return;
+    if (partMode() && !classicPage()) {   // a whole part on the page: ← / → change the part; letters do not choose (several questions are in sight)
+      if (k === 'ArrowRight' && !e.shiftKey) { e.preventDefault(); goPage(1); } else if (k === 'ArrowLeft' && !e.shiftKey) { e.preventDefault(); goPage(-1); }
+      return;
+    }
     var i = 'abcde'.indexOf(lk);
     if (i >= 0 && k.length === 1 && q().options && q().options[i]) {
       e.preventDefault();
@@ -3875,7 +4159,7 @@ var ReviewPDF = (function () {
   /* "[b]bold[/b] [u]under[/u]" → runs of text with their style */
   function runs(s) {
     var out = [], st = { b: 0, i: 0, u: 0 }, re = /\[(\/?)([biu])\]/g, last = 0, m;
-    s = String(s || '').replace(/\r/g, '').replace(/\t/g, ' ')
+    s = String(s || '').replace(/\r/g, '').replace(/\t/g, ' ').replace(/\[table\]\n?([\s\S]*?)\n?\[\/table\]/g, function (m, b) { return tablePlain(b); }).replace(/\[br\]/g, ' / ')
       .replace(/\[\/?(?:s|sup|sub|big|small|center|right)\]|\[color=(?:red|blue|green|orange|purple|grey)\]|\[\/color\]|\[hl(?:=(?:yellow|green|blue|pink))?\]|\[\/hl\]/g, '');   // the PDF keeps bold, italic and underline
     while ((m = re.exec(s))) {
       if (m.index > last) out.push({ t: s.slice(last, m.index), b: st.b, i: st.i, u: st.u });
