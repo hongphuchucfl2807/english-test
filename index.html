@@ -149,9 +149,41 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   mark.blank.answered { background: var(--accent-soft); }
   mark.blank.active { background: #ffe9a8; box-shadow: 0 0 0 2px #f2c94c; }
   .me-inst { margin-top: 8px; font-size: .85rem; }
+  .speak { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .85rem; cursor: pointer; margin: 4px 0 10px; }
+  .speak.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .typed.dict textarea { width: 100%; font: inherit; font-size: 1.1rem; line-height: 1.5; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; resize: vertical; }
   .who-extra { margin-top: 6px; color: var(--ok); font-weight: 600; font-size: .9rem; }
   .done-exam { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin: 6px 0 0; }
   .done-exam small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); margin-top: 3px; }
+  .rank .rk-top { display: grid; gap: 8px; } .rk-lv { display: flex; gap: 12px; align-items: center; } .rk-ic { font-size: 2.2rem; } .rk-lv b { font-size: 1.2rem; }
+  .rk-bar { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; } .rk-bar i { display: block; height: 100%; background: linear-gradient(90deg, #d8a23a, #2f7d4f); }
+  .rk-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 6px 0 10px; } .rk-stats b { display: block; font-size: 1.3rem; } .rk-stats span { font-size: .75rem; color: var(--muted); }
+  .rk-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; } .rk-b { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--line); background: #fffaf0; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: .82rem; cursor: pointer; } .rk-b span { font-size: 1.1rem; }
+  .rk-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 6px; } .rk-tabs button, .rk-opts button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+  .rk-tabs button.on, .rk-opts button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .rk-opts { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .rk-opts select { font: inherit; padding: 4px 8px; border-radius: 8px; }
+  .rk-tab { width: 100%; border-collapse: collapse; } .rk-tab td { padding: 6px 4px; border-top: 1px solid var(--line); } .rk-tab tr.me td { background: var(--accent-soft); font-weight: 700; } .rk-tab tr.gap td { text-align: center; color: var(--muted); border: 0; padding: 0; }
+  .rk-n { width: 34px; text-align: center; } .rk-h3 { font-size: 1rem; margin: 16px 0 6px; }
+  .rk-race { display: grid; grid-template-columns: 90px 1fr 50px; gap: 8px; align-items: center; font-size: .9rem; margin: 3px 0; } .rk-race .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .rk-race .bar i { display: block; height: 100%; background: var(--accent); } .rk-race.me { font-weight: 700; }
+  .rk-nick { margin-top: 12px; font-size: .9rem; } .rk-nick input { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); }
+  .lv { max-width: 720px; margin: 0 auto; padding: 14px; } .lv-join label { display: block; margin: 10px 0; } .lv-join input { display: block; width: 100%; font-size: 1.3rem; padding: 10px; border-radius: 10px; border: 1.5px solid var(--line); margin-top: 4px; }
+  .lv-head { display: flex; justify-content: space-between; padding: 8px 4px 14px; font-size: 1.05rem; } .lv-qn { color: var(--muted); margin-bottom: 6px; }
+  .lv-q { font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; white-space: pre-line; }
+  .lv-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .lv-o { border: 0; border-radius: 14px; color: #fff; font: inherit; font-size: 1.1rem; font-weight: 700; padding: 22px 12px; min-height: 96px; text-align: left; display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  .lv-o span { font-size: 1.5rem; } .lv-o:disabled { opacity: .45; } .lv-o.pick { opacity: 1; outline: 4px solid #111; }
+  .lv-wait { text-align: center; padding: 50px 16px; border-radius: 18px; background: var(--accent-soft); } .lv-wait.ok { background: #e3f3e9; } .lv-wait.no { background: #fde7e4; } .lv-big { font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
+  @media (max-width: 520px) { .lv-opts { grid-template-columns: 1fr; } .lv-o { min-height: 70px; padding: 16px 12px; } }
+  .pl-top { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 6px; } .pl-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 16px; } .pl-bar i { display: block; height: 100%; background: var(--accent); }
+  .pl-q { font-size: 1.25rem; margin: 10px 0 16px; white-space: pre-line; } .pl-opts { display: grid; gap: 10px; }
+  .pl-res h1 { margin: 6px 0; } .pl-lv { color: var(--accent); font-size: 2.4rem; } .pl-tab { border-collapse: collapse; margin: 10px 0; } .pl-tab td, .pl-tab th { padding: 4px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+  .wd-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .wd-add, .wd-list { margin-top: 10px; } .wd-add summary, .wd-list summary { cursor: pointer; color: var(--accent); }
+  .wd-add input { display: block; width: 100%; margin: 6px 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; }
+  .wd-list table { width: 100%; border-collapse: collapse; } .wd-list td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  .wd-card { text-align: center; padding: 16px; border: 1.5px solid var(--line); border-radius: 14px; } .wd-word { font-size: 1.8rem; font-weight: 800; margin: 10px 0; }
+  .wd-mean { font-size: 1.2rem; margin: 6px 0; } .wd-ex { font-style: italic; color: var(--muted); margin: 6px 0 10px; } .wd-card .bar { justify-content: center; } .wd-done { text-align: center; font-size: 1.3rem; padding: 20px; }
+  .sclist { display: grid; gap: 6px; } .scl { display: grid; grid-template-columns: 110px 1fr; gap: 2px 10px; padding: 6px 0; border-top: 1px solid var(--line); } .scl:first-child { border-top: 0; }
+  .scl span.muted { grid-column: 2; font-size: .85rem; } .scl.off { opacity: .6; } .scatt { margin-top: 10px; font-size: .9rem; }
   .mockrow { padding: 10px 0; border-top: 1px solid var(--line); } .mockrow:first-of-type { border-top: 0; } .mockrow .t { font-weight: 600; margin-bottom: 6px; }
   .mks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .mk { background: var(--accent-soft); border-radius: 10px; padding: 6px 4px; text-align: center; } .mk span { display: block; font-size: .72rem; color: var(--muted); } .mk b { font-size: 1.15rem; }
@@ -589,6 +621,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     </form>
     <div class="err" id="code-err" hidden></div>
     <a class="melink" href="#me" id="me-link">📋 My page: my tests, scores and feedback</a>
+    <a class="melink" href="#live" id="live-link" hidden>⚡ Join a live quiz in class</a>
   </div>
 </section>
 
@@ -777,6 +810,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
 <!-- ===================== My page (the student's own page) ===================== -->
 <section id="screen-me" hidden><div class="pg" id="me"></div></section>
+<section id="screen-live" hidden><div class="lv" id="lv"></div></section>
+<section id="screen-place" hidden><div class="lv" id="pl"></div></section>
 
 <section id="screen-done" class="center" hidden>
   <div class="card" style="text-align:center">
@@ -838,13 +873,26 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
   /* ------------------------------------------------------------------ helpers */
   var $ = function (id) { return document.getElementById(id); };
-  function show(id) { ['screen-code', 'screen-info', 'screen-exam', 'screen-done', 'screen-review', 'screen-progress', 'screen-me'].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function show(id) { ['screen-code', 'screen-info', 'screen-exam', 'screen-done', 'screen-review', 'screen-progress', 'screen-me', 'screen-live', 'screen-place'].forEach(function (s) { $(s).hidden = s !== id; }); }
   function err(el, msg) { el.textContent = msg || ''; el.hidden = !msg; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  /* Teachers may write [u]underline[/u], [b]bold[/b], [i]italic[/i] in questions and passages. */
-  function rich(s) {
-    return esc(s).replace(/\[u\]([\s\S]*?)\[\/u\]/g, '<u>$1</u>').replace(/\[b\]([\s\S]*?)\[\/b\]/g, '<b>$1</b>').replace(/\[i\]([\s\S]*?)\[\/i\]/g, '<i>$1</i>');
+  /* Teachers may format questions and passages: [b] [i] [u] [s] [sup] [sub] [color=red] [hl] [big] [small] [center] [right]
+     (the same list as richHtml in import-core.js; anything else stays as plain text). */
+  var RICH_COL = { red: '#c62828', blue: '#1f5f8b', green: '#2e7d32', orange: '#d9730d', purple: '#6a3fa0', grey: '#6b6b6b' };
+  var RICH_HL = { yellow: '#fff1a8', green: '#d4f2d4', blue: '#d6e8ff', pink: '#ffd9e6' };
+  function richHtml(h) {
+    h = String(h == null ? '' : h);
+    for (var round = 0; round < 3; round++) {   // tags inside tags
+      h = h.replace(/\[(b|i|u|s|sup|sub)\]([\s\S]*?)\[\/\1\]/g, '<$1>$2</$1>')
+        .replace(/\[color=(red|blue|green|orange|purple|grey)\]([\s\S]*?)\[\/color\]/g, function (m, c, t) { return '<span style="color:' + RICH_COL[c] + '">' + t + '</span>'; })
+        .replace(/\[hl(?:=(yellow|green|blue|pink))?\]([\s\S]*?)\[\/hl\]/g, function (m, c, t) { return '<span class="hlt" style="background:' + RICH_HL[c || 'yellow'] + '">' + t + '</span>'; })
+        .replace(/\[big\]([\s\S]*?)\[\/big\]/g, '<span style="font-size:1.25em">$1</span>')
+        .replace(/\[small\]([\s\S]*?)\[\/small\]/g, '<span style="font-size:.85em">$1</span>')
+        .replace(/\[(center|right)\]\n?([\s\S]*?)\[\/\1\]\n?/g, '<span style="display:block;text-align:$1">$2</span>');
+    }
+    return h;
   }
+  function rich(s) { return richHtml(esc(s)); }
   var toastTimer;
   function toast(msg, ms) {
     var t = $('toast'); t.textContent = msg; t.hidden = false;
@@ -1052,7 +1100,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       wrap.appendChild(qt); rvPaint(qt);
     }
     if (cur.media) wrap.appendChild(rvMedia(cur.media, 'q:' + cur.id));
-    if (cur.type === 'text') {
+    if (cur.type === 'text' || cur.type === 'dictation') {
       wrap.appendChild(rvTryBox(cur));
       if (shown) { var an = document.createElement('div'); an.className = 'rv-answer'; an.textContent = '✓ Answer: ' + (cur.answer.join('  /  ') || '(no answer key yet)'); wrap.appendChild(an); }
       if (rv.stats && st && st.typed.length) {
@@ -1589,6 +1637,76 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   if (params.get('from') === 'me' && params.get('code') && !rvTok && !pgTok) setTimeout(function () { $('code-btn').click(); }, 0);   // Start on My page: straight to the test
   window.addEventListener('hashchange', function () { if (meOk && /^#me\b/.test(location.hash) && !state.active) startMe(); });
 
+  /* ------------------------------------------------------------------ live quiz in class */
+  var LV = { code: '', who: '', t: '', v: 0, q: -1, busy: false, run: 0 };
+  var LV_COL = ['#d64545', '#2f6fc0', '#d89a2b', '#2f8f5b', '#7b4fb0'], LV_SH = ['▲', '◆', '●', '■', '★'];
+  $('live-link').hidden = !meOk;
+  function liveStart(code) {
+    show('screen-live'); document.title = 'Live quiz';
+    var saved = load('eslexam:live') || {};
+    if (code && saved.code === code && saved.t) { LV.code = saved.code; LV.who = saved.who; LV.t = saved.t; LV.v = 0; return livePoll(); }
+    var box = $('lv');
+    box.innerHTML = '<div class="pg-card lv-join"><h1>⚡ Live quiz</h1><label>Quiz number<input id="lv-code" inputmode="numeric" maxlength="6" placeholder="123456" value="' + esc(code || '') + '"></label>' +
+      '<label>Student ID<input id="lv-id" autocomplete="off" value="' + esc(load('eslexam:lastId') || '') + '"></label><label id="lv-pinf" hidden>PIN<input id="lv-pin" type="password" inputmode="numeric"></label>' +
+      '<button class="btn" id="lv-go" type="button">Join</button><p class="err" id="lv-err" hidden></p></div>';
+    $('lv-go').onclick = function () {
+      var c = $('lv-code').value.trim(), id = $('lv-id').value.trim();
+      if (!/^\d{6}$/.test(c)) return err($('lv-err'), 'The quiz number has 6 digits (look at the screen).');
+      if (!id) return err($('lv-err'), 'Type your Student ID.');
+      $('lv-go').disabled = true;
+      api('live_join', { code: c, studentId: id, pin: $('lv-pin').value }).then(function (r) {
+        LV.code = r.code; LV.who = r.who; LV.t = r.t; LV.v = 0; store('eslexam:live', { code: r.code, who: r.who, t: r.t, name: r.name }); store('eslexam:lastId', id);
+        livePoll();
+      }).catch(function (e) { $('lv-go').disabled = false; if (e.code === 'BAD_LOGIN' && /PIN/.test(e.message)) $('lv-pinf').hidden = false; err($('lv-err'), e.message); });
+    };
+  }
+  function livePoll() {
+    var run = ++LV.run;
+    api('live_poll', { code: LV.code, who: LV.who, t: LV.t, v: LV.v }, 20000).then(function (d) {
+      if (run !== LV.run) return;
+      var changed = d.v !== LV.v || d.phase === 'question';
+      LV.v = d.v; if (changed) liveDraw(d);
+      if (d.phase !== 'end') setTimeout(function () { if (run === LV.run) livePoll(); }, 100);
+    }).catch(function (e) {
+      if (run !== LV.run) return;
+      if (e.code === 'LIVE_JOIN' || e.code === 'LIVE_NONE') { try { localStorage.removeItem('eslexam:live'); } catch (x) {} return liveStart(LV.code); }
+      $('lv').innerHTML = '<div class="pg-card">' + esc(e.message) + ' Trying again…</div>'; setTimeout(function () { if (run === LV.run) livePoll(); }, 3000);
+    });
+  }
+  function liveDraw(d) {
+    var box = $('lv'), me = load('eslexam:live') || {};
+    var head = '<div class="lv-head"><span>' + esc(me.name || '') + '</span><b>' + d.score + ' points</b></div>';
+    if (d.phase === 'lobby') { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">✅ You are in!</div><p>' + esc(d.title) + '</p><p class="muted">Watch the screen. The quiz starts soon.</p></div>'; return; }
+    if (d.phase === 'question') {
+      if (d.mine) { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">Answer sent</div><p class="muted">Wait for the others…</p></div>'; return; }
+      if (LV.q === d.q && box.querySelector('.lv-opts')) return;   // still the same question on screen
+      LV.q = d.q;
+      var h = head + '<div class="lv-qn">Question ' + (d.q + 1) + ' / ' + d.total + '<span id="lv-t"></span></div><div class="lv-q">' + rich(d.question.text) + '</div><div class="lv-opts">';
+      d.question.options.forEach(function (o, i) { h += '<button type="button" class="lv-o" data-k="' + o.k + '" style="background:' + LV_COL[i % 5] + '"><span>' + LV_SH[i % 5] + '</span>' + esc(o.k + '. ' + o.t) + '</button>'; });
+      box.innerHTML = h + '</div>';
+      var end = Date.now() + d.left, t = $('lv-t');
+      (function tick() { if (!document.body.contains(t)) return; var s2 = Math.max(0, Math.ceil((end - Date.now()) / 1000)); t.textContent = ' · ' + s2 + 's'; if (s2 > 0) setTimeout(tick, 250); })();
+      box.querySelectorAll('.lv-o').forEach(function (b) {
+        b.onclick = function () {
+          box.querySelectorAll('.lv-o').forEach(function (x) { x.disabled = true; x.classList.toggle('pick', x === b); });
+          api('live_answer', { code: LV.code, who: LV.who, t: LV.t, q: d.q, ans: b.getAttribute('data-k') }).then(function () {
+            box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">Answer sent</div><p class="muted">Wait for the others…</p></div>';
+          }).catch(function (e) { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">⏱</div><p>' + esc(e.message) + '</p></div>'; });
+        };
+      });
+      return;
+    }
+    if (d.phase === 'reveal') {
+      box.innerHTML = head + '<div class="lv-wait ' + (d.right ? 'ok' : 'no') + '"><div class="lv-big">' + (d.right ? '✓ Right! +' + d.pts : d.mine ? '✗ Not this time' : '⏱ No answer') + '</div>' +
+        '<p>The answer: <b>' + esc((d.key || []).join(', ')) + '</b></p><p>You are number <b>' + d.rank + '</b> of ' + d.players + '</p></div>';
+      return;
+    }
+    box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">🏁 ' + (d.rank <= 3 ? ['🥇', '🥈', '🥉'][d.rank - 1] + ' ' : '') + 'Number ' + d.rank + ' of ' + d.players + '</div><p>' + d.score + ' points · XP added to My page</p><p><a href="#me">📋 My page</a></p></div>';
+    try { localStorage.removeItem('eslexam:live'); } catch (x) {}
+  }
+  if (meOk && (params.get('live') || /^#live\b/.test(location.hash)) && !rvTok && !pgTok) liveStart(params.get('live') || '');
+  window.addEventListener('hashchange', function () { if (meOk && /^#live\b/.test(location.hash) && !state.active) liveStart(''); });
+
   /* ------------------------------------------------------------------ installable app (phones, tablets, computers) */
   var installAsk = null;
   var isApp = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
@@ -1641,6 +1759,160 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         .catch(function (e2) { err($('me-err'), e2.message); b.disabled = false; b.textContent = 'Open my page'; });
     });
   }
+  /* ---------- ranking card ---------- */
+  var KIND_NAME = { xp: 'XP', improve: 'Most improved', avg: 'Average score', streak: '🔥 Streak' };
+  function rankHtml(r) {
+    var L = r.level, pct = L.next ? Math.round((L.xp - L.from) / (L.next - L.from) * 100) : 100;
+    var h = '<div class="pg-card rank"><h2>🏆 My ranking</h2>' +
+      '<div class="rk-top"><div class="rk-lv"><span class="rk-ic">' + L.icon + '</span><div><b>' + meEsc(L.name) + '</b><div class="muted">' + L.xp.toLocaleString('en-US') + ' XP' + (L.next ? ' · ' + (L.next - L.xp) + ' XP to ' + meEsc(L.nextName) : ' · top level') + '</div></div></div>' +
+      '<div class="rk-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="rk-stats"><div><b>' + r.week + '</b><span>XP this week</span></div><div><b>' + r.month + '</b><span>XP this month</span></div><div><b>' + (r.streak ? '🔥 ' + r.streak : '0') + '</b><span>days in a row (best ' + r.best + ')</span></div></div></div>';
+    if (r.badges.length) {
+      h += '<div class="rk-badges">';
+      r.badges.forEach(function (b, i) { h += '<button type="button" class="rk-b" data-badge="' + i + '" title="' + meEsc(b.desc + (b.note ? ' · ' + b.note : '') + ' · tap for a certificate') + '"><span>' + b.icon + '</span>' + meEsc(b.name) + '</button>'; });
+      h += '</div><div class="muted small">Tap a badge to download its certificate.</div>';
+    } else h += '<div class="muted small">No badges yet. Hand in tests, practise, review cards and come to class to earn XP and badges.</div>';
+    if (r.on) {
+      var kinds = Object.keys(KIND_NAME).filter(function (k) { return r.kinds[k]; });
+      h += '<div class="rk-tabs" id="rk-tabs">' + kinds.map(function (k) { return '<button type="button" data-kind="' + k + '"' + (k === 'xp' ? ' class="on"' : '') + '>' + KIND_NAME[k] + '</button>'; }).join('') + '</div>' +
+        '<div class="rk-opts"><span id="rk-per">' + ['week', 'month', 'all'].map(function (p) { return '<button type="button" data-per="' + p + '"' + (p === 'week' ? ' class="on"' : '') + '>' + { week: 'This week', month: 'This month', all: 'All time' }[p] + '</button>'; }).join('') + '</span>' +
+        (r.scopes.length > 1 ? '<select id="rk-scope">' + r.scopes.map(function (s2) { return '<option value="' + meEsc(s2.key) + '">' + meEsc(s2.label) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
+        '<div id="rk-board">' + boardHtml(r.board) + '</div>';
+      if (r.race && r.race.rows.length > 1) {
+        var mx = Math.max.apply(null, r.race.rows.map(function (x) { return x.avg; }).concat([1]));
+        h += '<h3 class="rk-h3">Classes of grade ' + meEsc(r.race.grade) + ' this month <span class="muted">(XP per student)</span></h3>';
+        r.race.rows.forEach(function (x, i) { h += '<div class="rk-race' + (x.cls === r.race.mine ? ' me' : '') + '"><span>' + (i + 1) + '. ' + meEsc(x.cls) + '</span><span class="bar"><i style="width:' + Math.round(x.avg / mx * 100) + '%"></i></span><b>' + x.avg + '</b></div>'; });
+      }
+      if (r.names === 'nick') h += '<div class="rk-nick"><label>My name on the board: <input id="rk-nick" maxlength="20" placeholder="a nickname (optional)" value="' + meEsc(r.nick) + '"></label> <button type="button" class="btn ghost" id="rk-nick-save">Save</button></div>';
+    }
+    return h + '</div>';
+  }
+  function boardHtml(b) {
+    if (!b || !b.top.length) return '<p class="muted">Nobody on this board yet.</p>';
+    var unit = function (x) { return b.kind === 'xp' ? x.value + ' XP' : b.kind === 'avg' ? x.value + '%' : b.kind === 'streak' ? x.value + ' days' : '+' + x.value + ' (' + x.from + '% → ' + x.to + '%)'; };
+    var medal = function (n) { return n === 1 ? '🥇' : n === 2 ? '🥈' : n === 3 ? '🥉' : n; };
+    var h = '<table class="rk-tab"><tbody>';
+    b.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td class="rk-n">' + medal(x.rank) + '</td><td>' + meEsc(x.name) + (x.me ? ' (you)' : '') + '<span class="muted"> · ' + meEsc(x.cls) + '</span></td><td class="num">' + unit(x) + '</td></tr>'; });
+    if (b.me && !b.top.some(function (x) { return x.me; })) h += '<tr class="gap"><td colspan="3">⋯</td></tr><tr class="me"><td class="rk-n">' + b.me.rank + '</td><td>' + meEsc(b.me.name) + ' (you)</td><td class="num">' + unit(b.me) + '</td></tr>';
+    h += '</tbody></table><div class="muted small">' + b.count + ' on this board' + (b.me ? ' · you are number ' + b.me.rank : '') + '</div>';
+    return h;
+  }
+  function rankWire(r) {
+    document.querySelectorAll('[data-badge]').forEach(function (btn) {
+      btn.onclick = function () {
+        var b = r.badges[Number(btn.getAttribute('data-badge'))], st = ME.data && ME.data.student || {};
+        var l = btn.innerHTML; btn.disabled = true;
+        ReviewPDF.cert([{ name: st.name, cls: st.cls, title: b.name, line: b.desc + (b.note ? ' (' + b.note + ')' : ''), date: new Date(b.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) }]).then(function (bytes) {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = 'Certificate ' + String(st.id || '').replace(/[^A-Za-z0-9 _-]/g, '') + ' ' + b.id.replace(/[^A-Za-z0-9-]/g, ' ').trim() + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+        }).catch(function (e) { alert(e.message); }).then(function () { btn.disabled = false; btn.innerHTML = l; });
+      };
+    });
+    if (!r.on) return;
+    var st = { kind: 'xp', period: 'week' };
+    var refresh = function () {
+      var sc = $('rk-scope') ? $('rk-scope').value : undefined;
+      $('rk-per').style.visibility = st.kind === 'xp' ? 'visible' : 'hidden';
+      api('me_board', { me: load('eslexam:me'), kind: st.kind, period: st.period, scope: sc }).then(function (b) { $('rk-board').innerHTML = boardHtml(b); }).catch(function (e) { $('rk-board').innerHTML = '<p class="muted">' + meEsc(e.message) + '</p>'; });
+    };
+    document.querySelectorAll('#rk-tabs [data-kind]').forEach(function (b) { b.onclick = function () { st.kind = b.getAttribute('data-kind'); document.querySelectorAll('#rk-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); refresh(); }; });
+    document.querySelectorAll('#rk-per [data-per]').forEach(function (b) { b.onclick = function () { st.period = b.getAttribute('data-per'); document.querySelectorAll('#rk-per button').forEach(function (x) { x.classList.toggle('on', x === b); }); refresh(); }; });
+    if ($('rk-scope')) $('rk-scope').onchange = refresh;
+    if ($('rk-nick-save')) $('rk-nick-save').onclick = function () {
+      api('me_nick', { me: load('eslexam:me'), nick: $('rk-nick').value }).then(function (x) { $('rk-nick').value = x.nick; refresh(); }).catch(function (e) { alert(e.message); });
+    };
+  }
+
+  /* ---------- my word list: flash cards ---------- */
+  function wordsHtml(w) {
+    return '<div class="pg-card words" id="wd-card"><h2>📒 My word list</h2><div id="wd-body">' + wordsBody(w) + '</div></div>';
+  }
+  function wordsBody(w) {
+    var h = '<div class="wd-top"><span><b>' + w.count + '</b> word' + (w.count === 1 ? '' : 's') + ' · <b>' + w.due + '</b> to review today · ' + w.learnt + ' learnt</span>' +
+      (w.due ? '<button type="button" class="btn" id="wd-go">Review now (' + w.due + ')</button>' : '') + '</div>';
+    h += '<details class="wd-add"><summary>✚ Add a word</summary><input id="wd-w" maxlength="60" placeholder="word or phrase"><input id="wd-m" maxlength="160" placeholder="meaning (optional, Vietnamese is fine)"><input id="wd-e" maxlength="240" placeholder="an example sentence (optional)"><button type="button" class="btn ghost" id="wd-save">Add</button></details>';
+    if (w.words.length) {
+      h += '<details class="wd-list"><summary>See all my words</summary><table>';
+      w.words.forEach(function (x) {
+        h += '<tr><td><b>' + meEsc(x.word) + '</b>' + (x.meaning ? '<div class="muted">' + meEsc(x.meaning) + '</div>' : '') + '</td><td class="muted small">' + (x.box >= 6 ? '✓ learnt' : 'box ' + x.box) + '</td>' +
+          '<td><a href="https://dictionary.cambridge.org/dictionary/english-vietnamese/' + encodeURIComponent(x.word.toLowerCase()) + '" target="_blank" rel="noopener">Look up</a> · <button type="button" class="link" data-wdel="' + x.id + '">Delete</button></td></tr>';
+      });
+      h += '</table></details>';
+    } else h += '<p class="muted small">Add words you want to remember. Words from vocabulary questions you get wrong are added too (after the test has closed).</p>';
+    return h;
+  }
+  function wordsWire(w) {
+    var me = load('eslexam:me');
+    var after = function (r) { ME.more.words = r; $('wd-body').innerHTML = wordsBody(r); wordsWire(r); };
+    if ($('wd-save')) $('wd-save').onclick = function () {
+      api('me_words', { me: me, op: 'add', word: $('wd-w').value, meaning: $('wd-m').value, example: $('wd-e').value }).then(after).catch(function (e) { alert(e.message); });
+    };
+    document.querySelectorAll('[data-wdel]').forEach(function (b) { b.onclick = function () { if (confirm('Delete this word?')) api('me_words', { me: me, op: 'del', id: Number(b.getAttribute('data-wdel')) }).then(after); }; });
+    if ($('wd-go')) $('wd-go').onclick = function () { wordsReview(w); };
+  }
+  function wordsReview(w) {
+    var me = load('eslexam:me'), now = Date.now();
+    var list = w.words.filter(function (x) { return x.box < 6 && x.due <= now; }), i = 0, known = 0;
+    var body = $('wd-body');
+    var draw = function () {
+      if (i >= list.length) {
+        body.innerHTML = '<div class="wd-done">🎉 Done! You knew ' + known + ' of ' + list.length + '.</div>';
+        api('me_words', { me: me, op: 'list' }).then(function (r) { setTimeout(function () { ME.more.words = r; body.innerHTML = wordsBody(r); wordsWire(r); }, 1500); });
+        return;
+      }
+      var x = list[i];
+      body.innerHTML = '<div class="wd-card"><div class="muted small">' + (i + 1) + ' / ' + list.length + '</div><div class="wd-word">' + meEsc(x.word) + ' <button type="button" class="speak" id="wd-say">🔊</button></div>' +
+        '<div class="wd-back" id="wd-back" hidden>' + (x.meaning ? '<div class="wd-mean">' + meEsc(x.meaning) + '</div>' : '<div class="muted">No meaning written: <a href="https://dictionary.cambridge.org/dictionary/english-vietnamese/' + encodeURIComponent(x.word.toLowerCase()) + '" target="_blank" rel="noopener">look it up</a></div>') +
+        (x.example ? '<div class="wd-ex">' + meEsc(x.example) + '</div>' : '') + '</div>' +
+        '<div class="bar" id="wd-a"><button type="button" class="btn" id="wd-flip">Show the meaning</button></div>' +
+        '<div class="bar" id="wd-b" hidden><button type="button" class="btn ghost" id="wd-no">Not yet</button><button type="button" class="btn" id="wd-yes">I knew it ✓</button></div></div>';
+      $('wd-say').onclick = function () { if (!('speechSynthesis' in window)) return; var u = new SpeechSynthesisUtterance(x.word); u.lang = 'en-GB'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); };
+      $('wd-flip').onclick = function () { $('wd-back').hidden = false; $('wd-a').hidden = true; $('wd-b').hidden = false; };
+      var ans = function (knew) { if (knew) known++; api('me_words', { me: me, op: 'review', id: x.id, knew: knew }).catch(function () {}); i++; draw(); };
+      $('wd-yes').onclick = function () { ans(true); }; $('wd-no').onclick = function () { ans(false); };
+    };
+    draw();
+  }
+
+  /* the second part of My page: ranking, class schedule, mock tests, word list */
+  function meMoreRender(m) {
+    var box = $('me-more'); if (!box) return;
+    var col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
+    var h = '';
+    if (m.rank) h += rankHtml(m.rank);
+    if (m.words && typeof wordsHtml === 'function') h += wordsHtml(m.words);
+    // class schedule and attendance
+    if (m.schedule && (m.schedule.next.length || m.schedule.last30.lessons)) {
+      var sc = m.schedule, nd = function (x) { return new Date(x + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+      h += '<div class="pg-card"><h2>📅 My classes</h2>';
+      if (sc.next.length) {
+        h += '<div class="sclist">';
+        sc.next.forEach(function (l) {
+          h += '<div class="scl' + (l.status === 'holiday' ? ' off' : '') + '"><b>' + nd(l.date) + '</b><span>' + l.start + '–' + l.end + (l.room ? ' · ' + meEsc(l.room) : '') + '</span>' +
+            (l.status === 'holiday' ? '<span class="muted">🏖 ' + meEsc(l.holiday || 'Holiday') + '</span>' : l.topic ? '<span class="muted">' + meEsc(l.topic) + '</span>' : '') + '</div>';
+        });
+        h += '</div>';
+      } else h += '<p class="muted">No lessons in the next 7 days.</p>';
+      if (sc.last30.lessons) {
+        var c = sc.last30;
+        h += '<div class="scatt">Attendance in the last 30 days: <b style="color:' + col(c.rate) + '">' + c.rate + '%</b> · ' + c.P + ' present' + (c.L ? ' · ' + c.L + ' late' : '') + (c.A ? ' · <b style="color:#b42318">' + c.A + ' absent</b>' : '') + (c.E ? ' · ' + c.E + ' excused' : '') + '</div>';
+      }
+      h += '</div>';
+    }
+    // IELTS full mock tests: a band for each skill and the Overall band
+    if (m.mocks && m.mocks.length) {
+      h += '<div class="pg-card"><h2>🏁 My IELTS mock tests</h2>';
+      m.mocks.forEach(function (m) {
+        var cell = function (lab, v) { return '<div class="mk"><span>' + lab + '</span><b>' + (v == null ? '–' : v) + '</b></div>'; };
+        h += '<div class="mockrow"><div class="t">' + meEsc(m.name) + '</div><div class="mks">' + cell('Listening', m.L) + cell('Reading', m.R) + cell('Writing', m.W) + cell('Speaking', m.S) +
+          '<div class="mk ov"><span>Overall</span><b>' + (m.overall == null ? '–' : m.overall) + '</b></div></div>' +
+          (m.overall == null ? '<div class="muted small">The Overall band shows when all four skills have a band (some may not be marked or shown yet).</div>' : '') + '</div>';
+      });
+      h += '<div class="muted small">Listening and Reading bands are estimates from the published IELTS score tables.</div></div>';
+    }
+    box.innerHTML = h;
+    if (m.rank) rankWire(m.rank);
+    if (m.words && typeof wordsWire === 'function') wordsWire(m.words);
+  }
   function meRender(d) {
     var box = $('me'), now = Date.now(), col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
     var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + meEsc(d.student.name) + '</h1><div class="muted">' +
@@ -1669,17 +1941,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         (t.opensAt ? '<span class="go">Not open yet</span>' : '<a class="go" href="' + location.pathname + '?code=' + encodeURIComponent(t.code) + '&from=me">' + (t.working ? 'Continue' : 'Start') + '</a>') + '</div>';
     });
     h += '</div>';
-    // IELTS full mock tests: a band for each skill and the Overall band
-    if (d.mocks && d.mocks.length) {
-      h += '<div class="pg-card"><h2>🏁 My IELTS mock tests</h2>';
-      d.mocks.forEach(function (m) {
-        var cell = function (lab, v) { return '<div class="mk"><span>' + lab + '</span><b>' + (v == null ? '–' : v) + '</b></div>'; };
-        h += '<div class="mockrow"><div class="t">' + meEsc(m.name) + '</div><div class="mks">' + cell('Listening', m.L) + cell('Reading', m.R) + cell('Writing', m.W) + cell('Speaking', m.S) +
-          '<div class="mk ov"><span>Overall</span><b>' + (m.overall == null ? '–' : m.overall) + '</b></div></div>' +
-          (m.overall == null ? '<div class="muted small">The Overall band shows when all four skills have a band (some may not be marked or shown yet).</div>' : '') + '</div>';
-      });
-      h += '<div class="muted small">Listening and Reading bands are estimates from the published IELTS score tables.</div></div>';
-    }
+    h += '<div id="me-more"></div>';   // ranking, schedule, mock tests, word list: loaded just after
     // writing feedback
     if (d.writing.length) {
       h += '<div class="pg-card"><h2>My writing</h2>';
@@ -1701,7 +1963,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       h += '<div class="pg-card"><h2>My results</h2><table><thead><tr><th>Date</th><th>Test</th><th class="num">Score</th><th></th></tr></thead><tbody>';
       d.done.forEach(function (x) {
         h += '<tr><td>' + meDay(x.at) + '</td><td>' + meEsc(x.title || x.code) + (x.practice ? '<span class="chip p">Practice</span>' : '') + '</td><td class="num">' +
-          (x.percent == null ? '<span class="muted">Hidden</span>' : x.score + ' / ' + x.max + ' <b style="color:' + col(x.percent) + '">(' + x.percent + '%)</b>' + (x.band != null ? '<div class="me-band" title="Estimated from the published IELTS score tables">IELTS band ≈ ' + x.band + '</div>' : '')) + '</td><td>' +
+          (x.level ? 'Level <b>' + meEsc(x.level) + '</b>' : x.percent == null ? '<span class="muted">Hidden</span>' : x.score + ' / ' + x.max + ' <b style="color:' + col(x.percent) + '">(' + x.percent + '%)</b>' + (x.band != null ? '<div class="me-band" title="Estimated from the published IELTS score tables">IELTS band ≈ ' + x.band + '</div>' : '')) + '</td><td>' +
           (x.view ? '<button class="btn small" type="button" data-view="' + x.view + '">👁 My answers</button>' : x.review ? '<a href="' + meEsc(x.review) + '">See my answers</a>' : x.viewLater ? '<span class="muted">after the test closes</span>' : '') + '</td></tr>';
       });
       h += '</tbody></table><div class="muted" style="margin-top:6px">“My answers” shows your test again: ✓ right, ✗ wrong.</div></div>';
@@ -1727,6 +1989,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       h += '</tbody></table></div>';
     }
     box.innerHTML = h;
+    if (d.more) api('me_more', { me: load('eslexam:me') }, 30000).then(function (m) { ME.more = m; meMoreRender(m); }).catch(function () {});
     $('me-out').onclick = function () { try { localStorage.removeItem('eslexam:me'); } catch (e) {} meSignIn(); };
     installWire();
     if ($('rv-start')) $('rv-start').onclick = meReview;
@@ -1772,7 +2035,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
           }
           lastP = x.passage;
           h += '<div class="at-q ' + k + '"><div class="at-n"><span class="at-mark">' + { ok: '✓', bad: '✗', blank: '○', unk: '?' }[k] + '</span> ' + x.no + '</div><div class="at-body"><div class="at-text">' + rich(x.text) + '</div>';
-          if (x.type === 'text' || x.type === 'essay') h += '<div class="at-ans">' + (x.a ? 'Your answer: <b>' + meEsc(x.a) + '</b>' : '<span class="muted">Not answered</span>') + '</div>';
+          if (x.type === 'text' || x.type === 'essay' || x.type === 'dictation') h += '<div class="at-ans">' + (x.a ? 'Your answer: <b>' + meEsc(x.a) + '</b>' : '<span class="muted">Not answered</span>') + '</div>';
           else {
             var picked = x.type === 'multi' ? String(x.a || '').split(',') : x.type === 'order' ? [] : [x.a], ks = (x.options || []).map(function (o) { return o.k; });
             h += '<div class="at-opts">' + (x.options || []).map(function (o, i) {
@@ -1810,7 +2073,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (!items.length) { box.innerHTML = '<div class="pg-card">Nothing to review right now. 🎉 <button class="btn" type="button" id="rv-back">Back</button></div>'; $('rv-back').onclick = startMe; return; }
       one();
     }).catch(function (e) { box.innerHTML = '<div class="pg-card">' + meEsc(e.message) + ' <button class="btn" type="button" id="rv-back">Back</button></div>'; $('rv-back').onclick = startMe; });
-    function fmt(t) { return meEsc(t).replace(/\[b\]/g, '<b>').replace(/\[\/b\]/g, '</b>').replace(/\[i\]/g, '<i>').replace(/\[\/i\]/g, '</i>').replace(/\[u\]/g, '<u>').replace(/\[\/u\]/g, '</u>').replace(/\n/g, '<br>'); }
+    function fmt(t) { return richHtml(meEsc(t)).replace(/\n/g, '<br>'); }
     function mediaHtml(m) { if (!m || !/^https:\/\//.test(m.url) && !/^http:\/\/localhost/.test(m.url)) return ''; return m.type === 'audio' ? '<audio controls src="' + meEsc(m.url) + '"></audio>' : '<img src="' + meEsc(m.url) + '" alt="" style="max-width:100%;border-radius:10px">'; }
     function one() {
       var q = items[i], h = '<div class="pg-card rvq"><div class="muted">Review ' + (i + 1) + ' of ' + items.length + ' · from ' + meEsc(q.from) + '</div>';
@@ -2171,7 +2434,41 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   });
 
   /* ------------------------------------------------------------------ 3. exam */
+  /* ---------- placement test: one question at a time, the next one depends on the answer ---------- */
+  function placeBegin(r) {
+    exitFullscreen(); show('screen-place'); document.title = r.test.title || 'Placement test';
+    var off = r.serverNow - Date.now(), end = r.deadline;
+    var draw = function (d) {
+      var box = $('pl');
+      if (d.done) {
+        var res = d.result || {};
+        var h = '<div class="pg-card pl-res"><div class="muted">' + esc(r.test.title || 'Placement test') + '</div><h1>Your level: <span class="pl-lv">' + esc(res.level || '–') + '</span></h1>' +
+          '<p>' + res.right + ' right out of ' + res.asked + ' questions.</p>';
+        if (res.by && res.by.length) { h += '<table class="pl-tab"><tr><th>Level</th><th>Right</th></tr>'; res.by.forEach(function (b) { h += '<tr><td>' + esc(b.level) + '</td><td>' + b.right + ' / ' + b.asked + '</td></tr>'; }); h += '</table>'; }
+        h += '<p class="muted small">The questions got harder after each right answer and easier after each wrong one. Your teacher sees this result too.</p>' + (meOk ? '<p><a href="#me">📋 My page</a></p>' : '') + '</div>';
+        box.innerHTML = h; return;
+      }
+      var q = d.question;
+      var h2 = '<div class="pl-top"><span>Question ' + (d.i + 1) + ' of ' + d.n + '</span><span id="pl-t"></span></div><div class="pl-bar"><i style="width:' + Math.round(d.i / d.n * 100) + '%"></i></div>' +
+        (q.instruction ? '<div class="instr">' + rich(q.instruction) + '</div>' : '') + '<div class="pl-q">' + rich(q.text) + '</div><div class="pl-opts">';
+      q.options.forEach(function (o, i) { h2 += '<button type="button" class="option" data-k="' + o.k + '"><span class="letter">' + 'ABCDE'[i] + '</span><span class="otext">' + rich(o.t) + '</span></button>'; });
+      box.innerHTML = h2 + '</div>';
+      box.querySelectorAll('[data-k]').forEach(function (b) {
+        b.onclick = function () {
+          box.querySelectorAll('[data-k]').forEach(function (x) { x.disabled = true; });
+          b.setAttribute('aria-checked', 'true');
+          api('place_answer', { token: r.token, q: q.id, ans: b.getAttribute('data-k') }).then(draw).catch(function (e) { alert(e.message); box.querySelectorAll('[data-k]').forEach(function (x) { x.disabled = false; }); });
+        };
+      });
+    };
+    (function tick() {
+      var t = $('pl-t'); if (t && end) { var left = Math.max(0, end - (Date.now() + off)), m = Math.floor(left / 60000), s2 = Math.floor(left % 60000 / 1000); t.textContent = '⏱ ' + m + ':' + String(s2).padStart(2, '0'); }
+      if (!$('screen-place').hidden) setTimeout(tick, 1000);
+    })();
+    draw(r);
+  }
   function beginExam(r) {
+    if (r.placement) return placeBegin(r);
     state.token = r.token; state.test = r.test; state.student = r.student;
     state.questions = r.questions; state.passages = r.passages || {};
     state.deadline = r.deadline; state.offset = r.serverNow - Date.now();
@@ -2180,6 +2477,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     state.rec = r.rec || null;
     state.times = r.times || {}; QT.id = null; QT.at = 0;
     state.practice = r.test.mode === 'practice';
+    state.readAloud = r.readAloud || '';
     state.writing = r.test.mode === 'writing';
     document.body.classList.toggle('writing', state.writing);
     state.timeLimit = !state.practice || r.test.durationMinutes > 0;
@@ -2191,7 +2489,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (backup) {
       Object.keys(backup.answers || {}).forEach(function (q) {
         var qq = state.questions.filter(function (x) { return x.id === q; })[0];
-        var ok = qq && (qq.type === 'text' || qq.type === 'essay' ? typeof backup.answers[q] === 'string'
+        var ok = qq && (qq.type === 'text' || qq.type === 'essay' || qq.type === 'dictation' ? typeof backup.answers[q] === 'string'
           : qq.type === 'multi' || qq.type === 'order' ? String(backup.answers[q]).split(',').every(function (L) { return qq.options.some(function (o) { return o.k === L; }); })
           : qq.options.some(function (o) { return o.k === backup.answers[q]; }));
         if (ok) state.answers[q] = backup.answers[q];
@@ -2314,7 +2612,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         if (cur.instruction) { var pi = document.createElement('div'); pi.className = 'instr'; pi.textContent = cur.instruction; pp.appendChild(pi); words(pi, 'ip:' + cur.passage); }
         if (p.title) { var h = document.createElement('h3'); h.innerHTML = rich(p.title); pp.appendChild(h); words(h, 'pt:' + cur.passage); }
         var mm = mediaEl(p.media, 'p:' + cur.passage); if (mm) pp.appendChild(mm);
-        var pt = document.createElement('div'); pt.className = 'ptext'; pt.innerHTML = markBlanks(rich(p.text), cur.passage); pp.appendChild(pt);
+        var pt = document.createElement('div'); pt.className = 'ptext'; pt.innerHTML = markBlanks(rich(p.text), cur.passage);
+        if (state.readAloud === 'all' && String(p.text || '').trim()) pp.appendChild(speakBtn(function () { return (p.title ? plain(p.title) + '. ' : '') + plain(p.text); }, 'Read the text aloud'));
+        pp.appendChild(pt);
         words(pt, 'p:' + cur.passage);
         Array.prototype.forEach.call(pt.querySelectorAll('mark.blank'), function (mk) {
           mk.addEventListener('click', function () { if (hlOn()) return; var i = indexOfId(mk.dataset.q); if (i >= 0) go(i); });
@@ -2352,7 +2652,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (compact) { var cm = mediaEl(p.media, 'p:' + cur.passage); if (cm) wrap.appendChild(cm); }
     wrap.appendChild(num);
     if (!side) { var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); gapify(qt, cur); wrap.appendChild(qt); words(qt, 'q:' + cur.id); }
+    if (state.readAloud && cur.type !== 'dictation') wrap.appendChild(speakBtn(function () {
+      return plain(cur.text).replace(/_{2,}|\.{3,}|…+/g, ' blank ') + (cur.options && cur.options.length ? '. ' + cur.options.map(function (o, i) { return 'ABCDE'[i] + '. ' + plain(o.t); }).join('. ') : '');
+    }, 'Read the question aloud'));
     var qm = mediaEl(cur.media, 'q:' + cur.id); if (qm) wrap.appendChild(qm);
+    if (cur.type === 'dictation') { wrap.appendChild(dictBox(cur)); finishRender(cur, wrap); return; }
     if (cur.type === 'text') {
       wrap.appendChild(typedBox(cur));
       if (state.practice) { var tf = pFeedback(cur); if (tf) wrap.appendChild(tf); }
@@ -2542,6 +2846,60 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   });
 
   /* Word form / gap-fill: the student types the word. No spell-check, autocorrect or pasting. */
+  /* ---------- read aloud (the browser's own voice) ---------- */
+  function plain(t) { var d = document.createElement('div'); d.innerHTML = rich(String(t || '')); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function speakBtn(getText, label) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'speak'; b.textContent = '🔊 ' + (label || 'Read aloud');
+    if (!('speechSynthesis' in window)) { b.disabled = true; b.title = 'This browser cannot read aloud'; return b; }
+    b.addEventListener('click', function () {
+      var sy = window.speechSynthesis;
+      if (sy.speaking) { sy.cancel(); b.classList.remove('on'); return; }
+      var u = new SpeechSynthesisUtterance(getText()); u.lang = 'en-GB'; u.rate = 0.9;
+      var v = sy.getVoices().filter(function (x) { return /^en(-|_)(GB|US)/i.test(x.lang); });
+      if (v.length) u.voice = v.filter(function (x) { return /GB/i.test(x.lang); })[0] || v[0];
+      u.onend = u.onerror = function () { b.classList.remove('on'); };
+      b.classList.add('on'); sy.speak(u);
+    });
+    return b;
+  }
+  /* In a typing box the arrows move the cursor; at the very end → goes to the next question, at the very start ← to the one before */
+  function edgeArrow(e, box) {
+    if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return false;
+    var a = box.selectionStart, b = box.selectionEnd, n = box.value.length;
+    if (a !== b) return false;
+    if (e.key === 'ArrowRight' && a === n && state.idx < state.questions.length - 1) { e.preventDefault(); go(state.idx + 1); return true; }
+    if (e.key === 'ArrowLeft' && a === 0 && state.idx > 0) { e.preventDefault(); go(state.idx - 1); return true; }
+    return false;
+  }
+  /* ---------- dictation: listen, then type the whole sentence ---------- */
+  function dictBox(cur) {
+    var box = document.createElement('div'); box.className = 'typed dict';
+    var lab = document.createElement('label'); lab.textContent = 'Type exactly what you hear'; lab.htmlFor = 'dict-input';
+    var ta = document.createElement('textarea'); ta.id = 'dict-input'; ta.rows = 3; ta.maxLength = 700; ta.value = state.answers[cur.id] || '';
+    ['autocomplete', 'autocorrect', 'autocapitalize'].forEach(function (a) { ta.setAttribute(a, 'off'); });
+    ta.spellcheck = false; ta.setAttribute('data-gramm', 'false'); ta.setAttribute('data-enable-grammarly', 'false'); ta.setAttribute('translate', 'no');
+    var warn = document.createElement('div'); warn.className = 'ime'; warn.hidden = true;
+    warn.textContent = 'Vietnamese typing seems to be on (Unikey / EVKey / Telex). Turn it off, then retype.';
+    ta.addEventListener('input', function () {
+      var v = ta.value.replace(/\s+/g, ' ').trim();
+      if (v) state.answers[cur.id] = v; else delete state.answers[cur.id];
+      warn.hidden = !/[^\x00-\x7F’‘]/.test(ta.value); changed(); updatePalette();
+    });
+    var dpc = state.practice ? state.checks[cur.id] : null;
+    if (dpc && dpc.done) ta.readOnly = true;
+    ta.addEventListener('keydown', function (e) {
+      if (edgeArrow(e, ta)) return;
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {   // Enter: check (practice) or next question; Shift+Enter: a new line
+        e.preventDefault();
+        if (state.practice && !(dpc && dpc.done)) pCheck(cur.id, ta.value); else go(state.idx + 1);
+      }
+    });
+    var hint = document.createElement('div'); hint.className = 'muted small'; hint.textContent = 'Each missing, wrong or extra word loses a little. Capital letters and punctuation do not count.' + (state.practice ? ' Press Enter to check.' : '');
+    box.appendChild(lab); box.appendChild(ta); box.appendChild(warn); box.appendChild(hint);
+    if (state.practice) { var pf = pFeedback(cur); if (pf) box.appendChild(pf); }
+    setTimeout(function () { if (!hlOn()) ta.focus(); }, 0);
+    return box;
+  }
   function typedBox(cur) {
     var box = document.createElement('div'); box.className = 'typed';
     var lab = document.createElement('label'); lab.textContent = 'Your answer'; lab.htmlFor = 'typed-input';
@@ -2563,7 +2921,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var pc = state.practice ? state.checks[cur.id] : null;
     if (pc && pc.done) { inp.readOnly = true; inp.classList.add(pc.right ? 'p-ok' : 'p-no'); }
     inp.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
+      if (edgeArrow(e, inp)) return;
+      if (e.key !== 'Enter' || e.isComposing) return;
       e.preventDefault();
       if (state.practice && !(pc && pc.done)) pCheck(cur.id, inp.value);     // practice: Enter checks the answer
       else go(state.idx + 1);
@@ -2832,13 +3191,14 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (c.key && c.key.length) {                       // only when the teacher shows the correct answer
         var k = document.createElement('div');
         var byT = {}; (cur.options || []).forEach(function (o) { byT[o.k] = plainOpt(o.t); });
-        k.textContent = cur.type === 'text' ? 'Correct answer: ' + c.key.join('  /  ')
+        k.textContent = cur.type === 'text' || cur.type === 'dictation' ? 'Correct answer: ' + c.key.join('  /  ')
           : cur.type === 'order' ? 'The right order: ' + c.key.map(function (x) { return byT[x] || x; }).join('  →  ')
           : 'The correct answer' + (c.key.length > 1 ? 's are ' : ' is ') + c.key.map(function (x) { return shownLetter(cur, x); }).join(', ') + '.';
         box.appendChild(k);
       }
     } else { box.className = 'pfb try'; b.textContent = '✗ Not quite. Try again.'; }
     if (b) box.appendChild(b);
+    if (cur.type === 'dictation' && c.dict && !c.right) { var dw = document.createElement('div'); dw.className = 'dwords'; dw.textContent = c.dict.right + ' of ' + c.dict.of + ' words right.'; box.insertBefore(dw, box.children[1] || null); }
     if (c.done && c.explain) {
       var x = document.createElement('div'); x.className = 'ex';
       x.innerHTML = rich(cur.type === 'text' ? c.explain : String(c.explain).replace(/^([A-E])([.)]\s)/, function (m, L, rest) { return shownLetter(cur, L) + rest; }));
@@ -3200,6 +3560,31 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function clearClipboard() { try { navigator.clipboard.writeText('Screenshots are not allowed during this test.').catch(function () {}); } catch (e) {} }
 
   var BLOCK_CTRL = 'acvxpsufghjodrtnwlkie=+-0'.split('');
+  /* Handy keys on the exam screen (tests and practice): A–E choose an answer, ← / → move between questions,
+     in practice Enter = Check and, once checked, the next question. */
+  function examKeys(e) {
+    var k = e.key || '', lk = k.toLowerCase();
+    if (e.defaultPrevented || e.isComposing || !state.active || state.finished || $('screen-exam').hidden) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable)) return;   // typing (also the writing box)
+    if (!$('lock').hidden || !$('review').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('.modal:not([hidden]), dialog[open]')) return;
+    if (state.writing || !q()) return;
+    var i = 'abcde'.indexOf(lk);
+    if (i >= 0 && k.length === 1 && q().options && q().options[i]) {
+      e.preventDefault();
+      if (q().type === 'multi') multiToggle(q(), q().options[i].k); else if (q().type === 'order') orderAdd(q(), q().options[i].k); else choose(q().id, q().options[i].k);
+    }
+    else if (k === 'ArrowRight' && !e.shiftKey) { e.preventDefault(); go(state.idx + 1); }
+    else if (k === 'ArrowLeft' && !e.shiftKey) { e.preventDefault(); go(state.idx - 1); }
+    else if (k === 'Enter' && state.practice) {
+      var t = e.target;
+      if (t && t.tagName === 'BUTTON') { if (!t.classList.contains('option')) return; e.preventDefault(); }   // Enter on another button presses it; on an answer it does not send it again
+      var pb = document.querySelector('#screen-exam .pcheck:not([disabled])'), pcq = state.checks[q().id];
+      if (pb) { e.preventDefault(); pb.click(); }
+      else if (pcq && pcq.done) { e.preventDefault(); go(state.idx + 1); }
+    }
+  }
+  document.addEventListener('keydown', function (e) { if (state.practice) examKeys(e); });   // practice has no lockdown guards
   var guards = {
     keydown: function (e) {
       var k = e.key || '', lk = k.toLowerCase(), mod = e.ctrlKey || e.metaKey;
@@ -3210,16 +3595,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if ($('review').hidden === false && k === 'Escape') { $('review').hidden = true; e.preventDefault(); return; }
       if ((mod && BLOCK_CTRL.indexOf(lk) >= 0) || /^F([1-9]|1[0-2])$/.test(k) || k === 'Escape' || k === 'ContextMenu' ||
           (e.altKey && /^(arrowleft|arrowright|home|tab|f4|d)$/.test(lk))) { e.preventDefault(); e.stopPropagation(); return; }
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;   // typing (also the writing box)
-      if (!$('lock').hidden || !$('review').hidden || mod || e.altKey) return;
-      // Handy keys: A–E choose an answer, arrows move between questions
-      var i = 'abcde'.indexOf(lk);
-      if (i >= 0 && k.length === 1 && q().options[i]) {
-        e.preventDefault();
-        if (q().type === 'multi') multiToggle(q(), q().options[i].k); else if (q().type === 'order') orderAdd(q(), q().options[i].k); else choose(q().id, q().options[i].k);
-      }
-      else if (k === 'ArrowRight') { e.preventDefault(); go(state.idx + 1); }
-      else if (k === 'ArrowLeft') { e.preventDefault(); go(state.idx - 1); }
+      examKeys(e);
     },
     keyup: function (e) {
       if (e.key === 'PrintScreen') { e.preventDefault(); clearClipboard(); violation('SCREENSHOT', 'A screenshot key was pressed.'); }
@@ -3387,7 +3763,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       });
     function detail(x) {
       var k = kind(x), head = { ok: '✓ Right', bad: '✗ Wrong', blank: '○ Not answered', unk: '? Not marked yet' }[k];
-      var ans = !x.a ? 'You did not answer this question.' : x.type === 'text' ? 'Your answer: “' + x.a + '”'
+      var ans = !x.a ? 'You did not answer this question.' : x.type === 'text' || x.type === 'dictation' ? 'Your answer: “' + x.a + '”'
         : (function () {   // the letter the student saw (options may have been shuffled)
             var opts = x.options || [], ks = opts.map(function (o) { return o.k; });
             if (x.type === 'multi' || x.type === 'order') {
@@ -3499,7 +3875,8 @@ var ReviewPDF = (function () {
   /* "[b]bold[/b] [u]under[/u]" → runs of text with their style */
   function runs(s) {
     var out = [], st = { b: 0, i: 0, u: 0 }, re = /\[(\/?)([biu])\]/g, last = 0, m;
-    s = String(s || '').replace(/\r/g, '').replace(/\t/g, ' ');
+    s = String(s || '').replace(/\r/g, '').replace(/\t/g, ' ')
+      .replace(/\[\/?(?:s|sup|sub|big|small|center|right)\]|\[color=(?:red|blue|green|orange|purple|grey)\]|\[\/color\]|\[hl(?:=(?:yellow|green|blue|pink))?\]|\[\/hl\]/g, '');   // the PDF keeps bold, italic and underline
     while ((m = re.exec(s))) {
       if (m.index > last) out.push({ t: s.slice(last, m.index), b: st.b, i: st.i, u: st.u });
       st[m[2]] = m[1] ? 0 : 1; last = re.lastIndex;
@@ -3588,7 +3965,7 @@ var ReviewPDF = (function () {
     /* height of a question, so a short question is never split over two pages */
     function questionHeight(q) {
       var h = 11 * 1.6 + wrap(runs(q.text), 11, R - L).length * 11 * 1.5 + 6;
-      if (q.type === 'text') h += 11 * 1.7;
+      if (q.type === 'text' || q.type === 'dictation') h += 11 * 1.7;
       else q.options.forEach(function (o) { h += wrap(runs(o.t), 10.5, R - (L + 42)).length * 10.5 * 1.45 + 3; });
       return h + 14;
     }
@@ -3636,7 +4013,7 @@ var ReviewPDF = (function () {
       para(q.text, { size: 11, lh: 1.5 });
       if (q.media) para(q.media.type === 'audio' ? '[Listening recording]' : '[Picture]', { size: 9.5, color: C.muted, force: function () { return F.i; } });
       y -= 3;
-      if (q.type === 'text') {
+      if (q.type === 'text' || q.type === 'dictation') {
         ensure(size * 1.7);
         var col = !q.a ? C.muted : q.ok === 1 ? C.green : q.ok === 0 ? C.red : C.ink;
         if (q.a) mark(q.ok, L + 2, size + 1);
@@ -3943,8 +4320,45 @@ var ReviewPDF = (function () {
     });
   }
 
+  /* Certificates: one landscape page per person. list: [{ name, title, line, date, by, cls }] (emoji are left out: the font has none) */
+  function buildCert(list, fb) {
+    var P = window.PDFLib, rgb = P.rgb;
+    var clean = function (t) { return String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim(); };
+    return P.PDFDocument.create().then(function (pdf) {
+      pdf.registerFontkit(window.fontkit);
+      return Promise.all([pdf.embedFont(fb[0], { subset: true }), pdf.embedFont(fb[1], { subset: true }), pdf.embedFont(fb[2], { subset: true })]).then(function (F) {
+        var W = 842, H = 595, navy = rgb(0.12, 0.37, 0.55), gold = rgb(0.78, 0.6, 0.18), grey = rgb(0.35, 0.35, 0.35);
+        var center = function (pg, t, y, f, size, color) { t = clean(t); var w = f.widthOfTextAtSize(t, size); while (w > W - 140 && size > 10) { size -= 1; w = f.widthOfTextAtSize(t, size); } pg.drawText(t, { x: (W - w) / 2, y: y, size: size, font: f, color: color || rgb(0.1, 0.1, 0.1) }); };
+        list.forEach(function (c) {
+          var pg = pdf.addPage([W, H]);
+          pg.drawRectangle({ x: 0, y: 0, width: W, height: H, color: rgb(0.99, 0.98, 0.95) });
+          pg.drawRectangle({ x: 22, y: 22, width: W - 44, height: H - 44, borderColor: navy, borderWidth: 5 });
+          pg.drawRectangle({ x: 34, y: 34, width: W - 68, height: H - 68, borderColor: gold, borderWidth: 1.5 });
+          center(pg, 'CERTIFICATE', H - 120, F[1], 44, navy);
+          center(pg, 'of achievement', H - 152, F[2], 18, gold);
+          center(pg, 'This certificate is awarded to', H - 215, F[0], 15, grey);
+          center(pg, c.name, H - 275, F[1], 38);
+          pg.drawLine({ start: { x: W / 2 - 200, y: H - 290 }, end: { x: W / 2 + 200, y: H - 290 }, thickness: 1, color: gold });
+          if (c.cls) center(pg, 'Class ' + c.cls, H - 315, F[0], 13, grey);
+          center(pg, c.title, H - 360, F[1], 22, navy);
+          if (c.line) center(pg, c.line, H - 390, F[2], 14, grey);
+          var y = 105;
+          pg.drawLine({ start: { x: 110, y: y }, end: { x: 330, y: y }, thickness: 0.8, color: grey });
+          pg.drawLine({ start: { x: W - 330, y: y }, end: { x: W - 110, y: y }, thickness: 0.8, color: grey });
+          var d = clean(c.date || ''), b = clean(c.by || 'Teacher');
+          pg.drawText(d, { x: 220 - F[0].widthOfTextAtSize(d, 13) / 2, y: y + 8, size: 13, font: F[0] });
+          pg.drawText('Date', { x: 220 - F[0].widthOfTextAtSize('Date', 11) / 2, y: y - 16, size: 11, font: F[0], color: grey });
+          pg.drawText(b, { x: W - 220 - F[2].widthOfTextAtSize(b, 13) / 2, y: y + 8, size: 13, font: F[2] });
+          pg.drawText('Teacher', { x: W - 220 - F[0].widthOfTextAtSize('Teacher', 11) / 2, y: y - 16, size: 11, font: F[0], color: grey });
+        });
+        return pdf.save();
+      });
+    });
+  }
+
   return {
     make: function (d) { return load().then(function (fb) { return build(d, fb); }); },
+    cert: function (list) { return load().then(function (fb) { return buildCert(list, fb); }); },
     imageBytes: imageBytes
   };
 })();
