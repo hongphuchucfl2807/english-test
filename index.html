@@ -116,8 +116,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   #screen-exam[hidden], #screen-review[hidden] { display: none; }
   #screen-exam > .body, #screen-review > .body { min-height: 0; overflow: hidden; }
   .stage > .pane { min-height: 0; }
-  .topbar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
-  .topbar .who { min-width: 0; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 6px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  #screen-exam .topbar #x-finish { padding: 7px 16px; min-height: 0; margin-left: 4px; gap: 0; }
+  .topbar .who { min-width: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }   /* not the green "✓ you" card */
   .topbar .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar .student { color: var(--muted); font-size: .82rem; }
   .spacer { flex: 1; }
@@ -129,7 +130,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   #offline-bar.back { background: #1e7b45; }
   .pill.warns { background: var(--warn-soft); color: var(--warn); }
   .pill.warns.zero { background: #f1efe9; color: var(--muted); }
-  .timer { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; padding: 6px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); min-width: 92px; text-align: center; }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.1rem; padding: 4px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); min-width: 92px; text-align: center; }
   .timer.low { background: var(--warn-soft); color: var(--warn); }
   .timer.critical { background: var(--danger-soft); color: var(--danger); animation: pulse 1s infinite; }
   @keyframes pulse { 50% { opacity: .6; } }
@@ -139,7 +140,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .body { display: grid; grid-template-columns: 1fr 232px; min-height: 0; }
   .stage { display: grid; grid-template-columns: 1fr; min-height: 0; overflow: hidden; }
   .stage.with-passage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .pane { overflow-y: auto; padding: 28px 36px 40px; }
+  .pane { overflow-y: auto; padding: 20px 32px 28px; }
   .passage { background: #fbfaf7; border-right: 1px solid var(--line); }
   .passage h3 { margin: 0 0 12px; font-size: 1.05rem; }
   .passage .ptext { white-space: pre-wrap; line-height: 1.75; }
@@ -151,7 +152,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   table.rtab td.rh { font-weight: 700; background: var(--paper); } table.rtab td.rt { text-align: center; font-size: 1.08em; background: var(--card); }
   /* a whole part on one page */
   .stage.partmode .qwrap { max-width: 900px; }
-  .parthead { position: sticky; top: -28px; z-index: 3; background: var(--paper); margin: -28px -36px 18px; padding: 12px 36px 10px; border-bottom: 1px solid var(--line); }
+  .parthead { position: sticky; top: -20px; z-index: 3; background: var(--paper); margin: -20px -32px 18px; padding: 12px 32px 10px; border-bottom: 1px solid var(--line); }
   .parthead .partt { font-weight: 700; font-size: .95em; margin-bottom: 6px; } .parthead .media { margin: 0; }
   .notes { margin: 0 0 26px; } .notes h3 { margin: 0 0 10px; font-size: 1.05em; text-align: center; }
   .notes .ntext { white-space: pre-wrap; line-height: 2.1; }
@@ -198,7 +199,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .rk-race { display: grid; grid-template-columns: 90px 1fr 50px; gap: 8px; align-items: center; font-size: .9rem; margin: 3px 0; } .rk-race .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .rk-race .bar i { display: block; height: 100%; background: var(--accent); } .rk-race.me { font-weight: 700; }
   .rk-nick { margin-top: 12px; font-size: .9rem; } .rk-nick input { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); }
   .lv { max-width: 720px; margin: 0 auto; padding: 14px; } .lv-join label { display: block; margin: 10px 0; } .lv-join input { display: block; width: 100%; font-size: 1.3rem; padding: 10px; border-radius: 10px; border: 1.5px solid var(--line); margin-top: 4px; }
-  .lv-head { display: flex; justify-content: space-between; padding: 8px 4px 14px; font-size: 1.05rem; } .lv-qn { color: var(--muted); margin-bottom: 6px; }
+  .lv-pw { display: flex; gap: 8px; justify-content: center; margin: 0 0 12px; flex-wrap: wrap; }
+  .lv-p { border: 2px solid #f2c14e; background: #fff8e1; color: #6b4e00; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+  .lv-p:disabled { opacity: .4; cursor: default; } .lv-p.on { opacity: 1; background: #f2c14e; color: #3b2b00; }
+  .lv-o.gone { opacity: .15; } .lv-streak { color: #d9730d; font-weight: 700; }
+  .lv-head { display: flex; justify-content: space-between; gap: 10px; padding: 8px 52px 14px 4px; font-size: 1.05rem; } .lv-qn { color: var(--muted); margin-bottom: 6px; }
   .lv-q { font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; white-space: pre-line; }
   .lv-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .lv-o { border: 0; border-radius: 14px; color: #fff; font: inherit; font-size: 1.1rem; font-weight: 700; padding: 22px 12px; min-height: 96px; text-align: left; display: flex; gap: 10px; align-items: center; cursor: pointer; }
   .lv-o span { font-size: 1.5rem; } .lv-o:disabled { opacity: .45; } .lv-o.pick { opacity: 1; outline: 4px solid #111; }
@@ -285,6 +290,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   #screen-progress { padding: 24px 16px 60px; }
   .pg { max-width: 920px; margin: 0 auto; }
   .pg-card { background: #fff; border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 0 var(--line, #e2ded4); }
+  .todo-cls { margin-top: 10px; } .todo-cls + .todo-cls { border-top: 1px solid var(--line, #e2ded4); padding-top: 8px; }
+  .todo-cls h3 { font-size: 14px; margin: 4px 0 4px; display: flex; align-items: center; gap: 7px; } .todo-cls h3 i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
   .pg h1 { margin: 0 0 2px; font-size: 1.5rem; } .pg h2 { margin: 0 0 10px; font-size: 1.05rem; }
   .pg table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   .pg th, .pg td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line, #e2ded4); }
@@ -392,7 +399,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .legend .a { background: var(--accent-soft); border-color: #bcd3e6; }
   .legend .f { background: var(--warn); border-color: var(--warn); border-radius: 50%; }
 
-  .bottombar { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--card); border-top: 1px solid var(--line); }
+  .bottombar { display: flex; align-items: center; gap: 10px; padding: 6px 16px; background: var(--card); border-top: 1px solid var(--line); }
+  .bottombar .btn { padding-top: 8px; padding-bottom: 8px; min-height: 0; }
   .bottombar .btn { gap: 0; }
 
   /* ---------- overlays ---------- */
@@ -749,6 +757,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     </div>
     <div class="sizer" aria-label="Text size"><button id="fs-down" title="Smaller text">A−</button><button id="fs-up" title="Larger text">A+</button><button id="x-disp" title="Dark mode, easy-to-read font" aria-label="Display options" style="font-weight:700">Aa</button></div>
     <div class="timer" id="x-timer">--:--</div>
+    <button class="btn" id="x-finish">Finish<span class="lbl">&nbsp;test</span></button>
   </header>
   <div class="body">
     <div class="stage" id="x-stage">
@@ -769,8 +778,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     <button class="btn warn" id="x-flag" aria-label="Mark for review"><span class="ico">⚑</span><span class="lbl" id="x-flag-lbl">&nbsp;Mark for review</span></button>
     <button class="btn ghost" id="x-qlist" aria-label="All questions"><span class="ico">☰</span>&nbsp;<span id="x-qlist-n"></span></button>
     <div class="spacer"></div>
-    <button class="btn ghost" id="x-next" aria-label="Next question"><span class="lbl">Next&nbsp;</span><span class="ico">→</span></button>
-    <button class="btn" id="x-finish">Finish<span class="lbl">&nbsp;test</span></button>
+    <button class="btn" id="x-next" aria-label="Next question"><span class="lbl">Next&nbsp;</span><span class="ico">→</span></button>
   </footer>
 </section>
 
@@ -1105,7 +1113,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var shown = rv.all || rv.reveal[cur.id];
     // passage (re-drawn only when it changes, so highlights and audio stay)
     var compact = p && !String(p.text || '').trim() && !String(p.title || '').trim() && !p.transcript;
-    var side = !(p && !compact) && longStem(cur.text);
+    var side = !(p && !compact) && (longStem(cur.text) || splitQ(cur));
     if (p && !compact) {
       if (pp.dataset.pid !== cur.passage) {
         pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0; pp.dataset.instr = cur.instruction || '';
@@ -1127,14 +1135,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     } else if (side) {
       pp.textContent = ''; pp.dataset.pid = 'q:' + cur.id; pp.scrollTop = 0;
       if (cur.instruction) { var si = document.createElement('div'); si.className = 'instr'; si.textContent = cur.instruction; pp.appendChild(si); }
+      if (compact && p.media) pp.appendChild(rvMedia(p.media, 'p:' + cur.passage));
       var sq = document.createElement('div'); sq.className = 'qtext qleft'; sq.dataset.hkey = 'q:' + cur.id; sq.dataset.html = rich(cur.text);
       pp.appendChild(sq); rvPaint(sq);
+      if (cur.media) pp.appendChild(rvMedia(cur.media, 'q:' + cur.id));
       pp.hidden = false; stage.classList.add('with-passage');
     } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
 
     wrap.textContent = '';
     if (((!p || compact) && !side || (p && !compact && cur.instruction && cur.instruction !== pp.dataset.instr)) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); }
-    if (compact && p.media) wrap.appendChild(rvMedia(p.media, 'p:' + cur.passage));
+    if (compact && p.media && !side) wrap.appendChild(rvMedia(p.media, 'p:' + cur.passage));
     var num = document.createElement('div'); num.className = 'qnum';
     num.textContent = 'Question ' + cur.no + ' of ' + d.questions.length;
     var pct = rvPct(cur.id), st = d.stats.perQuestion[cur.id];
@@ -1147,7 +1157,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var qt = document.createElement('p'); qt.className = 'qtext'; qt.dataset.hkey = 'q:' + cur.id; qt.dataset.html = rich(cur.text);
       wrap.appendChild(qt); rvPaint(qt);
     }
-    if (cur.media) wrap.appendChild(rvMedia(cur.media, 'q:' + cur.id));
+    if (cur.media && !side) wrap.appendChild(rvMedia(cur.media, 'q:' + cur.id));
     if (cur.type === 'text' || cur.type === 'dictation') {
       wrap.appendChild(rvTryBox(cur));
       if (shown) { var an = document.createElement('div'); an.className = 'rv-answer'; an.textContent = '✓ Answer: ' + (cur.answer.join('  /  ') || '(no answer key yet)'); wrap.appendChild(an); }
@@ -1277,6 +1287,19 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
   /* A question too long to sit above its options (sentences a–e to put in order, a short text…) is shown like a passage:
      the question on the left, the options on the right, so all of them can be seen without scrolling. */
+  /* a single question on a wide screen: the question on the left, the answers on the right (like a text and its questions) */
+  function splitQ(cur) {
+    return window.innerWidth >= 900 && !!cur && /^(choice|match|multi|order)$/.test(cur.type) && (cur.options || []).length >= 2;
+  }
+  var splitWas = null, splitT = null;
+  window.addEventListener('resize', function () {
+    var now = window.innerWidth >= 900; if (splitWas === null) { splitWas = now; return; }
+    if (now === splitWas) return; splitWas = now;
+    clearTimeout(splitT); splitT = setTimeout(function () {
+      if (!$('screen-exam').hidden && typeof renderQuestion === 'function' && state && state.questions && state.questions.length) { $('x-passage').dataset.pid = ''; renderQuestion(); }
+      if (typeof rv !== 'undefined' && rv && !$('screen-review').hidden) { $('rv-passage').dataset.pid = ''; rvRender(); }
+    }, 150);
+  });
   function longStem(t) {
     var plain = String(t || '').replace(/\[\/?[biu]\]/g, '');
     var lines = plain.split('\n').filter(function (l) { return l.trim(); });
@@ -1723,20 +1746,40 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   function liveDraw(d) {
     var box = $('lv'), me = load('eslexam:live') || {};
-    var head = '<div class="lv-head"><span>' + esc(me.name || '') + '</span><b>' + d.score + ' points</b></div>';
+    var head = '<div class="lv-head"><span>' + esc(me.name || '') + '</span>' + (d.streak > 1 ? '<span class="lv-streak">🔥 ' + d.streak + ' in a row</span>' : '') + '<b>' + d.score + ' points</b></div>';
     if (d.phase === 'lobby') { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">✅ You are in!</div><p>' + esc(d.title) + '</p><p class="muted">Watch the screen. The quiz starts soon.</p></div>'; return; }
     if (d.phase === 'question') {
       if (d.mine) { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">Answer sent</div><p class="muted">Wait for the others…</p></div>'; return; }
       if (LV.q === d.q && box.querySelector('.lv-opts')) return;   // still the same question on screen
       LV.q = d.q;
-      var h = head + '<div class="lv-qn">Question ' + (d.q + 1) + ' / ' + d.total + '<span id="lv-t"></span></div><div class="lv-q">' + rich(d.question.text) + '</div><div class="lv-opts">';
+      var h = head + '<div class="lv-qn">Question ' + (d.q + 1) + ' / ' + d.total + '<span id="lv-t"></span></div><div class="lv-q">' + rich(d.question.text) + '</div>';
+      // power-ups: each once in the quiz, before answering
+      if (d.powers) {
+        h += '<div class="lv-pw">';
+        Object.keys(d.powers).forEach(function (k) {
+          var used = d.used && d.used[k] !== undefined, now = used && d.used[k] === d.q;
+          h += '<button type="button" class="lv-p' + (now ? ' on' : '') + '" data-p="' + k + '"' + (used ? ' disabled' : '') + ' title="' +
+            ({ fifty: 'Takes away two wrong answers', double: 'Double points for this question if you are right', shield: 'If your answer is wrong: 300 points and your streak stays' })[k] + '">' + esc(d.powers[k]) + (now ? ' ✓' : '') + '</button>';
+        });
+        h += '</div>';
+      }
+      h += '<div class="lv-opts">';
       d.question.options.forEach(function (o, i) { h += '<button type="button" class="lv-o" data-k="' + o.k + '" style="background:' + LV_COL[i % 5] + '"><span>' + LV_SH[i % 5] + '</span>' + esc(o.k + '. ' + o.t) + '</button>'; });
       box.innerHTML = h + '</div>';
+      box.querySelectorAll('.lv-p').forEach(function (pb) {
+        pb.onclick = function () {
+          box.querySelectorAll('.lv-p').forEach(function (x) { x.disabled = true; });
+          api('live_power', { code: LV.code, who: LV.who, t: LV.t, q: d.q, power: pb.getAttribute('data-p') }).then(function (r) {
+            pb.classList.add('on'); pb.textContent += ' ✓'; d.used = r.used;
+            (r.remove || []).forEach(function (k) { var o = box.querySelector('.lv-o[data-k="' + k + '"]'); if (o) { o.disabled = true; o.classList.add('gone'); } });
+          }).catch(function (e) { alert(e.message); box.querySelectorAll('.lv-p').forEach(function (x) { x.disabled = !!(d.used && d.used[x.getAttribute('data-p')] !== undefined); }); });
+        };
+      });
       var end = Date.now() + d.left, t = $('lv-t');
       (function tick() { if (!document.body.contains(t)) return; var s2 = Math.max(0, Math.ceil((end - Date.now()) / 1000)); t.textContent = ' · ' + s2 + 's'; if (s2 > 0) setTimeout(tick, 250); })();
       box.querySelectorAll('.lv-o').forEach(function (b) {
         b.onclick = function () {
-          box.querySelectorAll('.lv-o').forEach(function (x) { x.disabled = true; x.classList.toggle('pick', x === b); });
+          box.querySelectorAll('.lv-o, .lv-p').forEach(function (x) { x.disabled = true; if (x.classList.contains('lv-o')) x.classList.toggle('pick', x === b); });
           api('live_answer', { code: LV.code, who: LV.who, t: LV.t, q: d.q, ans: b.getAttribute('data-k') }).then(function () {
             box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">Answer sent</div><p class="muted">Wait for the others…</p></div>';
           }).catch(function (e) { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">⏱</div><p>' + esc(e.message) + '</p></div>'; });
@@ -1745,8 +1788,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       return;
     }
     if (d.phase === 'reveal') {
-      box.innerHTML = head + '<div class="lv-wait ' + (d.right ? 'ok' : 'no') + '"><div class="lv-big">' + (d.right ? '✓ Right! +' + d.pts : d.mine ? '✗ Not this time' : '⏱ No answer') + '</div>' +
-        '<p>The answer: <b>' + esc((d.key || []).join(', ')) + '</b></p><p>You are number <b>' + d.rank + '</b> of ' + d.players + '</p></div>';
+      var pwTxt = d.power === 'double' && d.right ? ' (×2)' : d.power === 'shield' && !d.right && d.mine ? '' : '';
+      box.innerHTML = head + '<div class="lv-wait ' + (d.right ? 'ok' : 'no') + '"><div class="lv-big">' + (d.right ? '✓ Right! +' + d.pts + pwTxt : d.mine ? (d.power === 'shield' ? '🛡 Shield: +' + d.pts : '✗ Not this time') : '⏱ No answer') + '</div>' +
+        '<p>The answer: <b>' + esc((d.key || []).join(', ')) + '</b></p><p>You are number <b>' + d.rank + '</b> of ' + d.players + '</p>' +
+        (d.auto && d.q + 1 < d.total ? '<p class="muted">The next question comes in a few seconds…</p>' : '') + '</div>';
       return;
     }
     box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">🏁 ' + (d.rank <= 3 ? ['🥇', '🥈', '🥉'][d.rank - 1] + ' ' : '') + 'Number ' + d.rank + ' of ' + d.players + '</div><p>' + d.score + ' points · XP added to My page</p><p><a href="#me">📋 My page</a></p></div>';
@@ -1925,17 +1970,19 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function meMoreRender(m) {
     var box = $('me-more'); if (!box) return;
     var col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
-    var h = '';
+    var h = '', sh = '', myCls = (ME.data && ME.data.student && ME.data.student.classes) || [];
     if (m.rank) h += rankHtml(m.rank);
     if (m.words && typeof wordsHtml === 'function') h += wordsHtml(m.words);
-    // class schedule and attendance
+    // class schedule and attendance (at the top of the page, under Review)
     if (m.schedule && (m.schedule.next.length || m.schedule.last30.lessons)) {
+      var h0 = h; h = '';
       var sc = m.schedule, nd = function (x) { return new Date(x + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
       h += '<div class="pg-card"><h2>📅 My classes</h2>';
       if (sc.next.length) {
         h += '<div class="sclist">';
         sc.next.forEach(function (l) {
-          h += '<div class="scl' + (l.status === 'holiday' ? ' off' : '') + '"><b>' + nd(l.date) + '</b><span>' + l.start + '–' + l.end + (l.room ? ' · ' + meEsc(l.room) : '') + '</span>' +
+          var many = myCls.length > 1 && l.cls, cc = many ? meClsColour(l.cls, myCls) : '';
+          h += '<div class="scl' + (l.status === 'holiday' ? ' off' : '') + '"' + (many ? ' style="border-left:4px solid ' + cc + ';padding-left:8px"' : '') + '><b>' + nd(l.date) + '</b><span>' + l.start + '–' + l.end + (many ? ' · <b style="color:' + cc + '">' + meEsc(l.cls) + '</b>' : '') + (l.room ? ' · ' + meEsc(l.room) : '') + '</span>' +
             (l.status === 'holiday' ? '<span class="muted">🏖 ' + meEsc(l.holiday || 'Holiday') + '</span>' : l.topic ? '<span class="muted">' + meEsc(l.topic) + '</span>' : '') + '</div>';
         });
         h += '</div>';
@@ -1945,6 +1992,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         h += '<div class="scatt">Attendance in the last 30 days: <b style="color:' + col(c.rate) + '">' + c.rate + '%</b> · ' + c.P + ' present' + (c.L ? ' · ' + c.L + ' late' : '') + (c.A ? ' · <b style="color:#b42318">' + c.A + ' absent</b>' : '') + (c.E ? ' · ' + c.E + ' excused' : '') + '</div>';
       }
       h += '</div>';
+      sh = h; h = h0;
     }
     // IELTS full mock tests: a band for each skill and the Overall band
     if (m.mocks && m.mocks.length) {
@@ -1958,9 +2006,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       h += '<div class="muted small">Listening and Reading bands are estimates from the published IELTS score tables.</div></div>';
     }
     box.innerHTML = h;
+    var sbox = $('me-sched'); if (sbox) sbox.innerHTML = sh;
     if (m.rank) rankWire(m.rank);
     if (m.words && typeof wordsWire === 'function') wordsWire(m.words);
   }
+  var ME_COLOURS = ['#1f77b4', '#d62728', '#2ca02c', '#ff7f0e', '#9467bd', '#17becf', '#e377c2', '#8c564b'];
+  function meClsColour(c, list) { var i = (list || []).map(function (x) { return x.toUpperCase(); }).indexOf(String(c || '').toUpperCase()); return ME_COLOURS[(i < 0 ? 0 : i) % ME_COLOURS.length]; }
   function meRender(d) {
     var box = $('me'), now = Date.now(), col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
     var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + meEsc(d.student.name) + '</h1><div class="muted">' +
@@ -1974,10 +2025,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         'Questions you got wrong come back after 1, 3, 7 and 14 days.</div></div>' +
         (rv.due ? '<button class="btn" type="button" id="rv-start">Start review</button>' : '') + '</div>';
     }
-    // to do
-    h += '<div class="pg-card"><h2>To do</h2>';
-    if (!d.todo.length) h += '<div class="muted">Nothing to do right now. 🎉</div>';
-    d.todo.forEach(function (t) {
+    h += '<div id="me-sched"></div>';   // the class schedule: filled when the second part of the page arrives
+    // to do (a student in several classes: one part for each class)
+    var todoRow = function (t) {
       var chip = t.kind === 'writing' ? '<span class="chip w">Writing</span>' : t.fix ? '<span class="chip f">Fix my mistakes</span>' : t.kind === 'practice' ? '<span class="chip p">Practice</span>' : '<span class="chip">Test</span>';
       var sub = [];
       if (t.opensAt) sub.push('Opens ' + meDay(t.opensAt, true));
@@ -1985,10 +2035,31 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (t.minutes) sub.push(t.minutes + ' min');
       if (t.working) sub.push('<b>You have started this one</b>');
       else if (t.done) sub.push('Done ' + t.done + '×');
-      h += '<div class="todo"><div><div class="t">' + meEsc(t.title) + chip + '</div><div class="s">' + sub.join(' · ') + '</div></div>' +
+      return '<div class="todo"><div><div class="t">' + meEsc(t.title) + chip + '</div><div class="s">' + sub.join(' · ') + '</div></div>' +
         (t.opensAt ? '<span class="go">Not open yet</span>' : '<a class="go" href="' + location.pathname + '?code=' + encodeURIComponent(t.code) + '&from=me">' + (t.working ? 'Continue' : 'Start') + '</a>') + '</div>';
-    });
+    };
+    var myCls = d.student.classes || [];
+    h += '<div class="pg-card"><h2>To do</h2>';
+    if (!d.todo.length) h += '<div class="muted">Nothing to do right now. 🎉</div>';
+    else if (myCls.length > 1) {
+      myCls.concat(['']).forEach(function (c) {
+        var part = d.todo.filter(function (t) { return (t.cls || '') === c || (c === '' && t.cls && myCls.indexOf(t.cls) < 0); });
+        if (!part.length && c === '') return;
+        h += '<div class="todo-cls"><h3>' + (c ? '<i style="background:' + meClsColour(c, myCls) + '"></i>Class ' + meEsc(c) : 'For all my classes') + '</h3>' +
+          (part.length ? part.map(todoRow).join('') : '<div class="muted small">Nothing to do for this class. 🎉</div>') + '</div>';
+      });
+    } else h += d.todo.map(todoRow).join('');
     h += '</div>';
+    // results
+    if (d.done.length) {
+      h += '<div class="pg-card"><h2>My results</h2><table><thead><tr><th>Date</th><th>Test</th><th class="num">Score</th><th></th></tr></thead><tbody>';
+      d.done.forEach(function (x) {
+        h += '<tr><td>' + meDay(x.at) + '</td><td>' + meEsc(x.title || x.code) + (x.practice ? '<span class="chip p">Practice</span>' : '') + '</td><td class="num">' +
+          (x.level ? 'Level <b>' + meEsc(x.level) + '</b>' : x.percent == null ? '<span class="muted">Hidden</span>' : x.score + ' / ' + x.max + ' <b style="color:' + col(x.percent) + '">(' + x.percent + '%)</b>' + (x.band != null ? '<div class="me-band" title="Estimated from the published IELTS score tables">IELTS band ≈ ' + x.band + '</div>' : '')) + '</td><td>' +
+          (x.view ? '<button class="btn small" type="button" data-view="' + x.view + '">👁 My answers</button>' : x.review ? '<a href="' + meEsc(x.review) + '">See my answers</a>' : x.viewLater ? '<span class="muted">after the test closes</span>' : '') + '</td></tr>';
+      });
+      h += '</tbody></table><div class="muted" style="margin-top:6px">“My answers” shows your test again: ✓ right, ✗ wrong.</div></div>';
+    }
     h += '<div id="me-more"></div>';   // ranking, schedule, mock tests, word list: loaded just after
     // writing feedback
     if (d.writing.length) {
@@ -2005,16 +2076,6 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       });
       if (d.errors && d.errors.length) h += '<div class="muted" style="margin-top:8px">Mistakes you make most: ' + d.errors.slice(0, 4).map(function (e) { return meEsc(e.label) + ' (' + e.n + ')'; }).join(', ') + '</div>';
       h += '</div>';
-    }
-    // results
-    if (d.done.length) {
-      h += '<div class="pg-card"><h2>My results</h2><table><thead><tr><th>Date</th><th>Test</th><th class="num">Score</th><th></th></tr></thead><tbody>';
-      d.done.forEach(function (x) {
-        h += '<tr><td>' + meDay(x.at) + '</td><td>' + meEsc(x.title || x.code) + (x.practice ? '<span class="chip p">Practice</span>' : '') + '</td><td class="num">' +
-          (x.level ? 'Level <b>' + meEsc(x.level) + '</b>' : x.percent == null ? '<span class="muted">Hidden</span>' : x.score + ' / ' + x.max + ' <b style="color:' + col(x.percent) + '">(' + x.percent + '%)</b>' + (x.band != null ? '<div class="me-band" title="Estimated from the published IELTS score tables">IELTS band ≈ ' + x.band + '</div>' : '')) + '</td><td>' +
-          (x.view ? '<button class="btn small" type="button" data-view="' + x.view + '">👁 My answers</button>' : x.review ? '<a href="' + meEsc(x.review) + '">See my answers</a>' : x.viewLater ? '<span class="muted">after the test closes</span>' : '') + '</td></tr>';
-      });
-      h += '</tbody></table><div class="muted" style="margin-top:6px">“My answers” shows your test again: ✓ right, ✗ wrong.</div></div>';
     }
     // skills
     if (d.skills && d.skills.length) {
@@ -2654,7 +2715,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var p = cur.passage ? state.passages[cur.passage] : null;
     var compact = p && !String(p.text || '').trim() && !String(p.title || '').trim();   // e.g. a listening part with only a recording
     var stage = $('x-stage'), pp = $('x-passage');
-    var side = !(p && !compact) && longStem(cur.text);   // a long question (e.g. sentences a–e to put in order): its text goes on the left
+    // a long question (e.g. sentences a–e to put in order), or any question with answers to choose on a wide screen: its text goes on the left
+    var side = !(p && !compact) && (longStem(cur.text) || splitQ(cur));
     if (p && !compact) {
       if (pp.dataset.pid !== cur.passage) {
         pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0;
@@ -2680,7 +2742,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (pp.dataset.pid !== 'q:' + cur.id) {
         pp.textContent = ''; pp.dataset.pid = 'q:' + cur.id; pp.scrollTop = 0;
         if (cur.instruction) { var si = document.createElement('div'); si.className = 'instr'; si.textContent = cur.instruction; pp.appendChild(si); words(si, 'iq:' + cur.id); }
+        if (compact) { var cm0 = mediaEl(p.media, 'p:' + cur.passage); if (cm0) pp.appendChild(cm0); }   // the recording with the question, on the left
         var sq = document.createElement('div'); sq.className = 'qtext qleft'; sq.innerHTML = rich(cur.text); gapify(sq, cur); pp.appendChild(sq); words(sq, 'q:' + cur.id);
+        var sm = mediaEl(cur.media, 'q:' + cur.id); if (sm) pp.appendChild(sm);
       }
       pp.hidden = false; stage.classList.add('with-passage');
     } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
@@ -2699,13 +2763,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     // a passage with several groups of questions (IELTS: "Questions 1–4", "Questions 5–6"…): a group's own instruction goes above its question
     var otherGroup = p && !compact && cur.instruction && cur.instruction !== pp.dataset.instr;
     if (((!p || compact) && !side || otherGroup) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); words(ins, 'iq:' + cur.id); }
-    if (compact) { var cm = mediaEl(p.media, 'p:' + cur.passage); if (cm) wrap.appendChild(cm); }
+    if (compact && !side) { var cm = mediaEl(p.media, 'p:' + cur.passage); if (cm) wrap.appendChild(cm); }
     wrap.appendChild(num);
     if (!side) { var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); gapify(qt, cur); wrap.appendChild(qt); words(qt, 'q:' + cur.id); }
     if (state.readAloud && cur.type !== 'dictation') wrap.appendChild(speakBtn(function () {
       return plain(cur.text).replace(/_{2,}|\.{3,}|…+/g, ' blank ') + (cur.options && cur.options.length ? '. ' + cur.options.map(function (o, i) { return 'ABCDE'[i] + '. ' + plain(o.t); }).join('. ') : '');
     }, 'Read the question aloud'));
-    var qm = mediaEl(cur.media, 'q:' + cur.id); if (qm) wrap.appendChild(qm);
+    var qm = side ? null : mediaEl(cur.media, 'q:' + cur.id); if (qm) wrap.appendChild(qm);
     if (cur.type === 'essay') { wrap.appendChild(essayBox(cur)); finishRender(cur, wrap); return; }
     if (cur.type === 'dictation') { wrap.appendChild(dictBox(cur)); finishRender(cur, wrap); return; }
     if (cur.type === 'text') {
