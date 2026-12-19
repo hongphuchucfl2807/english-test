@@ -136,10 +136,13 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .passage h3 { margin: 0 0 12px; font-size: 1.05rem; }
   .passage .ptext { white-space: pre-wrap; line-height: 1.75; }
   .qwrap { max-width: 760px; margin: 0 auto; width: 100%; }
-  .instr { font-style: italic; color: var(--muted); font-size: .9em; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 0 0 18px; }
+  .instr { font-style: italic; color: var(--muted); font-size: .9em; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 0 0 18px; white-space: pre-line; }
   mark.blank { background: #f1efe9; color: inherit; border-radius: 4px; padding: 0 3px; cursor: pointer; transition: background .2s; white-space: nowrap; }
   mark.blank.answered { background: var(--accent-soft); }
   mark.blank.active { background: #ffe9a8; box-shadow: 0 0 0 2px #f2c94c; }
+  .done-exam { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin: 6px 0 0; }
+  .done-exam small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); margin-top: 3px; }
+  .me-band { font-size: .8rem; color: var(--accent); font-weight: 600; }
   .qnum { color: var(--muted); font-size: .85rem; letter-spacing: .03em; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; }
   /* practice */
   .prac-note { background: #eef6ef; border: 1.5px solid #9fd0ae; border-radius: 12px; padding: 12px 16px; margin: 14px 0; }
@@ -254,6 +257,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .essay sup { color: #b42318; font-weight: 700; font-size: .7rem; margin-left: 1px; }
   .fixes { margin: 6px 0 0; padding-left: 20px; font-size: .92rem; } .fixes li { margin: 4px 0; }
   .fixes .code { font-weight: 700; color: #b42318; } .fixes .arrow { color: #2f7d4f; font-weight: 600; }
+  .at-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .at-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .at-filter button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: .9rem; }
+  .at-filter button[aria-pressed=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .at-instr { font-style: italic; color: var(--muted); margin: 16px 0 6px; white-space: pre-line; }
+  .at-q { display: grid; grid-template-columns: 54px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .at-n { font-weight: 700; } .at-q.ok .at-mark { color: var(--ok); } .at-q.bad .at-mark { color: var(--danger); } .at-q.blank .at-mark, .at-q.unk .at-mark { color: var(--muted); }
+  .at-text { margin-bottom: 8px; } .at-opts { display: grid; gap: 5px; }
+  .at-o { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .at-o .letter { font-weight: 700; color: var(--muted); min-width: 18px; } .at-o.good { border-color: var(--ok); background: var(--ok-soft); } .at-o.wrong { border-color: var(--danger); background: var(--danger-soft); }
+  .at-you { margin-left: auto; font-size: .75rem; font-weight: 600; color: var(--muted); } .at-ans { margin-top: 6px; }
   .review-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 2px solid #c9d9e8; }
   .rvq .rvt { font-size: 1.1rem; margin: 10px 0 14px; } .rvq .rvo { display: grid; gap: 10px; }
   .rvq .option.rv-key { border-color: var(--ok); background: var(--ok-soft); } .rvq .option[aria-checked=true]:not(.rv-key) { border-color: var(--danger); background: var(--danger-soft); }
@@ -980,7 +994,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var side = !(p && !compact) && longStem(cur.text);
     if (p && !compact) {
       if (pp.dataset.pid !== cur.passage) {
-        pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0;
+        pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0; pp.dataset.instr = cur.instruction || '';
         if (cur.instruction) { var pi = document.createElement('div'); pi.className = 'instr'; pi.textContent = cur.instruction; pp.appendChild(pi); }
         if (p.title) { var h = document.createElement('h3'); h.innerHTML = rich(p.title); pp.appendChild(h); }
         if (p.media) pp.appendChild(rvMedia(p.media, 'p:' + cur.passage));
@@ -1005,7 +1019,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     } else { pp.hidden = true; pp.dataset.pid = ''; stage.classList.remove('with-passage'); }
 
     wrap.textContent = '';
-    if ((!p || compact) && !side && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); }
+    if (((!p || compact) && !side || (p && !compact && cur.instruction && cur.instruction !== pp.dataset.instr)) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); }
     if (compact && p.media) wrap.appendChild(rvMedia(p.media, 'p:' + cur.passage));
     var num = document.createElement('div'); num.className = 'qnum';
     num.textContent = 'Question ' + cur.no + ' of ' + d.questions.length;
@@ -1600,10 +1614,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       h += '<div class="pg-card"><h2>My results</h2><table><thead><tr><th>Date</th><th>Test</th><th class="num">Score</th><th></th></tr></thead><tbody>';
       d.done.forEach(function (x) {
         h += '<tr><td>' + meDay(x.at) + '</td><td>' + meEsc(x.title || x.code) + (x.practice ? '<span class="chip p">Practice</span>' : '') + '</td><td class="num">' +
-          (x.percent == null ? '<span class="muted">Hidden</span>' : x.score + ' / ' + x.max + ' <b style="color:' + col(x.percent) + '">(' + x.percent + '%)</b>') + '</td><td>' +
-          (x.review ? '<a href="' + meEsc(x.review) + '">See my answers</a>' : '') + '</td></tr>';
+          (x.percent == null ? '<span class="muted">Hidden</span>' : x.score + ' / ' + x.max + ' <b style="color:' + col(x.percent) + '">(' + x.percent + '%)</b>' + (x.band != null ? '<div class="me-band" title="Estimated from the published IELTS score tables">IELTS band ≈ ' + x.band + '</div>' : '')) + '</td><td>' +
+          (x.view ? '<button class="btn small" type="button" data-view="' + x.view + '">👁 My answers</button>' : x.review ? '<a href="' + meEsc(x.review) + '">See my answers</a>' : x.viewLater ? '<span class="muted">after the test closes</span>' : '') + '</td></tr>';
       });
-      h += '</tbody></table><div class="muted" style="margin-top:6px">“See my answers” appears after a test has closed.</div></div>';
+      h += '</tbody></table><div class="muted" style="margin-top:6px">“My answers” shows your test again: ✓ right, ✗ wrong.</div></div>';
     }
     // skills
     if (d.skills && d.skills.length) {
@@ -1628,6 +1642,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     box.innerHTML = h;
     $('me-out').onclick = function () { try { localStorage.removeItem('eslexam:me'); } catch (e) {} meSignIn(); };
     if ($('rv-start')) $('rv-start').onclick = meReview;
+    box.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { meAttempt(b.getAttribute('data-view')); }; });
     box.querySelectorAll('[data-wpdf]').forEach(function (btn) {
       btn.onclick = function () {
         var w = d.writing[Number(btn.getAttribute('data-wpdf'))], l = btn.textContent;
@@ -1639,6 +1654,64 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         }).catch(function (e) { alert('The PDF could not be made: ' + e.message); }).then(function () { btn.disabled = false; btn.textContent = l; });
       };
     });
+  }
+  /* a test the student did, again: their answers, ✓ right, ✗ wrong (like their PDF; correct answers are never shown) */
+  function meAttempt(id) {
+    var box = $('me'), me = load('eslexam:me');
+    box.innerHTML = '<div class="pg-card">Loading…</div>'; window.scrollTo(0, 0);
+    api('me_attempt', { me: me, id: Number(id) }, 30000).then(function (d) {
+      var kind = function (x) { return !x.a ? 'blank' : x.ok === 1 ? 'ok' : x.ok === -1 ? 'unk' : 'bad'; }, n = { ok: 0, bad: 0, blank: 0, unk: 0 }, filter = 'all';
+      d.questions.forEach(function (x, i) { x.no = x.num || i + 1; n[kind(x)]++; });
+      var head = '<div class="pg-card at-head"><div><div class="muted">My answers</div><h1>' + meEsc(d.title) + '</h1><div class="muted">' + meEsc(d.code) +
+        (d.at ? ' · handed in ' + meDay(d.at, true) : '') + (d.score ? ' · <b>' + d.score.score + ' / ' + d.score.max + ' (' + d.score.percent + '%)</b>' + (examLine(d.score.exam) ? ' · ' + meEsc(examLine(d.score.exam)) : '') : '') + '</div></div>' +
+        '<div class="bar"><button class="btn ghost" type="button" id="at-pdf">⬇ PDF</button><button class="btn" type="button" id="at-back">← My page</button></div></div>';
+      function draw() {
+        var h = head + '<div class="pg-card"><div class="at-filter">';
+        [['all', 'All ' + d.questions.length], ['ok', '✓ ' + n.ok + ' right'], ['bad', '✗ ' + n.bad + ' wrong'], ['blank', '○ ' + n.blank + ' not answered'], ['unk', '? ' + n.unk + ' not marked']].forEach(function (f) {
+          if (f[0] === 'unk' && !n.unk) return;
+          h += '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>';
+        });
+        h += '</div>';
+        var lastI = null, lastP = null;
+        d.questions.forEach(function (x) {
+          var k = kind(x);
+          if (filter !== 'all' && k !== filter) return;
+          if (x.instruction && x.instruction !== lastI) h += '<div class="at-instr">' + rich(x.instruction) + '</div>';
+          lastI = x.instruction;
+          if (x.passage && x.passage !== lastP && d.passages && d.passages[x.passage]) {
+            var pa = d.passages[x.passage];
+            h += '<details class="rvp"><summary>' + meEsc(pa.title || 'Text') + '</summary><div>' + rich(pa.text) + '</div></details>';
+          }
+          lastP = x.passage;
+          h += '<div class="at-q ' + k + '"><div class="at-n"><span class="at-mark">' + { ok: '✓', bad: '✗', blank: '○', unk: '?' }[k] + '</span> ' + x.no + '</div><div class="at-body"><div class="at-text">' + rich(x.text) + '</div>';
+          if (x.type === 'text' || x.type === 'essay') h += '<div class="at-ans">' + (x.a ? 'Your answer: <b>' + meEsc(x.a) + '</b>' : '<span class="muted">Not answered</span>') + '</div>';
+          else {
+            var picked = x.type === 'multi' ? String(x.a || '').split(',') : x.type === 'order' ? [] : [x.a], ks = (x.options || []).map(function (o) { return o.k; });
+            h += '<div class="at-opts">' + (x.options || []).map(function (o, i) {
+              var on = x.a && picked.indexOf(o.k) >= 0;
+              return '<div class="at-o' + (on ? (x.ok === 1 ? ' good' : x.ok === -1 ? ' unk' : ' wrong') : '') + '"><span class="letter">' + 'ABCDE'[i] + '</span><span>' + rich(o.t) + '</span>' + (on ? '<span class="at-you">your answer</span>' : '') + '</div>';
+            }).join('') + '</div>';
+            if (x.type === 'order' && x.a) h += '<div class="at-ans">Your order: <b>' + String(x.a).split(',').map(function (L) { var j = ks.indexOf(L); return j >= 0 ? 'ABCDE'[j] : L; }).join(' – ') + '</b></div>';
+            if (!x.a) h += '<div class="at-ans muted">Not answered</div>';
+          }
+          h += '</div></div>';
+        });
+        h += '</div>';
+        box.innerHTML = h;
+        box.querySelectorAll('.at-filter button').forEach(function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); draw(); }; });
+        $('at-back').onclick = startMe;
+        $('at-pdf').onclick = function () {
+          var b = this, l = b.textContent; b.disabled = true; b.textContent = 'Making…';
+          ReviewPDF.make({ title: d.title, code: d.code, name: d.name, id: d.id, when: d.at ? new Date(d.at).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
+            score: d.score ? d.score.score + ' / ' + d.score.max + '  (' + d.score.percent + '%)' + (examLine(d.score.exam) ? '  ·  ' + examLine(d.score.exam) : '') : '', passages: d.passages || {}, questions: d.questions }).then(function (bytes) {
+            var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            a.download = (d.code + ' - ' + d.name + ' - answers').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ._-]+/g, '').trim() + '.pdf';
+            document.body.appendChild(a); a.click(); a.remove();
+          }).catch(function (e) { alert('The PDF could not be made: ' + e.message); }).then(function () { b.disabled = false; b.textContent = l; });
+        };
+      }
+      draw();
+    }).catch(function (e) { box.innerHTML = '<div class="pg-card">' + meEsc(e.message) + ' <button class="btn" type="button" id="at-back">← My page</button></div>'; $('at-back').onclick = startMe; });
   }
   /* review: one question at a time, the answer is shown after each try */
   function meReview() {
@@ -2145,6 +2218,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (p && !compact) {
       if (pp.dataset.pid !== cur.passage) {
         pp.textContent = ''; pp.dataset.pid = cur.passage; pp.scrollTop = 0;
+        pp.dataset.instr = cur.instruction || '';
         if (cur.instruction) { var pi = document.createElement('div'); pi.className = 'instr'; pi.textContent = cur.instruction; pp.appendChild(pi); words(pi, 'ip:' + cur.passage); }
         if (p.title) { var h = document.createElement('h3'); h.innerHTML = rich(p.title); pp.appendChild(h); words(h, 'pt:' + cur.passage); }
         var mm = mediaEl(p.media, 'p:' + cur.passage); if (mm) pp.appendChild(mm);
@@ -2171,7 +2245,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
     wrap.textContent = '';
     var num = document.createElement('div'); num.className = 'qnum';
-    num.textContent = 'Question ' + (state.idx + 1) + ' of ' + state.questions.length;
+    num.textContent = state.questions[state.idx].num ? 'Question ' + state.questions[state.idx].num + ' · ' + (state.idx + 1) + ' of ' + state.questions.length : 'Question ' + (state.idx + 1) + ' of ' + state.questions.length;
     if (state.flags[cur.id]) { var f = document.createElement('span'); f.className = 'flagged'; f.textContent = 'Marked for review'; num.appendChild(f); }
     if (cur.type !== 'text' && state.test.autoNext !== false && audioOf(cur) && sameRecordingNext(state.idx) >= 0) {
       var an = document.createElement('button'); an.type = 'button'; an.className = 'autonext' + (autoNextOn() ? ' on' : '');
@@ -2180,7 +2254,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       an.addEventListener('click', function () { store('eslexam:autonext', autoNextOn() ? 'off' : 'on'); renderQuestion(); });
       num.appendChild(an);
     }
-    if ((!p || compact) && !side && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); words(ins, 'iq:' + cur.id); }
+    // a passage with several groups of questions (IELTS: "Questions 1–4", "Questions 5–6"…): a group's own instruction goes above its question
+    var otherGroup = p && !compact && cur.instruction && cur.instruction !== pp.dataset.instr;
+    if (((!p || compact) && !side || otherGroup) && cur.instruction) { var ins = document.createElement('div'); ins.className = 'instr'; ins.textContent = cur.instruction; wrap.appendChild(ins); words(ins, 'iq:' + cur.id); }
     if (compact) { var cm = mediaEl(p.media, 'p:' + cur.passage); if (cm) wrap.appendChild(cm); }
     wrap.appendChild(num);
     if (!side) { var qt = document.createElement('p'); qt.className = 'qtext'; qt.innerHTML = rich(cur.text); gapify(qt, cur); wrap.appendChild(qt); words(qt, 'q:' + cur.id); }
@@ -2446,7 +2522,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   /* "Word bank: go, went, gone" (or "Words: …", "Use these words: …") in the section instruction */
   function wordBank(instr) {
-    var m = String(instr || '').replace(/\[\/?[biu]\]/g, '').match(/(?:word bank|words? box|words?|use (?:these|the) words(?: given| below| in the box)?|từ gợi ý|từ cho sẵn)\s*[:：]\s*([^\n]+)/i);
+    var m = String(instr || '').replace(/\[\/?[biu]\]/g, '').match(/(?:word bank|words? box|words?|use (?:these|the) words(?: given| below| in the box)?|choose from|từ gợi ý|từ cho sẵn)\s*[:：]\s*([^\n]+)/i);
     if (!m) return [];
     var seen = {};
     return m[1].split(/\s*(?:,|;|\/|\||·|•)\s*/).map(function (w) { return w.trim().replace(/[.]$/, ''); })
@@ -2720,9 +2796,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function buildPalette() {
     var pal = $('x-palette'); pal.textContent = '';
     state.questions.forEach(function (qq, i) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = qLabel(i); if (b.textContent.length > 3) b.style.fontSize = '.68rem';
       b.addEventListener('click', function () { go(i); closeDrawer(); }); pal.appendChild(b);
     });
+  }
+  function qLabel(i) { var q = state.questions[i]; return q && q.num ? q.num : String(i + 1); }   // IELTS / TOEIC: the number printed on the paper
+  function examLine(ex) {
+    if (!ex) return '';
+    if (ex.band !== undefined) return 'Estimated IELTS band: ' + ex.band + (ex.scaled ? '  (counted as ' + ex.raw40 + ' / 40)' : '');
+    if (ex.listening) return 'Listening: ' + ex.listening[0] + ' / ' + ex.listening[1] + ' right' + (ex.reading[1] ? '  ·  Reading: ' + ex.reading[0] + ' / ' + ex.reading[1] + ' right' : '');
+    return '';
   }
   function updatePalette() {
     var btns = $('x-palette').children, n = 0;
@@ -2730,7 +2813,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var a = !!state.answers[qq.id]; if (a) n++;
       var pc = state.practice && state.checks[qq.id], pk = pc && pc.tries && pc.tries.length ? (pc.firstOk ? 'p-ok ' : pc.done ? 'p-no ' : 'p-try ') : '';
       btns[i].className = (a ? 'answered ' : '') + pk + (state.flags[qq.id] ? 'flag ' : '') + (i === state.idx ? 'current' : '');
-      btns[i].title = 'Question ' + (i + 1) + (a ? ' (answered)' : ' (not answered)');
+      btns[i].title = 'Question ' + qLabel(i) + (a ? ' (answered)' : ' (not answered)');
     });
     $('x-count').textContent = n + ' of ' + state.questions.length + ' answered';
     $('x-qlist-n').textContent = n + '/' + state.questions.length;
@@ -2814,7 +2897,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     el.textContent = ''; if (!list.length) return;
     var p = document.createElement('div'); p.style.cssText = 'font-size:.9rem;margin-top:10px;color:var(--muted)'; p.textContent = label; el.appendChild(p);
     var j = document.createElement('div'); j.className = 'jump';
-    list.forEach(function (i) { var b = document.createElement('button'); b.textContent = i + 1; b.addEventListener('click', function () { $('review').hidden = true; go(i); }); j.appendChild(b); });
+    list.forEach(function (i) { var b = document.createElement('button'); b.textContent = qLabel(i); b.addEventListener('click', function () { $('review').hidden = true; go(i); }); j.appendChild(b); });
     el.appendChild(j);
   }
   $('review-back').addEventListener('click', function () { $('review').hidden = true; });
@@ -3131,6 +3214,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     $('done-msg').textContent = state.practice ? 'Well done! Your result was sent to your teacher. The score counts your first answer to each question.' : /warnings/i.test(why) ? 'You left the test too many times. Your answers up to that point were saved and sent to your teacher.'
       : /time/i.test(why) ? 'Your answers were saved and sent to your teacher.' : 'Thank you. Your answers were sent to your teacher.';
     if (typeof result.score === 'number') { $('done-score').hidden = false; $('done-score').textContent = result.score + ' / ' + result.max + '  (' + result.percent + '%)'; }
+    if (result.exam && examLine(result.exam)) {
+      var exl = $('done-exam') || (function () { var e = document.createElement('p'); e.id = 'done-exam'; e.className = 'done-exam'; $('done-score').parentNode.insertBefore(e, $('done-score').nextSibling); return e; })();
+      exl.hidden = false; exl.textContent = examLine(result.exam);
+      if (result.exam.band !== undefined) { var sm = document.createElement('small'); sm.textContent = 'An estimate from the published IELTS score tables. Real tests can differ by a little.'; exl.appendChild(sm); }
+    } else if ($('done-exam')) $('done-exam').hidden = true;
     $('done-list').hidden = true; $('screen-done').querySelector('.card').classList.remove('wide');
     $('notice').hidden = true;
     if (result.writing) {
@@ -3151,11 +3239,11 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     reviewData = {
       title: state.test.title, code: state.test.code, name: state.student.name, id: state.student.id,
       when: new Date().toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-      score: typeof result.score === 'number' ? result.score + ' / ' + result.max + '  (' + result.percent + '%)' : '',
+      score: typeof result.score === 'number' ? result.score + ' / ' + result.max + '  (' + result.percent + '%)' + (examLine(result.exam) ? '  ·  ' + examLine(result.exam) : '') : '',
       passages: state.passages,
       questions: state.questions.map(function (q, i) {
         var r = rv[q.id] || { a: '', ok: 0 };
-        return { no: i + 1, instruction: q.instruction || '', passage: q.passage, text: q.text, type: q.type, media: q.media,
+        return { no: q.num || i + 1, instruction: q.instruction || '', passage: q.passage, text: q.text, type: q.type, media: q.media,
                  options: q.options, a: r.a, ok: r.ok };
       })
     };
