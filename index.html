@@ -218,7 +218,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .wd-list table { width: 100%; border-collapse: collapse; } .wd-list td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
   .wd-card { text-align: center; padding: 16px; border: 1.5px solid var(--line); border-radius: 14px; } .wd-word { font-size: 1.8rem; font-weight: 800; margin: 10px 0; }
   .wd-mean { font-size: 1.2rem; margin: 6px 0; } .wd-ex { font-style: italic; color: var(--muted); margin: 6px 0 10px; } .wd-card .bar { justify-content: center; } .wd-done { text-align: center; font-size: 1.3rem; padding: 20px; }
-  .sclist { display: grid; gap: 6px; } .scl { display: grid; grid-template-columns: 110px 1fr; gap: 2px 10px; padding: 6px 0; border-top: 1px solid var(--line); } .scl:first-child { border-top: 0; }
+  /* My classes: the lessons side by side in two columns (one on a phone) */
+  .sclist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 8px 12px; }
+  .scl { display: grid; grid-template-columns: max-content 1fr; align-content: start; gap: 2px 12px; padding: 9px 12px; border-left: 4px solid #1f5f8b; border-radius: 8px; background: #f7f6f2; }
+  .scl > b { white-space: nowrap; }
   .scl span.muted { grid-column: 2; font-size: .85rem; } .scl.off { opacity: .6; } .scatt { margin-top: 10px; font-size: .9rem; }
   .mockrow { padding: 10px 0; border-top: 1px solid var(--line); } .mockrow:first-of-type { border-top: 0; } .mockrow .t { font-weight: 600; margin-bottom: 6px; }
   .mks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -290,6 +293,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   #screen-progress { padding: 24px 16px 60px; }
   .pg { max-width: 920px; margin: 0 auto; }
   .pg-card { background: #fff; border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 0 var(--line, #e2ded4); }
+  .todo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .todo-head h2 { margin-bottom: 0; }
+  .todo-sort { font-size: .85rem; color: var(--muted, #6b6b6b); display: inline-flex; align-items: center; gap: 6px; }
+  .todo-sort select { font: inherit; width: auto; min-height: 0; padding: 4px 8px; border: 1px solid var(--line, #e2ded4); border-radius: 8px; background: #fff; color: inherit; }
   .todo-cls { margin-top: 10px; } .todo-cls + .todo-cls { border-top: 1px solid var(--line, #e2ded4); padding-top: 8px; }
   .todo-cls h3 { font-size: 14px; margin: 4px 0 4px; display: flex; align-items: center; gap: 7px; } .todo-cls h3 i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
   .pg h1 { margin: 0 0 2px; font-size: 1.5rem; } .pg h2 { margin: 0 0 10px; font-size: 1.05rem; }
@@ -1982,7 +1988,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         h += '<div class="sclist">';
         sc.next.forEach(function (l) {
           var many = myCls.length > 1 && l.cls, cc = many ? meClsColour(l.cls, myCls) : '';
-          h += '<div class="scl' + (l.status === 'holiday' ? ' off' : '') + '"' + (many ? ' style="border-left:4px solid ' + cc + ';padding-left:8px"' : '') + '><b>' + nd(l.date) + '</b><span>' + l.start + '–' + l.end + (many ? ' · <b style="color:' + cc + '">' + meEsc(l.cls) + '</b>' : '') + (l.room ? ' · ' + meEsc(l.room) : '') + '</span>' +
+          h += '<div class="scl' + (l.status === 'holiday' ? ' off' : '') + '"' + (many ? ' style="border-left-color:' + cc + '"' : '') + '><b>' + nd(l.date) + '</b><span>' + l.start + '–' + l.end + (many ? ' · <b style="color:' + cc + '">' + meEsc(l.cls) + '</b>' : '') + (l.room ? ' · ' + meEsc(l.room) : '') + '</span>' +
             (l.status === 'holiday' ? '<span class="muted">🏖 ' + meEsc(l.holiday || 'Holiday') + '</span>' : l.topic ? '<span class="muted">' + meEsc(l.topic) + '</span>' : '') + '</div>';
         });
         h += '</div>';
@@ -2039,17 +2045,40 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         (t.opensAt ? '<span class="go">Not open yet</span>' : '<a class="go" href="' + location.pathname + '?code=' + encodeURIComponent(t.code) + '&from=me">' + (t.working ? 'Continue' : 'Start') + '</a>') + '</div>';
     };
     var myCls = d.student.classes || [];
-    h += '<div class="pg-card"><h2>To do</h2>';
-    if (!d.todo.length) h += '<div class="muted">Nothing to do right now. 🎉</div>';
-    else if (myCls.length > 1) {
-      myCls.concat(['']).forEach(function (c) {
-        var part = d.todo.filter(function (t) { return (t.cls || '') === c || (c === '' && t.cls && myCls.indexOf(t.cls) < 0); });
-        if (!part.length && c === '') return;
-        h += '<div class="todo-cls"><h3>' + (c ? '<i style="background:' + meClsColour(c, myCls) + '"></i>Class ' + meEsc(c) : 'For all my classes') + '</h3>' +
-          (part.length ? part.map(todoRow).join('') : '<div class="muted small">Nothing to do for this class. 🎉</div>') + '</div>';
-      });
-    } else h += d.todo.map(todoRow).join('');
-    h += '</div>';
+    // the student chooses the order of the list (kept on this device)
+    var TODO_SORTS = [['', 'Due soon first'], ['new', 'Newest first'], ['old', 'Oldest first'], ['az', 'Name A → Z'], ['za', 'Name Z → A'],
+                      ['undone', 'Not done yet first'], ['kind', 'Tests, then practice, then writing'], ['short', 'Shortest first']];
+    var todoSort = (function () { try { return localStorage.getItem('eslexam:todoSort') || ''; } catch (e) { return ''; } })();
+    var vi = function (a, b) { return String(a.title).localeCompare(String(b.title), 'vi', { numeric: true, sensitivity: 'base' }); };
+    var sortTodo = function (list) {
+      var l = list.map(function (t, i) { return { t: t, i: i }; }), by = {
+        new: function (a, b) { return (b.t.created || 0) - (a.t.created || 0); },
+        old: function (a, b) { return (a.t.created || 0) - (b.t.created || 0); },
+        az: function (a, b) { return vi(a.t, b.t); },
+        za: function (a, b) { return vi(b.t, a.t); },
+        undone: function (a, b) { return (b.t.working ? 1 : 0) - (a.t.working ? 1 : 0) || (a.t.done ? 1 : 0) - (b.t.done ? 1 : 0); },
+        kind: function (a, b) { var k = { test: 0, practice: 1, writing: 2 }; return (k[a.t.kind] || 0) - (k[b.t.kind] || 0) || vi(a.t, b.t); },
+        short: function (a, b) { return (a.t.minutes || 999) - (b.t.minutes || 999); }
+      }[todoSort];
+      if (by) l.sort(function (a, b) { return (a.t.opensAt ? 1 : 0) - (b.t.opensAt ? 1 : 0) || by(a, b) || a.i - b.i; });   // tests not open yet stay at the end
+      return l.map(function (x) { return x.t; });
+    };
+    var todoHtml = function () {
+      var o = '';
+      if (!d.todo.length) o += '<div class="muted">Nothing to do right now. 🎉</div>';
+      else if (myCls.length > 1) {
+        myCls.concat(['']).forEach(function (c) {
+          var part = d.todo.filter(function (t) { return (t.cls || '') === c || (c === '' && t.cls && myCls.indexOf(t.cls) < 0); });
+          if (!part.length && c === '') return;
+          o += '<div class="todo-cls"><h3>' + (c ? '<i style="background:' + meClsColour(c, myCls) + '"></i>Class ' + meEsc(c) : 'For all my classes') + '</h3>' +
+            (part.length ? sortTodo(part).map(todoRow).join('') : '<div class="muted small">Nothing to do for this class. 🎉</div>') + '</div>';
+        });
+      } else o += sortTodo(d.todo).map(todoRow).join('');
+      return o;
+    };
+    h += '<div class="pg-card"><div class="todo-head"><h2>To do</h2>' + (d.todo.length > 1 ? '<label class="todo-sort">Order <select id="me-todo-sort">' +
+      TODO_SORTS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === todoSort ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' : '') +
+      '</div><div id="me-todo">' + todoHtml() + '</div></div>';
     // results
     if (d.done.length) {
       h += '<div class="pg-card"><h2>My results</h2><table><thead><tr><th>Date</th><th>Test</th><th class="num">Score</th><th></th></tr></thead><tbody>';
@@ -2098,6 +2127,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       h += '</tbody></table></div>';
     }
     box.innerHTML = h;
+    if ($('me-todo-sort')) $('me-todo-sort').onchange = function () {
+      todoSort = this.value; try { localStorage.setItem('eslexam:todoSort', todoSort); } catch (e) {}
+      $('me-todo').innerHTML = todoHtml();
+    };
     if (d.more) api('me_more', { me: load('eslexam:me') }, 30000).then(function (m) { ME.more = m; meMoreRender(m); }).catch(function () {});
     $('me-out').onclick = function () { try { localStorage.removeItem('eslexam:me'); } catch (e) {} meSignIn(); };
     installWire();
@@ -4217,6 +4250,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
    ===================================================================== */
 var ReviewPDF = (function () {
   'use strict';
+  function tablePlain(body) {   // a table as lines of text: cells side by side (the PDF has no tables)
+    return String(body).split('\n').filter(function (l) { return l.trim().charAt(0) === '|'; })
+      .map(function (l) { return l.trim().replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim().replace(/\[br\]/g, ' / '); }).filter(Boolean).join('   '); }).join('\n');
+  }
   var CDN = 'https://cdn.jsdelivr.net/npm/';
   var LIBS = [CDN + 'pdf-lib@1.17.1/dist/pdf-lib.min.js', CDN + '@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js'];
   var FONT = CDN + '@expo-google-fonts/noto-sans@0.4.2/';
