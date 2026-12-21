@@ -811,6 +811,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .gz-count { text-align: center; padding: 24px 0; } .gz-countn { font-size: 64px; font-weight: 900; color: var(--accent); } .gz-countn.small { font-size: 28px; }
   .gz-opp { margin: -4px 0 8px; } .gz-sboard summary { cursor: pointer; margin-top: 6px; font-weight: 600; }
   .lk-t { font-size: .72em; color: #8e44ad; font-weight: 700; }
+  body.dark .lk-t { color: #d6a8f0; } .me-top h1 .lk { padding: 0 10px; } .me-top h1 .lk-t { font-size: .5em; vertical-align: middle; }
   @media (prefers-reduced-motion: reduce) { .gz-bigstars .gz-stars i.on, .gz-node.next .gz-dot { animation: none; } .gz-hp i { transition: none; } }
 </style>
 <script>window.I18N_SKIP = '.gz-stem, .gz-a, .gz-rev .q, .gz-nt, .qtext, .otext, .ptext, .instr, .qs, .ppass, .pl-q, .rvp, .passage, .option, .options, .rv-typed, .rv-transcript, .wbank, .slot, .lv-q, .lv-o, .pq, .wprompt, .at-text, .at-o, .at-instr, .at-ans b, .at-key b, .ex, .gapw, .tsub, #x-title, #rv-title, #info-title, #info-instr, .who-name, .dtext, .wd-word, .wd-mean, .wd-ex, .wd-list td:first-child, .wg-tile, .askq, .askat, .asktext';</script>
@@ -2252,7 +2253,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (!id) return err($('lv-err'), 'Type your Student ID.');
       $('lv-go').disabled = true;
       api('live_join', { code: c, studentId: id, pin: $('lv-pin').value }).then(function (r) {
-        LV.code = r.code; LV.who = r.who; LV.t = r.t; LV.v = 0; store('eslexam:live', { code: r.code, who: r.who, t: r.t, name: r.name }); store('eslexam:lastId', id);
+        LV.code = r.code; LV.who = r.who; LV.t = r.t; LV.v = 0; store('eslexam:live', { code: r.code, who: r.who, t: r.t, name: r.name, look: r.look }); store('eslexam:lastId', id);
         livePoll();
       }).catch(function (e) { $('lv-go').disabled = false; if (e.code === 'BAD_LOGIN' && /PIN/.test(e.message)) $('lv-pinf').hidden = false; err($('lv-err'), e.message); });
     };
@@ -2339,7 +2340,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   function liveDraw(d) {
     var box = $('lv'), me = load('eslexam:live') || {};
-    var head = '<div class="lv-head"><span>' + esc(me.name || '') + (d.team ? ' <span class="lv-team" style="background:' + esc(d.team.color) + '">' + esc(d.team.icon + ' ' + d.team.name) + '</span>' : '') + '</span>' + (d.streak > 1 ? '<span class="lv-streak">🔥 ' + d.streak + ' in a row</span>' : '') + '<b>' + d.score + ' points</b></div>';
+    var head = '<div class="lv-head"><span>' + lookName({ name: me.name || '', look: me.look }) + (d.team ? ' <span class="lv-team" style="background:' + esc(d.team.color) + '">' + esc(d.team.icon + ' ' + d.team.name) + '</span>' : '') + '</span>' + (d.streak > 1 ? '<span class="lv-streak">🔥 ' + d.streak + ' in a row</span>' : '') + '<b>' + d.score + ' points</b></div>';
     if (d.phase === 'lobby') { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">✅ You are in!</div>' + (d.team ? '<p class="lv-myteam" style="color:' + esc(d.team.color) + '">Your team: <b>' + esc(d.team.icon + ' ' + d.team.name) + '</b></p>' : '') + '<p>' + esc(d.title) + '</p><p class="muted">Watch the screen. The quiz starts soon.</p></div>'; return; }
     if (d.phase === 'question') {
       if (d.mine && !d.self) { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">Answer sent</div><p class="muted">Wait for the others…</p></div>'; return; }
@@ -2393,7 +2394,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     }
     var pod = '';
     if (d.top && d.top.length) {   // the podium: the first three
-      pod = '<div class="lv-pod">' + [1, 0, 2].map(function (i) { var x = d.top[i]; return x ? '<div class="lv-pd p' + (i + 1) + '"><div class="lv-pm">' + ['🥇', '🥈', '🥉'][i] + '</div><b>' + esc(x.name) + '</b><div class="small">' + x.score + '</div></div>' : ''; }).join('') + '</div>';
+      pod = '<div class="lv-pod">' + [1, 0, 2].map(function (i) { var x = d.top[i]; return x ? '<div class="lv-pd p' + (i + 1) + '"><div class="lv-pm">' + ['🥇', '🥈', '🥉'][i] + '</div><b>' + lookName(x) + '</b><div class="small">' + x.score + '</div></div>' : ''; }).join('') + '</div>';
     }
     box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">🏁 ' + (d.rank <= 3 ? ['🥇', '🥈', '🥉'][d.rank - 1] + ' ' : '') + 'Number ' + d.rank + ' of ' + d.players + '</div>' + (d.stopped ? '<p class="muted">Your teacher ended the quiz early.</p>' : '') + pod +
       '<p>' + (d.self ? d.right + ' / ' + d.total + ' right · ' : '') + d.score + ' points · XP added to My page</p>' + (d.self ? '<p class="muted">' + (d.closed ? 'The quiz has closed.' : 'The quiz is open until ' + meDay(d.until, true) + ': your place can change as classmates play.') + '</p>' : '') + '<p><a href="#me">📋 My page</a></p></div>';
@@ -2713,7 +2714,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       $('me-livelist').querySelectorAll('[data-live]').forEach(function (b) { b.onclick = function () { b.disabled = true; liveJoinMe(b.getAttribute('data-live')).catch(function (e) { b.disabled = false; toast(e.message, 4000); }); }; });
     }
     (r.invites || []).forEach(function (x) {
-      h += '<div class="pg-card me-inv"><div>⚔️ <b>' + meEsc(x.from) + '</b> challenges you to a duel!<div class="muted small">10 questions, the same for both of you, starting together. Answer within ' + x.left + ' s.</div></div>' +
+      h += '<div class="pg-card me-inv"><div>⚔️ <b>' + lookName({ name: x.from, look: x.look }) + '</b> challenges you to a duel!<div class="muted small">10 questions, the same for both of you, starting together. Answer within ' + x.left + ' s.</div></div>' +
         '<span><button type="button" class="btn" data-acc="' + meEsc(x.code) + '">Accept</button> <button type="button" class="btn ghost" data-dec="' + meEsc(x.code) + '">No thanks</button></span></div>';
       if (!PING.seen[x.code]) { PING.seen[x.code] = 1; toast('⚔️ ' + x.from + ' challenges you to a duel!', 4000); try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {} }
     });
@@ -2748,7 +2749,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   function liveJoinMe(code) {   // from My page: no Student ID or PIN to type
     return api('live_join', { code: code, me: load('eslexam:me') }).then(function (r) {
-      LV.code = r.code; LV.who = r.who; LV.t = r.t; LV.v = 0; LV.q = -1; store('eslexam:live', { code: r.code, who: r.who, t: r.t, name: r.name });
+      LV.code = r.code; LV.who = r.who; LV.t = r.t; LV.v = 0; LV.q = -1; store('eslexam:live', { code: r.code, who: r.who, t: r.t, name: r.name, look: r.look });
       try { history.replaceState(null, '', location.pathname + '#live'); } catch (e) {}
       show('screen-live'); document.title = 'Live quiz'; livePoll();
     });
@@ -2849,7 +2850,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (d.season) {
       var s = d.season, me = s.me;
       h += '<div class="gz-season">🏆 <b>Season ' + s.no + '</b> <span class="muted small">' + meDay(s.from).slice(0, 5) + ' – ' + meDay(s.to).slice(0, 5) + '</span> · ' + s.daysLeft + ' day' + (s.daysLeft === 1 ? '' : 's') + ' left' +
-        (me ? '<div>You are number <b>' + me.rank + '</b> of ' + s.count + ' in ' + meEsc(s.cls) + ' with ' + me.value + ' XP' + (s.gap ? ' · ⬆ ' + s.gap.xp + ' XP more to pass ' + meEsc(s.gap.name) : me.rank === 1 ? ' · 👑 first!' : '') + '</div>' : '<div>Get XP this season to join the board.</div>') +
+        (me ? '<div>You are number <b>' + me.rank + '</b> of ' + s.count + ' in ' + meEsc(s.cls) + ' with ' + me.value + ' XP' + (s.gap ? ' · ⬆ ' + s.gap.xp + ' XP more to pass ' + lookName(s.gap) : me.rank === 1 ? ' · 👑 first!' : '') + '</div>' : '<div>Get XP this season to join the board.</div>') +
         '<div class="muted small">When the season ends: medals for the first three of each class, and XP prizes: 1st ' + s.prizes[0] + ', 2nd ' + s.prizes[1] + ', 3rd ' + s.prizes[2] + ', 4th to 10th ' + s.prizes[3] + ' XP. A new season starts every two weeks.</div>';
       if (s.top && s.top.length) {
         h += '<details class="gz-sboard"><summary>Season board</summary><table class="rk-tab"><tbody>';
@@ -2920,7 +2921,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         '<div class="gz-ok">Your record: <b>' + (sp.best === null ? '–' : sp.best) + '</b></div><button type="button" class="btn" id="gz-speed">⚡ Start</button>';
       if (sp.top.length) {
         h += '<h3 class="rk-h3">Best of your class this week</h3><table class="rk-tab"><tbody>';
-        sp.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td class="rk-n">' + x.rank + '</td><td>' + meEsc(x.name) + (x.me ? ' (you)' : '') + '</td><td class="num">' + x.score + '</td></tr>'; });
+        sp.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td class="rk-n">' + x.rank + '</td><td>' + lookName(x) + (x.me ? ' (you)' : '') + '</td><td class="num">' + x.score + '</td></tr>'; });
         h += '</tbody></table>';
       }
       body.innerHTML = h;
@@ -2933,12 +2934,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (du.rating) h += '<div class="gz-ok">⚔️ Your duel rating: <b>' + du.rating.r + '</b> · ' + du.rating.w + ' won · ' + du.rating.l + ' lost' + (du.rating.d ? ' · ' + du.rating.d + ' draws' : '') + '</div>';
       if (du.mates.length) {
         h += '<div class="muted small">' + (du.online || 0) + ' classmate' + (du.online === 1 ? '' : 's') + ' online now (on My page)</div><div class="gz-mates">';
-        du.mates.forEach(function (m) { h += '<div class="gz-mate"><span><i class="gz-dot2' + (m.online ? ' on' : '') + '"></i>' + meEsc(m.name) + '</span>' + (m.online ? '<button type="button" class="btn small" data-vs="' + m.id + '" data-vsn="' + meEsc(m.name) + '">⚔️ Challenge</button>' : '<span class="muted small">offline</span>') + '</div>'; });
+        du.mates.forEach(function (m) { h += '<div class="gz-mate"><span><i class="gz-dot2' + (m.online ? ' on' : '') + '"></i>' + lookName(m) + '</span>' + (m.online ? '<button type="button" class="btn small" data-vs="' + m.id + '" data-vsn="' + meEsc(m.name) + '">⚔️ Challenge</button>' : '<span class="muted small">offline</span>') + '</div>'; });
         h += '</div>';
       } else h += '<p class="muted">Nobody else is in your class list yet.</p>';
       if (du.board && du.board.length) {
         h += '<h3 class="rk-h3">Best duellists of your class</h3><table class="rk-tab"><tbody>';
-        du.board.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td class="rk-n">' + x.rank + '</td><td>' + meEsc(x.name) + (x.me ? ' (you)' : '') + '</td><td class="num">' + x.r + '</td><td class="num muted small">' + x.w + '–' + x.l + '</td></tr>'; });
+        du.board.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td class="rk-n">' + x.rank + '</td><td>' + lookName(x) + (x.me ? ' (you)' : '') + '</td><td class="num">' + x.r + '</td><td class="num muted small">' + x.w + '–' + x.l + '</td></tr>'; });
         h += '</tbody></table>';
       }
       if (du.list.length) {
@@ -2946,8 +2947,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         du.list.forEach(function (x) {
           var res = x.result === 'win' ? '<b class="gz-win">🏆 You won</b>' : x.result === 'lose' ? '<b class="gz-lose">You lost</b>' : x.result === 'draw' ? '<b>Draw</b>' : '';
           var sc = (x.mine ? x.mine.right + ' (' + x.mine.secs + ' s)' : '–') + ' : ' + (x.theirs ? x.theirs.right + ' (' + x.theirs.secs + ' s)' : '–');
-          h += '<div class="gz-duel"><span>⚔️ ' + meEsc(x.vs) + '</span><span class="muted small">' + sc + '</span>' +
-            (x.waiting ? '<button type="button" class="btn small" data-duel="' + meEsc(x.code) + '">Play</button>' : res || '<span class="muted small">Waiting for ' + meEsc(x.vs) + '</span>') + '</div>';
+          h += '<div class="gz-duel"><span>⚔️ ' + lookName({ name: x.vs, look: x.vsLook }) + '</span><span class="muted small">' + sc + '</span>' +
+            (x.waiting ? '<button type="button" class="btn small" data-duel="' + meEsc(x.code) + '">Play</button>' : res || '<span class="muted small">Waiting for ' + lookName({ name: x.vs, look: x.vsLook }) + '</span>') + '</div>';
         });
       }
       body.innerHTML = h;
@@ -3043,7 +3044,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
           if (GZ.run !== run || !document.body.contains(body)) return;
           var n = Math.ceil((p.started - off - Date.now()) / 1000);
           if (n <= 0) { p.started = Date.now() + off; p.now = Date.now() + off; return gzPlay({ play: p, vs: o.vs }); }
-          body.innerHTML = '<div class="gz-count"><div class="muted">⚔️ Duel' + (o.vs ? ' with ' + meEsc(o.vs) : '') + '</div><div class="gz-countn">' + n + '</div><div class="muted small">Get ready…</div></div>';
+          body.innerHTML = '<div class="gz-count"><div class="muted">⚔️ Duel' + (o.vs ? ' with ' + lookName({ name: o.vs, look: o.vsLook }) : '') + '</div><div class="gz-countn">' + n + '</div><div class="muted small">Get ready…</div></div>';
           setTimeout(cd, 250);
         };
         return cd();
@@ -3104,7 +3105,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (r.combo >= 3) h += '<div>🔥 Best combo: ' + r.combo + ' right in a row</div>';
     if (r.kind === 'speed') h += r.record ? '<div class="gz-best">🏅 New record!' + (r.recordXp ? ' +' + r.recordXp + ' XP bonus' : '') + '</div>' : r.best !== null ? '<div class="muted">Your record: ' + r.best + '</div>' : '';
     if (r.kind === 'daily' && r.dstreak > 1) h += '<div>🔥 ' + r.dstreak + ' days in a row (+' + Math.min(5, r.dstreak - 1) + ' XP bonus)</div>';
-    var duelLine = function (x) { return x.result ? '<div><b>' + (x.result === 'win' ? '🏆 You beat ' : x.result === 'lose' ? 'You lost to ' : 'A draw with ') + meEsc(x.vs) + '</b>' + (x.theirs ? ' <span class="muted small">(' + x.mine.right + ' : ' + x.theirs.right + ')</span>' : '') + '</div>' : '<div class="muted">Waiting for ' + meEsc(x.vs) + ' to finish…</div>'; };
+    var duelLine = function (x) { return x.result ? '<div><b>' + (x.result === 'win' ? '🏆 You beat ' : x.result === 'lose' ? 'You lost to ' : 'A draw with ') + lookName({ name: x.vs, look: x.vsLook }) + '</b>' + (x.theirs ? ' <span class="muted small">(' + x.mine.right + ' : ' + x.theirs.right + ')</span>' : '') + '</div>' : '<div class="muted">Waiting for ' + meEsc(x.vs) + ' to finish…</div>'; };
     if (r.kind === 'duel' && r.duel) h += '<div id="gz-dres">' + duelLine(r.duel) + '</div>';
     if (r.review) {
       h += '<div class="gz-rev">';
@@ -3167,7 +3168,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   function meRender(d) {
     var box = $('me'), now = Date.now(), col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
-    var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + meEsc(d.student.name) + '</h1><div class="muted">' +
+    var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + lookName({ name: d.student.name, look: d.student.look }) + '</h1><div class="muted">' +
       meEsc([d.student.id, d.student.cls ? 'Class ' + d.student.cls : ''].filter(String).join(' · ')) + '</div>' + installHtml() + '</div><div class="me-acts">' + meLangHtml() + '<button type="button" id="me-out">Sign out</button></div></div><div id="me-ping"></div>';
     // the class notice board (23/12)
     if (d.news && d.news.length) {
@@ -3283,8 +3284,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var b = d.board;
       h += '<div class="pg-card board"><h2>Practice leaderboard · ' + meEsc(b.group) + '</h2><div class="muted" style="margin-bottom:8px">Points this week: 1 for each practice question you answer, +1 if right on the first try. 🔥 = days in a row.</div>' +
         '<table><thead><tr><th>#</th><th>Name</th><th class="num">This week</th><th class="num">🔥</th></tr></thead><tbody>';
-      b.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td>' + x.rank + '</td><td>' + meEsc(x.name) + '</td><td class="num">' + x.week + '</td><td class="num">' + (x.streak || '') + '</td></tr>'; });
-      if (b.me && b.me.rank > b.top.length) h += '<tr class="me"><td>' + b.me.rank + '</td><td>' + meEsc(b.me.name) + ' (you)</td><td class="num">' + b.me.week + '</td><td class="num">' + (b.me.streak || '') + '</td></tr>';
+      b.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td>' + x.rank + '</td><td>' + lookName(x) + '</td><td class="num">' + x.week + '</td><td class="num">' + (x.streak || '') + '</td></tr>'; });
+      if (b.me && b.me.rank > b.top.length) h += '<tr class="me"><td>' + b.me.rank + '</td><td>' + lookName(b.me) + ' (you)</td><td class="num">' + b.me.week + '</td><td class="num">' + (b.me.streak || '') + '</td></tr>';
       h += '</tbody></table></div>';
     }
     box.innerHTML = h;
