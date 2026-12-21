@@ -1360,12 +1360,12 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         .replace(/\[hl(?:=(yellow|green|blue|pink))?\]([\s\S]*?)\[\/hl\]/g, function (m, c, t) { return '<span class="hlt" style="background:' + RICH_HL[c || 'yellow'] + '">' + t + '</span>'; })
         .replace(/\[big\]([\s\S]*?)\[\/big\]/g, '<span style="font-size:1.25em">$1</span>')
         .replace(/\[small\]([\s\S]*?)\[\/small\]/g, '<span style="font-size:.85em">$1</span>')
-        .replace(/\[(center|right)\]\n?([\s\S]*?)\[\/\1\]\n?/g, '<span style="display:block;text-align:$1">$2</span>');
+        .replace(/\[(left|center|right|justify)\]\n?([\s\S]*?)\[\/\1\]\n?/g, '<span style="display:block;text-align:$1">$2</span>');
     }
     return h;
   }
   function rich(s) { return richHtml(esc(s)); }
-  function stripFmtI(s) { return String(s == null ? '' : s).replace(/\[\/?(?:b|i|u|s|sup|sub|big|small|center|right)\]|\[color=[a-z]+\]|\[\/color\]|\[hl(?:=[a-z]+)?\]|\[\/hl\]/g, ''); }   // the words without [b] … [/b]
+  function stripFmtI(s) { return String(s == null ? '' : s).replace(/\[\/?(?:b|i|u|s|sup|sub|big|small|left|center|right|justify)\]|\[color=[a-z]+\]|\[\/color\]|\[hl(?:=[a-z]+)?\]|\[\/hl\]/g, ''); }   // the words without [b] … [/b]
   var toastTimer;
   function toast(msg, ms) {
     var t = $('toast'); t.textContent = msg; t.hidden = false;
@@ -5517,7 +5517,7 @@ var ReviewPDF = (function () {
   function runs(s) {
     var out = [], st = { b: 0, i: 0, u: 0 }, re = /\[(\/?)([biu])\]/g, last = 0, m;
     s = String(s || '').replace(/\r/g, '').replace(/\t/g, ' ').replace(/\[table\]\n?([\s\S]*?)\n?\[\/table\]/g, function (m, b) { return tablePlain(b); }).replace(/\[br\]/g, ' / ')
-      .replace(/\[\/?(?:s|sup|sub|big|small|center|right)\]|\[color=(?:red|blue|green|orange|purple|grey)\]|\[\/color\]|\[hl(?:=(?:yellow|green|blue|pink))?\]|\[\/hl\]/g, '');   // the PDF keeps bold, italic and underline
+      .replace(/\[\/?(?:s|sup|sub|big|small|left|center|right|justify)\]|\[color=(?:red|blue|green|orange|purple|grey)\]|\[\/color\]|\[hl(?:=(?:yellow|green|blue|pink))?\]|\[\/hl\]/g, '');   // the PDF keeps bold, italic and underline
     while ((m = re.exec(s))) {
       if (m.index > last) out.push({ t: s.slice(last, m.index), b: st.b, i: st.i, u: st.u });
       st[m[2]] = m[1] ? 0 : 1; last = re.lastIndex;
@@ -5541,16 +5541,16 @@ var ReviewPDF = (function () {
     function wrap(rs, size, width, force) {
       var lines = [], cur = [], cw = 0;
       function trim() { while (cur.length && cur[cur.length - 1].t === ' ') cw -= cur.pop().w; }
-      function push() {
+      function push(end) {   // end: the last line of a paragraph (not stretched when the text is justified)
         trim();
         var merged = [];
         cur.forEach(function (s) { var p = merged[merged.length - 1]; if (p && p.f === s.f && p.u === s.u) { p.t += s.t; p.w += s.w; } else merged.push({ t: s.t, f: s.f, u: s.u, w: s.w }); });
-        lines.push({ segs: merged, w: cw }); cur = []; cw = 0;
+        lines.push({ segs: merged, w: cw, end: !!end }); cur = []; cw = 0;
       }
       rs.forEach(function (r) {
         var f = force ? force(r) : font(r);
         r.t.split(/(\n)/).forEach(function (part) {
-          if (part === '\n') { push(); return; }
+          if (part === '\n') { push(true); return; }
           part.split(/(\s+)/).forEach(function (tok) {
             if (!tok) return;
             if (/^\s+$/.test(tok)) { if (!cw) return; tok = ' '; }
@@ -5566,25 +5566,45 @@ var ReviewPDF = (function () {
           });
         });
       });
-      if (cur.length || !lines.length) push();
+      if (cur.length || !lines.length) push(true);
       return lines;
     }
-    function drawLine(ln, x, size, color) {
-      var cx = x;
+    function drawLine(ln, x, size, color, al, width) {
+      var room = Math.max(0, (width || 0) - ln.w), cx = x + (al === 'center' ? room / 2 : al === 'right' ? room : 0);
+      var gaps = 0; if (al === 'justify' && !ln.end) ln.segs.forEach(function (s) { gaps += (s.t.match(/ /g) || []).length; });
+      var extra = gaps ? room / gaps : 0;
       ln.segs.forEach(function (s) {
-        page.drawText(s.t, { x: cx, y: y - size, size: size, font: s.f, color: color });
-        if (s.u) page.drawLine({ start: { x: cx, y: y - size - 1.8 }, end: { x: cx + s.w, y: y - size - 1.8 }, thickness: 0.7, color: color });
-        cx += s.w;
+        if (!extra) {
+          page.drawText(s.t, { x: cx, y: y - size, size: size, font: s.f, color: color });
+          if (s.u) page.drawLine({ start: { x: cx, y: y - size - 1.8 }, end: { x: cx + s.w, y: y - size - 1.8 }, thickness: 0.7, color: color });
+          cx += s.w; return;
+        }
+        s.t.split(/( )/).forEach(function (tok) {   // justified: each space a little wider, so both sides line up
+          if (!tok) return;
+          var w = s.f.widthOfTextAtSize(tok, size) + (tok === ' ' ? extra : 0);
+          if (tok !== ' ') page.drawText(tok, { x: cx, y: y - size, size: size, font: s.f, color: color });
+          if (s.u) page.drawLine({ start: { x: cx, y: y - size - 1.8 }, end: { x: cx + w, y: y - size - 1.8 }, thickness: 0.7, color: color });
+          cx += w;
+        });
       });
+    }
+    /* "[center]…[/center]" and the like: parts of a text, each with how its lines stand (24/12) */
+    function alignParts(text) {
+      var out = [], re = /\[(left|center|right|justify)\]\n?([\s\S]*?)\[\/\1\]\n?/g, last = 0, m, t = String(text == null ? '' : text);
+      while ((m = re.exec(t))) { if (m.index > last) out.push({ al: '', t: t.slice(last, m.index) }); out.push({ al: m[1], t: m[2] }); last = re.lastIndex; }
+      if (last < t.length || !out.length) out.push({ al: '', t: t.slice(last) });
+      return out.filter(function (p, i) { return p.t !== '' || out.length === 1 || i === 0; });
     }
     function para(text, o) {
       o = o || {};
       var size = o.size || 10.5, lh = size * (o.lh || 1.5), x = o.x || L, width = (o.right || R) - x;
-      wrap(runs(text), size, width, o.force).forEach(function (ln) {
-        ensure(lh);
-        if (o.bar) page.drawRectangle({ x: x - 10, y: y - lh + 2, width: 2.2, height: lh, color: o.bar });
-        drawLine(ln, x, size, o.color || C.ink);
-        y -= lh;
+      alignParts(text).forEach(function (part) {
+        wrap(runs(part.t), size, width, o.force).forEach(function (ln) {
+          ensure(lh);
+          if (o.bar) page.drawRectangle({ x: x - 10, y: y - lh + 2, width: 2.2, height: lh, color: o.bar });
+          drawLine(ln, x, size, o.color || C.ink, part.al, width);
+          y -= lh;
+        });
       });
     }
     function tick(x, yy, s, color) {
@@ -5644,7 +5664,9 @@ var ReviewPDF = (function () {
       if (p.title) para(p.title, { size: 11.5, force: function () { return F.b; } });
       if (p.media) para(p.media.type === 'audio' ? '[Listening recording]' : '[Picture]', { size: 9.5, color: C.muted, force: function () { return F.i; } });
       if (plain(p.text).trim()) {
-        String(p.text).split(/\n{2,}/).forEach(function (pg) { para(pg, { size: 10.5, lh: 1.55 }); y -= 4; });
+        // a centred or justified block over several paragraphs: each paragraph keeps it (24/12)
+        String(p.text).replace(/\[(left|center|right|justify)\]\n?([\s\S]*?)\[\/\1\]/g, function (m, k, t) { return t.split(/\n{2,}/).map(function (x) { return '[' + k + ']' + x + '[/' + k + ']'; }).join('\n\n'); })
+          .split(/\n{2,}/).forEach(function (pg) { para(pg, { size: 10.5, lh: 1.55 }); y -= 4; });
       }
       y -= 6;
     }
