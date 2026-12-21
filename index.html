@@ -2340,7 +2340,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   function liveDraw(d) {
     var box = $('lv'), me = load('eslexam:live') || {};
-    var head = '<div class="lv-head"><span>' + lookName({ name: me.name || '', look: me.look }) + (d.team ? ' <span class="lv-team" style="background:' + esc(d.team.color) + '">' + esc(d.team.icon + ' ' + d.team.name) + '</span>' : '') + '</span>' + (d.streak > 1 ? '<span class="lv-streak">🔥 ' + d.streak + ' in a row</span>' : '') + '<b>' + d.score + ' points</b></div>';
+    var head = '<div class="lv-head"><span>' + lookName({ name: me.name || '', look: me.look, me: true }) + (d.team ? ' <span class="lv-team" style="background:' + esc(d.team.color) + '">' + esc(d.team.icon + ' ' + d.team.name) + '</span>' : '') + '</span>' + (d.streak > 1 ? '<span class="lv-streak">🔥 ' + d.streak + ' in a row</span>' : '') + '<b>' + d.score + ' points</b></div>';
     if (d.phase === 'lobby') { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">✅ You are in!</div>' + (d.team ? '<p class="lv-myteam" style="color:' + esc(d.team.color) + '">Your team: <b>' + esc(d.team.icon + ' ' + d.team.name) + '</b></p>' : '') + '<p>' + esc(d.title) + '</p><p class="muted">Watch the screen. The quiz starts soon.</p></div>'; return; }
     if (d.phase === 'question') {
       if (d.mine && !d.self) { box.innerHTML = head + '<div class="lv-wait"><div class="lv-big">Answer sent</div><p class="muted">Wait for the others…</p></div>'; return; }
@@ -2490,7 +2490,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var medal = function (n) { return n === 1 ? '🥇' : n === 2 ? '🥈' : n === 3 ? '🥉' : n; };
     var h = '<table class="rk-tab"><tbody>';
     b.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td class="rk-n">' + medal(x.rank) + '</td><td>' + lookName(x) + (x.me ? ' (you)' : '') + '<span class="muted"> · ' + meEsc(x.cls) + '</span></td><td class="num">' + unit(x) + '</td></tr>'; });
-    if (b.me && !b.top.some(function (x) { return x.me; })) h += '<tr class="gap"><td colspan="3">⋯</td></tr><tr class="me"><td class="rk-n">' + b.me.rank + '</td><td>' + lookName(b.me) + ' (you)</td><td class="num">' + unit(b.me) + '</td></tr>';
+    if (b.me && !b.top.some(function (x) { return x.me; })) h += '<tr class="gap"><td colspan="3">⋯</td></tr><tr class="me"><td class="rk-n">' + b.me.rank + '</td><td>' + lookName(Object.assign({ me: true }, b.me)) + ' (you)</td><td class="num">' + unit(b.me) + '</td></tr>';
     h += '</tbody></table><div class="muted small">' + b.count + ' on this board' + (b.me ? ' · you are number ' + b.me.rank : '') + '</div>';
     return h;
   }
@@ -2767,9 +2767,17 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     box.appendChild(b); setTimeout(function () { b.remove(); }, 2600);
   }
   function lockTip(x) { return x.badge ? 'Opens with the badge: ' + x.need : 'Opens at ' + x.need; }
+  var MYLOOK = null;   // 24/12: the frame and title the student just saved in My look (shown at once everywhere, no reload)
   function lookName(x) {   // a name on a board, with the frame and the title the student chose
-    var lk = x.look || {}, n = '<span class="lk notr' + (lk.f ? ' lk-' + meEsc(lk.f) : '') + '">' + meEsc(x.name) + '</span>';
-    return n + (lk.t ? ' <span class="lk-t">' + meEsc(lk.t) + '</span>' : '');
+    var mine = !!(x && x.me), lk = (mine && MYLOOK) ? MYLOOK : (x.look || {}), n = '<span class="lk notr' + (lk.f ? ' lk-' + meEsc(lk.f) : '') + '">' + meEsc(x.name) + '</span>';
+    return '<span class="lkw"' + (mine ? ' data-mine="1" data-name="' + meEsc(x.name) + '"' : '') + '>' + n + (lk.t ? ' <span class="lk-t">' + meEsc(lk.t) + '</span>' : '') + '</span>';
+  }
+  function lookSaved(r) {   // after Save in My look: every place that shows the student's own name changes now
+    var t = (r.titles || []).filter(function (y) { return y.id === r.title; })[0];
+    MYLOOK = { f: r.frame || '', t: t && t.id ? t.name : '' };
+    if (ME.data && ME.data.student) ME.data.student.look = MYLOOK;
+    var lv = load('eslexam:live'); if (lv) { lv.look = MYLOOK; store('eslexam:live', lv); }
+    document.querySelectorAll('.lkw[data-mine]').forEach(function (el) { el.outerHTML = lookName({ name: el.getAttribute('data-name'), me: true }); });
   }
 
   /* ---------- 4. the end of a test: stars, XP, a new best, the level, the boss, the combo ---------- */
@@ -2855,7 +2863,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (s.top && s.top.length) {
         h += '<details class="gz-sboard"><summary>Season board</summary><table class="rk-tab"><tbody>';
         s.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td class="rk-n">' + (x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : x.rank) + '</td><td>' + lookName(x) + (x.me ? ' (you)' : '') + '</td><td class="num">' + x.value + '</td></tr>'; });
-        if (me && me.rank > s.top.length) h += '<tr class="me"><td class="rk-n">' + me.rank + '</td><td>' + lookName(me) + ' (you)</td><td class="num">' + me.value + '</td></tr>';
+        if (me && me.rank > s.top.length) h += '<tr class="me"><td class="rk-n">' + me.rank + '</td><td>' + lookName(Object.assign({ me: true }, me)) + ' (you)</td><td class="num">' + me.value + '</td></tr>';
         h += '</tbody></table></details>';
       }
       h += '</div>';
@@ -2979,7 +2987,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         // tap: a frame or title you have is chosen; any of them shows what it takes
         body.querySelectorAll('[data-frame]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-frame'), x = lk.frames.filter(function (y) { return y.id === id; })[0]; info = { k: 'frame', id: id }; if (x && x.open) pick.frame = id; draw(); }; });
         body.querySelectorAll('[data-title]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-title'), x = lk.titles.filter(function (y) { return y.id === id; })[0]; info = { k: 'title', id: id }; if (x && x.open) pick.title = id; draw(); }; });
-        $('gz-look').onclick = function () { api('g_look', { me: load('eslexam:me'), frame: pick.frame, title: pick.title }).then(function (r) { d.look = r; toast('Saved ✓', 2000); }).catch(function (e) { toast(e.message); }); };
+        $('gz-look').onclick = function () { api('g_look', { me: load('eslexam:me'), frame: pick.frame, title: pick.title }).then(function (r) { d.look = r; lookSaved(r); toast('Saved ✓', 2000); }).catch(function (e) { toast(e.message); }); };
       };
       draw();
     }
@@ -3168,7 +3176,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   }
   function meRender(d) {
     var box = $('me'), now = Date.now(), col = function (p) { return p >= 70 ? '#2f7d4f' : p >= 40 ? '#d89a2b' : '#b42318'; };
-    var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + lookName({ name: d.student.name, look: d.student.look }) + '</h1><div class="muted">' +
+    var h = '<div class="pg-card me-top"><div><div class="muted">My page</div><h1>' + lookName({ name: d.student.name, look: d.student.look, me: true }) + '</h1><div class="muted">' +
       meEsc([d.student.id, d.student.cls ? 'Class ' + d.student.cls : ''].filter(String).join(' · ')) + '</div>' + installHtml() + '</div><div class="me-acts">' + meLangHtml() + '<button type="button" id="me-out">Sign out</button></div></div><div id="me-ping"></div>';
     // the class notice board (23/12)
     if (d.news && d.news.length) {
@@ -3285,7 +3293,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       h += '<div class="pg-card board"><h2>Practice leaderboard · ' + meEsc(b.group) + '</h2><div class="muted" style="margin-bottom:8px">Points this week: 1 for each practice question you answer, +1 if right on the first try. 🔥 = days in a row.</div>' +
         '<table><thead><tr><th>#</th><th>Name</th><th class="num">This week</th><th class="num">🔥</th></tr></thead><tbody>';
       b.top.forEach(function (x) { h += '<tr class="' + (x.me ? 'me' : '') + '"><td>' + x.rank + '</td><td>' + lookName(x) + '</td><td class="num">' + x.week + '</td><td class="num">' + (x.streak || '') + '</td></tr>'; });
-      if (b.me && b.me.rank > b.top.length) h += '<tr class="me"><td>' + b.me.rank + '</td><td>' + lookName(b.me) + ' (you)</td><td class="num">' + b.me.week + '</td><td class="num">' + (b.me.streak || '') + '</td></tr>';
+      if (b.me && b.me.rank > b.top.length) h += '<tr class="me"><td>' + b.me.rank + '</td><td>' + lookName(Object.assign({ me: true }, b.me)) + ' (you)</td><td class="num">' + b.me.week + '</td><td class="num">' + (b.me.streak || '') + '</td></tr>';
       h += '</tbody></table></div>';
     }
     box.innerHTML = h;
