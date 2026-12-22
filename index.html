@@ -396,7 +396,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .at-n { font-weight: 700; } .at-q.ok .at-mark { color: var(--ok); } .at-q.bad .at-mark { color: var(--danger); } .at-q.blank .at-mark, .at-q.unk .at-mark { color: var(--muted); }
   .at-text { margin-bottom: 8px; } .at-opts { display: grid; gap: 5px; }
   .at-o { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
-  .spkbar { margin: 8px 0; gap: 8px; } .spkbar [aria-pressed=true] { border-color: var(--accent, #1f5f8b); background: #e5eff7; }
+  .pg .bar.brow { height: auto; border-radius: 0; background: none; overflow: visible; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } body.dark .pg .bar.brow { background: none; }
+  .pg .bar.spkbar { margin: 10px 0 8px; } .spkbar [data-spk] { font-weight: 600; } .spkbar [data-spk][aria-pressed=true] { background: var(--accent, #1f5f8b); border-color: var(--accent, #1f5f8b); color: #fff; }
   .ra-text { font-size: 1.1em; line-height: 1.9; background: #fbfaf7; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
   .ra-w.ok { color: #2f7d4f; } .ra-w.miss { color: #b42318; font-weight: 700; text-decoration: underline wavy; } .ra-res { margin: 6px 0; }
   .btn.rec { background: #b42318; color: #fff; border-color: #b42318; }
@@ -406,7 +407,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   .duebanner { border: 1.5px solid #f0b24d; background: #fff6e5; } .duebanner ul { margin: 6px 0 0; padding-left: 20px; } .duebanner li { margin: 2px 0; }
   .fixcard { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1.5px solid #e7c873; background: #fff8e6; } .fixcard.done { border-color: #9fd3b0; background: #eef8f1; display: block; }
   .fixo { cursor: pointer; } .fixo input { margin: 0; } .fixin input[type=text] { width: 100%; max-width: 420px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; }
-  .fixres { margin-top: 6px; font-weight: 600; } .fixres.ok { color: #2f7d4f; } .fixres.no { color: #b42318; } .fixbar { margin-top: 14px; gap: 10px; align-items: center; }
+  .fixres { margin-top: 6px; font-weight: 600; } .fixres.ok { color: #2f7d4f; } .fixres.no { color: #b42318; } .pg .bar.fixbar { margin-top: 14px; gap: 10px; }
   .at-o .letter { font-weight: 700; color: var(--muted); min-width: 18px; } .at-o.good { border-color: var(--ok); background: var(--ok-soft); } .at-o.wrong { border-color: var(--danger); background: var(--danger-soft); }
   .at-you { margin-left: auto; font-size: .75rem; font-weight: 600; color: var(--muted); } .at-ans { margin-top: 6px; }
   .review-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 2px solid #c9d9e8; }
@@ -2603,7 +2604,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function sayWord(t) { if (!('speechSynthesis' in window)) return false; var u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); return true; }
   function gameEnd(w, game, right, total, line) {
     var body = $('wd-body');
-    body.innerHTML = '<div class="wd-done"><div class="wg-emo">' + (right === total ? '🎉' : '👍') + '</div><div>' + line + '</div><div class="wg-xp muted small" id="wg-xp"></div><div class="bar" style="justify-content:center;margin-top:12px">' +
+    body.innerHTML = '<div class="wd-done"><div class="wg-emo">' + (right === total ? '🎉' : '👍') + '</div><div>' + line + '</div><div class="wg-xp muted small" id="wg-xp"></div><div class="bar brow brow" style="justify-content:center;margin-top:12px">' +
       '<button type="button" class="btn" id="wg-again">Play again</button><button type="button" class="btn ghost" id="wg-back">Back to my words</button></div></div>';
     $('wg-again').onclick = function () { (game === 'spell' ? gameSpell : gameMatch)(w); };
     $('wg-back').onclick = function () { body.innerHTML = wordsBody(w); wordsWire(w); };
@@ -2648,7 +2649,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         '<div class="wg-clue">' + (canSay ? '<button type="button" class="btn" id="wg-say">🔊 Listen</button>' : '') +
         (x.meaning ? '<div class="wd-mean">' + meEsc(x.meaning) + '</div>' : '') + (x.example ? '<div class="wd-ex">' + blank(x.example, x.word) + '</div>' : '') + '</div>' +
         '<input id="wg-in" class="wg-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word">' +
-        '<div class="bar"><button type="button" class="btn" id="wg-check">Check</button><button type="button" class="link" id="wg-quit">Stop</button></div><div id="wg-res"></div></div>';
+        '<div class="bar brow brow"><button type="button" class="btn" id="wg-check">Check</button><button type="button" class="link" id="wg-quit">Stop</button></div><div id="wg-res"></div></div>';
       if (!canSay && !x.meaning && !x.example) { i++; draw(); return; }   // nothing to go on: skip it
       if ($('wg-say')) { $('wg-say').onclick = function () { sayWord(x.word); $('wg-in').focus(); }; sayWord(x.word); }
       $('wg-quit').onclick = function () { body.innerHTML = wordsBody(w); wordsWire(w); };
@@ -2682,8 +2683,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       body.innerHTML = '<div class="wd-card"><div class="muted small">' + (i + 1) + ' / ' + list.length + '</div><div class="wd-word">' + meEsc(x.word) + ' <button type="button" class="speak" id="wd-say">🔊</button></div>' +
         '<div class="wd-back" id="wd-back" hidden>' + (x.meaning ? '<div class="wd-mean">' + meEsc(x.meaning) + '</div>' : '<div class="muted">No meaning written: <a href="https://dictionary.cambridge.org/dictionary/english-vietnamese/' + encodeURIComponent(x.word.toLowerCase()) + '" target="_blank" rel="noopener">look it up</a></div>') +
         (x.example ? '<div class="wd-ex">' + meEsc(x.example) + '</div>' : '') + '</div>' +
-        '<div class="bar" id="wd-a"><button type="button" class="btn" id="wd-flip">Show the meaning</button></div>' +
-        '<div class="bar" id="wd-b" hidden><button type="button" class="btn ghost" id="wd-no">Not yet</button><button type="button" class="btn" id="wd-yes">I knew it ✓</button></div></div>';
+        '<div class="bar brow brow" id="wd-a"><button type="button" class="btn" id="wd-flip">Show the meaning</button></div>' +
+        '<div class="bar brow brow" id="wd-b" hidden><button type="button" class="btn ghost" id="wd-no">Not yet</button><button type="button" class="btn" id="wd-yes">I knew it ✓</button></div></div>';
       $('wd-say').onclick = function () { if (!('speechSynthesis' in window)) return; var u = new SpeechSynthesisUtterance(x.word); u.lang = 'en-GB'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); };
       $('wd-flip').onclick = function () { $('wd-back').hidden = false; $('wd-a').hidden = true; $('wd-b').hidden = false; };
       var ans = function (knew) { if (knew) known++; api('me_words', { me: me, op: 'review', id: x.id, knew: knew }).catch(function () {}); i++; draw(); };
@@ -3174,7 +3175,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         h += '<div class="' + (x.ok ? 'ok' : 'no') + '"><div class="q">' + (j + 1) + '. ' + rich(x.q.stem) + '<div class="small">' + (x.ok ? '✓ ' + meEsc(L(x.a)) : '✗ ' + meEsc(L(x.a)) + ' → ' + meEsc(L(x.key))) + '</div></div></div>'; });
       h += '</div>';
     }
-    h += '<div class="bar" style="justify-content:center;margin-top:12px">' + (r.kind === 'speed' || r.kind === 'topic' ? '<button type="button" class="btn" id="gz-again">Play again</button>' : '') + '<button type="button" class="btn ghost" id="gz-back">Back</button></div></div>';
+    h += '<div class="bar brow brow" style="justify-content:center;margin-top:12px">' + (r.kind === 'speed' || r.kind === 'topic' ? '<button type="button" class="btn" id="gz-again">Play again</button>' : '') + '<button type="button" class="btn ghost" id="gz-back">Back</button></div></div>';
     body.innerHTML = h;
     if (r.right === r.total || (r.duel && r.duel.result === 'win') || r.record) gzBurst(body, ['🎉', '⭐', '✨']);
     if ($('gz-again')) $('gz-again').onclick = function () { gzPlay(r.kind === 'topic' ? GZ.last || { kind: 'topic' } : { kind: 'speed' }); };
@@ -3221,7 +3222,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   /* 22/12 (round 27): speaking practice on My page: reading aloud, and a conversation with AI in a situation the teacher wrote */
   function speakHtml() {
     return '<div class="pg-card spk" id="me-speak"><h2>🎙 Speaking practice</h2><div class="muted small">Read a text aloud and see the words to practise, or talk with AI in English.</div>' +
-      '<div class="bar spkbar"><button class="btn ghost" type="button" data-spk="read">📖 Read aloud</button><button class="btn ghost" type="button" data-spk="talk">🗣 Talk with AI</button></div><div class="spkbox" id="spk-box"></div></div>';
+      '<div class="bar brow spkbar"><button class="btn ghost" type="button" data-spk="read" aria-pressed="false">📖 Read aloud</button><button class="btn ghost" type="button" data-spk="talk" aria-pressed="false">🗣 Talk with AI</button></div><div class="spkbox" id="spk-box"></div></div>';
   }
   var SPK = { rec: null, stream: null, chunks: [], t0: 0, timer: null };
   function spkStop() { try { if (SPK.rec && SPK.rec.state !== 'inactive') SPK.rec.stop(); } catch (e) { /* stopped */ } clearTimeout(SPK.timer); }
@@ -3264,7 +3265,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         h += '<div class="ra-text notr">' + (res ? res.words.map(function (w) { return '<span class="ra-w ' + (w.ok ? 'ok' : 'miss') + '">' + meEsc(w.w) + '</span>'; }).join(' ') : meEsc(cur.text)) + '</div>';
         if (res) h += '<div class="ra-res"><b>' + res.score + '%</b> <span>of the words were clear.</span> ' + (res.missed ? '<span class="muted">Practise the words in red.</span>' : '<span>🎉 Every word!</span>') + (res.xp ? ' <b>+' + res.xp + ' XP</b>' : '') + '</div>' +
           (res.heard ? '<details class="small"><summary>What the computer heard</summary><div class="notr">' + meEsc(res.heard) + '</div></details>' : '');
-        h += '<div class="bar"><button class="btn" type="button" id="ra-rec">🎙 ' + (res ? 'Read again' : 'Start reading') + '</button><span class="muted small" id="ra-msg">Press, read the text aloud, then press Stop.</span></div>';
+        h += '<div class="bar brow brow"><button class="btn" type="button" id="ra-rec">🎙 ' + (res ? 'Read again' : 'Start reading') + '</button><span class="muted small" id="ra-msg">Press, read the text aloud, then press Stop.</span></div>';
         box.innerHTML = h;
         $('ra-pick').onchange = function () { cur = d.texts[Number(this.value)]; draw(null); };
         $('ra-rec').onclick = function () {
@@ -3302,7 +3303,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     if (t.done) {
       var f = t.feedback;
       h += '<div class="talk-fb">' + (f ? '<b>' + '⭐'.repeat(f.score || 0) + '</b><div>' + meEsc(f.good) + '</div>' + (f.fixes.length ? '<ul>' + f.fixes.map(function (x) { return '<li><s>' + meEsc(x.said) + '</s> → <b>' + meEsc(x.better) + '</b>' + (x.why ? ' <span class="muted">(' + meEsc(x.why) + ')</span>' : '') + '</li>'; }).join('') + '</ul>' : '') + (f.tip ? '<div class="muted">💡 ' + meEsc(f.tip) + '</div>' : '')
-        : '<div class="muted">You did not say anything in this conversation.</div>') + '</div><div class="bar"><button class="btn ghost" type="button" id="tk-back">← Other situations</button></div>';
+        : '<div class="muted">You did not say anything in this conversation.</div>') + '</div><div class="bar brow brow"><button class="btn ghost" type="button" id="tk-back">← Other situations</button></div>';
       box.innerHTML = h; $('tk-back').onclick = function () { talkOpen(box, me); }; return;
     }
     h += '<div class="chatin"><textarea id="tk-in" rows="2" maxlength="500" placeholder="Write your answer in English…"></textarea><div class="askbar"><button class="btn" type="button" id="tk-send">Send</button><button class="btn ghost" type="button" id="tk-mic">🎤 Speak</button><button class="btn ghost" type="button" id="tk-end">Finish</button><span class="muted small" id="tk-msg">' +
@@ -3586,7 +3587,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       d.questions.forEach(function (x, i) { x.no = x.num || i + 1; n[kind(x)]++; });
       var head = '<div class="pg-card at-head"><div><div class="muted">My answers</div><h1>' + meEsc(d.title) + '</h1><div class="muted">' + meEsc(d.code) +
         (d.at ? ' · handed in ' + meDay(d.at, true) : '') + (d.score ? ' · <b>' + d.score.score + ' / ' + d.score.max + ' (' + d.score.percent + '%)</b>' + (examLine(d.score.exam) ? ' · ' + meEsc(examLine(d.score.exam)) : '') : '') + '</div></div>' +
-        '<div class="bar"><button class="btn ghost" type="button" id="at-pdf">⬇ PDF</button><button class="btn" type="button" id="at-back">← My page</button></div></div>';
+        '<div class="bar brow brow"><button class="btn ghost" type="button" id="at-pdf">⬇ PDF</button><button class="btn" type="button" id="at-back">← My page</button></div></div>';
       function draw() {
         var h = head + fixCard() + '<div class="pg-card"><div class="at-filter"' + (fixing ? ' hidden' : '') + '>';
         [['all', 'All ' + d.questions.length], ['ok', '✓ ' + n.ok + ' right'], ['bad', '✗ ' + n.bad + ' wrong'], ['blank', '○ ' + n.blank + ' not answered'], ['unk', '? ' + n.unk + ' not marked']].forEach(function (f) {
@@ -3630,8 +3631,8 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
           if (k !== 'ok' && x.id != null) h += '<div class="at-ask" data-q="' + meEsc(String(x.id)) + '" data-n="' + meEsc(String(x.no)) + '"></div>';
           h += '</div></div>';
         });
-        if (fixing && !fixRes) h += '<div class="bar fixbar"><button class="btn ghost" type="button" id="fix-cancel">' + meEsc('Not now') + '</button><button class="btn" type="button" id="fix-send">' + meEsc('Hand in my fixes') + '</button><span class="err" id="fix-err"></span></div>';
-        if (fixing && fixRes) h += '<div class="bar fixbar"><button class="btn" type="button" id="fix-done">' + meEsc('Back to my answers') + '</button></div>';
+        if (fixing && !fixRes) h += '<div class="bar brow fixbar"><button class="btn ghost" type="button" id="fix-cancel">' + meEsc('Not now') + '</button><button class="btn" type="button" id="fix-send">' + meEsc('Hand in my fixes') + '</button><span class="err" id="fix-err"></span></div>';
+        if (fixing && fixRes) h += '<div class="bar brow fixbar"><button class="btn" type="button" id="fix-done">' + meEsc('Back to my answers') + '</button></div>';
         h += '</div>';
         box.innerHTML = h;
         if ($('fix-go')) $('fix-go').onclick = function () { fixing = true; draw(); window.scrollTo(0, 0); };
@@ -3717,7 +3718,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       else if (q.type === 'multi' || q.type === 'order') h += '<div class="muted" style="margin-bottom:8px">' + (q.type === 'multi' ? 'Choose ALL the right answers, then press Check.' : 'Click the parts in the right order, then press Check.') + '</div><div class="rvo">'
         + q.options.map(function (o, n) { return '<button type="button" class="option" data-k="' + o.k + '"><span class="letter">' + 'ABCDE'[n] + '</span><span>' + fmt(o.t) + '</span></button>'; }).join('') + '</div>';
       else h += '<div class="rvo">' + q.options.map(function (o, n) { return '<button type="button" class="option" data-k="' + o.k + '"><span class="letter">' + 'ABCDE'[n] + '</span><span>' + fmt(o.t) + '</span></button>'; }).join('') + '</div>';
-      h += '<div id="rv-fb"></div><div class="bar" style="margin-top:12px"><button class="btn" type="button" id="rv-check"' + (q.type === 'text' || q.type === 'multi' || q.type === 'order' ? '' : ' hidden') + '>Check</button><button class="btn" type="button" id="rv-next" hidden>' + (i + 1 < items.length ? 'Next' : 'Finish') + '</button></div></div>';
+      h += '<div id="rv-fb"></div><div class="bar brow brow" style="margin-top:12px"><button class="btn" type="button" id="rv-check"' + (q.type === 'text' || q.type === 'multi' || q.type === 'order' ? '' : ' hidden') + '>Check</button><button class="btn" type="button" id="rv-next" hidden>' + (i + 1 < items.length ? 'Next' : 'Finish') + '</button></div></div>';
       box.innerHTML = h;
       var send = function (ans, btn) {
         box.querySelectorAll('.option, #rv-check').forEach(function (b) { b.disabled = true; });
