@@ -1037,37 +1037,25 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     }
   }
 
-  var obs = null, busy = false, pendingMutations = null, mutationFrame = 0;
-  function flushMutations() {
-    mutationFrame = 0;
-    if (!pendingMutations || busy) return;
-    var list = pendingMutations; pendingMutations = null; busy = true;
+  var obs = null, busy = false;
+  function onMut(list) {
+    if (busy) return;
+    busy = true;
     try {
       for (var i = 0; i < list.length; i++) {
         var m = list[i];
-        if (m.type === 'childList') {
-          for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
-        } else if (m.type === 'characterData') {
-          if (!inSkip(m.target)) doText(m.target);
-        } else if (m.type === 'attributes') {
-          if (!inSkip(m.target)) doAttrs(m.target);
-        }
+        if (m.type === 'childList') { for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]); }
+        else if (m.type === 'characterData') { if (!inSkip(m.target)) doText(m.target); }
+        else if (m.type === 'attributes') { if (!inSkip(m.target)) doAttrs(m.target); }
       }
     } finally { if (obs) obs.takeRecords(); busy = false; }
-  }
-  function onMut(list) {
-    if (busy) return;
-    pendingMutations = (pendingMutations || []).concat(Array.prototype.slice.call(list));
-    if (!mutationFrame) mutationFrame = requestAnimationFrame(flushMutations);
   }
   function watch(on) {
     if (on && !obs && window.MutationObserver) {
       obs = new MutationObserver(onMut);
-      // DOM insertion is the common case. Text/attribute changes are retained only
-      // for dynamic controls, and are batched into one animation frame.
       obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(['value']) });
     }
-    if (!on && obs) { obs.disconnect(); obs = null; pendingMutations = null; if (mutationFrame) cancelAnimationFrame(mutationFrame); mutationFrame = 0; }
+    if (!on && obs) { obs.disconnect(); obs = null; }
   }
   var title0 = null;
   function all() {
@@ -2018,14 +2006,6 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 
   /* ---------- listening, transcript, pictures ---------- */
   /* The whole file is loaded first (as before), so the recording never stops to buffer in the middle of the test. */
-  var blobUrls = {};
-  function trackedBlobUrl(blob) {
-    var url = URL.createObjectURL(blob); blobUrls[url] = true; return url;
-  }
-  function releaseBlobUrls() {
-    Object.keys(blobUrls).forEach(function (url) { try { URL.revokeObjectURL(url); } catch (e) {} delete blobUrls[url]; });
-  }
-  window.addEventListener('pagehide', releaseBlobUrls);
   function fileBlobUrl(link, progress) {
     return fetch(link).then(function (res) {
       if (!res.ok) throw new Error('File ' + res.status);
@@ -2039,7 +2019,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
           return pump();
         });
       })();
-    }).then(function (b) { return trackedBlobUrl(b); });
+    }).then(function (b) { return URL.createObjectURL(b); });
   }
   /* All recordings of the test are downloaded one after another as soon as the test starts, so a later section never
      stops to load (and still plays if the internet drops). Pictures come along too. */
@@ -2057,19 +2037,16 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var audio = list.filter(function (m) { return m.type === 'audio'; });
       preload.list = audio; preload.i = 0;
       if (!audio.length) return;
-      var next = function () {
+      (function next() {
         if (!state.active || preload.i >= audio.length) {
           var el = $('x-media'); preload.cur = null;
           if (el && state.active) { el.textContent = '🎧 Recordings ready'; setTimeout(function () { el.hidden = true; }, 4000); }
           list.filter(function (m) { return m.type === 'image'; }).forEach(function (m) { mediaUrl(m.url).catch(function () {}); });
           return;
         }
-        var url = audio[preload.i++].url; preload.cur = url; preload.show();
-        mediaUrl(url).catch(function () {}).then(next);
-      };
-      // Two concurrent downloads reduce startup time without opening an unbounded
-      // number of large media requests.
-      next(); next();
+        var url = audio[preload.i].url; preload.cur = url; preload.show();
+        mediaUrl(url).catch(function () {}).then(function () { preload.i++; next(); });
+      })();
     }
   };
   function rvMediaUrl(url) {
@@ -2078,7 +2055,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       if (r.url) return fileBlobUrl(r.url);
       var bin = atob(r.data), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return trackedBlobUrl(new Blob([bytes], { type: r.mime }));
+      return URL.createObjectURL(new Blob([bytes], { type: r.mime }));
     });
     return rv.media[url];
   }
@@ -2669,7 +2646,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         var b = r.badges[Number(btn.getAttribute('data-badge'))], st = ME.data && ME.data.student || {};
         var l = btn.innerHTML; btn.disabled = true;
         ReviewPDF.cert([{ name: st.name, cls: st.cls, title: b.name, line: b.desc + (b.note ? ' (' + b.note + ')' : ''), date: new Date(b.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) }]).then(function (bytes) {
-          var a = document.createElement('a'); a.href = trackedBlobUrl(new Blob([bytes], { type: 'application/pdf' })); a.download = 'Certificate ' + String(st.id || '').replace(/[^A-Za-z0-9 _-]/g, '') + ' ' + b.id.replace(/[^A-Za-z0-9-]/g, ' ').trim() + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+          var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = 'Certificate ' + String(st.id || '').replace(/[^A-Za-z0-9 _-]/g, '') + ' ' + b.id.replace(/[^A-Za-z0-9-]/g, ' ').trim() + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
         }).catch(function (e) { alert(e.message); }).then(function () { btn.disabled = false; btn.innerHTML = l; });
       };
     });
@@ -3669,7 +3646,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         btn.disabled = true; btn.textContent = 'Making…';
         ReviewPDF.make({ writing: true, title: w.title, code: w.code, name: d.student.name, id: d.student.id, cls: d.student.cls, when: new Date(Number(w.at)).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }), label: w.label, prompt: '', text: w.text, words: w.words,
           images: [], codes: d.codes, marks: { overall: w.overall, scores: w.scores, comment: w.comment, notes: w.notes } }).then(function (bytes) {
-          var a = document.createElement('a'); a.href = trackedBlobUrl(new Blob([bytes], { type: 'application/pdf' }));
+          var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
           a.download = (w.code + ' - ' + d.student.name + ' - feedback').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ._-]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
         }).catch(function (e) { alert('The PDF could not be made: ' + e.message); }).then(function () { btn.disabled = false; btn.textContent = l; });
       };
@@ -3810,7 +3787,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
           var b = this, l = b.textContent; b.disabled = true; b.textContent = 'Making…';
           ReviewPDF.make({ title: d.title, code: d.code, name: d.name, id: d.id, when: d.at ? new Date(d.at).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
             score: d.score ? d.score.score + ' / ' + d.score.max + '  (' + d.score.percent + '%)' + (examLine(d.score.exam) ? '  ·  ' + examLine(d.score.exam) : '') : '', passages: d.passages || {}, questions: d.questions, hl: d.hl }).then(function (bytes) {
-            var a = document.createElement('a'); a.href = trackedBlobUrl(new Blob([bytes], { type: 'application/pdf' }));
+            var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
             a.download = (d.code + ' - ' + d.name + ' - answers').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ._-]+/g, '').trim() + '.pdf';
             document.body.appendChild(a); a.click(); a.remove();
           }).catch(function (e) { alert('The PDF could not be made: ' + e.message); }).then(function () { b.disabled = false; b.textContent = l; });
@@ -5239,7 +5216,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         if (r.url) return fileBlobUrl(r.url, function (f) { if (preload.cur === url) preload.show(f); });   // Cloudflare server: a short-lived link to the file
         var bin = atob(r.data), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return trackedBlobUrl(new Blob([bytes], { type: r.mime || 'audio/mpeg' }));
+        return URL.createObjectURL(new Blob([bytes], { type: r.mime || 'audio/mpeg' }));
       });
       mediaCache[url].catch(function () { delete mediaCache[url]; });
     }
@@ -5844,8 +5821,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function finish(result) {
     if (state.finished) return;
     state.finished = true; state.active = false;
-    timers.forEach(clearInterval); timers.length = 0; removeGuards();
-    releaseBlobUrls();
+    timers.forEach(clearInterval); removeGuards();
     Object.keys(players).forEach(function (k) { var a = players[k].querySelector('audio'); if (a) a.pause(); });
     store(state.backupKey, undefined); store(state.backupKey + ':hl', undefined); store(state.backupKey + ':hl:w', undefined); setHl(false);
     if (!$('offline-bar').classList.contains('back')) $('offline-bar').hidden = true;
@@ -5999,7 +5975,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     var msgEl = $('done-review-msg'), link = $('done-pdf'), retry = $('done-retry');
     msgEl.textContent = 'Preparing a PDF of your test and answers…'; link.hidden = true; retry.hidden = true;
     ReviewPDF.make(reviewData).then(function (bytes) {
-      var url = trackedBlobUrl(new Blob([bytes], { type: 'application/pdf' }));
+      var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       link.href = url; link.download = reviewName(); link.hidden = false;
       msgEl.textContent = reviewData.writing ? 'The task and your writing, as proof that you handed it in. Keep it.' : 'Your test with your answers: ✓ right, ✗ wrong. Keep it to review later.';
       // 22/12: no download by itself any more; the button stays for students who want the PDF
