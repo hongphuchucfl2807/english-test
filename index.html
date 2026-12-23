@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Secure English Test</title>
 <!-- installable as an app (needs manifest.webmanifest, sw.js and the icons next to this page; without them nothing changes) -->
-<meta name="ets-build" content="22-12o">
+<meta name="ets-build" content="23-12a">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5f8b">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1119,6 +1119,99 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
 })();
 
 </script>
+<script>
+/* The heading row of every table stays in sight while the rows scroll (23/12).
+   A heading cell is "position: sticky", but that does nothing when the table sits in a box that scrolls sideways
+   (a wide table, a table on a phone): there the heading row is moved down with the page instead, so only the rows scroll.
+   A table is left alone with data-sticky="off". */
+(function () {
+  'use strict';
+  if (window.STICKY_HEAD) return;
+  var SKIP = '[data-sticky=off], #liveScreen table, .calgrid table';
+  var st = document.createElement('style');
+  st.textContent =
+    'th { z-index: 2; }' +
+    'tr.sth-on > th, tr.sth-on > td { z-index: 3; will-change: transform; }' +
+    'tr.sth-on > th:first-child, tr.sth-on > td:first-child { z-index: 4; }' +
+    '';
+  (document.head || document.documentElement).appendChild(st);
+
+  function headRows(t) {
+    if (t.tHead && t.tHead.rows.length) return Array.prototype.slice.call(t.tHead.rows);
+    var r = t.rows[0];
+    if (r && r.cells.length > 1 && Array.prototype.every.call(r.cells, function (c) { return c.tagName === 'TH'; })) return [r];
+    return [];
+  }
+  function scrollsY(n) {
+    var o = getComputedStyle(n).overflowY;
+    return (o === 'auto' || o === 'scroll' || o === 'overlay') && n.scrollHeight > n.clientHeight + 1;
+  }
+  /* the box that scrolls the table up and down (null: the window), and whether the sticky heading works there by itself:
+     not when a box in between scrolls sideways (or hides what overflows), nor when the page does not make headings sticky */
+  function boxes(t, rows) {
+    var cut = false, n = t.parentElement === null ? null : t;
+    for (; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      if (scrollsY(n)) break;
+      var ox = getComputedStyle(n).overflowX;
+      if (ox !== 'visible' && ox !== 'clip') cut = true;
+    }
+    var scroller = n && n !== document.body && n !== document.documentElement ? n : null;
+    var sticky = rows.length && getComputedStyle(rows[0].cells[0]).position === 'sticky';
+    return { js: cut || !sticky, scroller: scroller };
+  }
+  function topOf(scroller) {
+    if (scroller) { var r = scroller.getBoundingClientRect(); return r.top + scroller.clientTop; }
+    return typeof window.STICKY_TOP === 'function' ? window.STICKY_TOP() || 0 : 0;
+  }
+  function clear(t) {
+    (t._sth || []).forEach(function (r) {
+      r.classList.remove('sth-on', 'sth-moved');
+      Array.prototype.forEach.call(r.cells, function (c) { c.style.transform = ''; c.style.boxShadow = ''; });
+    });
+    t._sth = null;
+  }
+  function update(t, now) {
+    if (!t.isConnected || t.matches(SKIP) || !t.getClientRects().length) { if (t._sth) clear(t); return; }
+    var rows = headRows(t);
+    if (!rows.length) { if (t._sth) clear(t); return; }
+    if (!t._shb || now - t._shbAt > 1500) { if (t._sth) clear(t); t._shb = boxes(t, rows); t._shbAt = now; }
+    if (!t._shb.js) { if (t._sth) clear(t); return; }
+    if (t._sth && t._sth[0] !== rows[0]) clear(t);
+    var r = t.getBoundingClientRect(), hh = 0;
+    rows.forEach(function (x) { hh += x.getBoundingClientRect().height; });
+    var want = topOf(t._shb.scroller) - r.top;   // 1px more, so no thin line of a row shows above the heading
+    var dy = want > 1 ? Math.max(0, Math.min(Math.floor(want) - 1, r.height - hh - 4)) : 0;
+    if (!dy && !t._sth) return;
+    t._sth = rows;
+    rows.forEach(function (x) {
+      x.classList.add('sth-on'); x.classList.toggle('sth-moved', dy > 0);
+      Array.prototype.forEach.call(x.cells, function (c) {
+        c.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+        if (dy && !c._sthPos) { c._sthPos = 1; if (getComputedStyle(c).position === 'static') c.style.position = 'relative'; }   // a sticky cell stays sticky (a first column kept in sight)
+        if (dy && !c._sthBg) {   // a heading cell with no colour of its own would let the rows show through
+          var bg = getComputedStyle(c).backgroundColor;
+          if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) { c.style.backgroundColor = 'var(--card, #fff)'; bg = getComputedStyle(c).backgroundColor; }
+          c._sthBg = bg;
+        }
+        c.style.boxShadow = dy ? '0 -6px 0 ' + c._sthBg + ', 0 2px 0 rgba(28,35,51,.10)' : '';   // also covers the thin line of the border above it
+      });
+    });
+  }
+  var frame = 0, all = false;
+  function run() {
+    frame = 0;
+    var now = Date.now();
+    if (all) { all = false; Array.prototype.forEach.call(document.querySelectorAll('table'), function (t) { t._shb = null; }); }
+    Array.prototype.forEach.call(document.querySelectorAll('table'), function (t) { try { update(t, now); } catch (e) { /* a table being drawn */ } });
+  }
+  function later(full) { if (full) all = true; if (!frame) frame = requestAnimationFrame(run); }
+  document.addEventListener('scroll', function () { later(false); }, true);
+  window.addEventListener('resize', function () { later(true); });
+  document.addEventListener('click', function () { setTimeout(function () { later(true); }, 60); }, true);   // a modal opened, a part folded
+  window.STICKY_HEAD = { refresh: function () { later(true); } };
+})();
+
+</script>
 </head>
 <body>
 <button class="disp-btn float" id="disp-btn" type="button" title="Display: text size, dark mode, easy-to-read font, language" aria-label="Display options">Aa</button>
@@ -2048,7 +2141,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     show: function (f) {
       var el = $('x-media'); if (!el || !preload.list) return;
       el.hidden = false;
-      el.textContent = '🎧 Loading recordings ' + (preload.i + 1) + '/' + preload.list.length + (f !== undefined ? ' · ' + Math.round(f * 100) + '%' : '');
+      el.textContent = '🎧 Loading recordings ' + Math.max(1, Math.min(preload.i, preload.list.length)) + '/' + preload.list.length + (f !== undefined ? ' · ' + Math.round(f * 100) + '%' : '');
     },
     start: function () {
       var seen = {}, list = [];
@@ -2057,8 +2150,10 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       var audio = list.filter(function (m) { return m.type === 'audio'; });
       preload.list = audio; preload.i = 0;
       if (!audio.length) return;
+      var running = 0;
       var next = function () {
         if (!state.active || preload.i >= audio.length) {
+          if (--running > 0) return;   // the other download is still running: "ready" comes when both are done
           var el = $('x-media'); preload.cur = null;
           if (el && state.active) { el.textContent = '🎧 Recordings ready'; setTimeout(function () { el.hidden = true; }, 4000); }
           list.filter(function (m) { return m.type === 'image'; }).forEach(function (m) { mediaUrl(m.url).catch(function () {}); });
@@ -2069,7 +2164,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       };
       // Two concurrent downloads reduce startup time without opening an unbounded
       // number of large media requests.
-      next(); next();
+      running = Math.min(2, audio.length); next(); if (running > 1) next();
     }
   };
   function rvMediaUrl(url) {
@@ -5846,6 +5941,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     state.finished = true; state.active = false;
     timers.forEach(clearInterval); timers.length = 0; removeGuards();
     releaseBlobUrls();
+    Object.keys(mediaCache).forEach(function (k) { delete mediaCache[k]; });   // those links are gone now: a next test loads its files again
     Object.keys(players).forEach(function (k) { var a = players[k].querySelector('audio'); if (a) a.pause(); });
     store(state.backupKey, undefined); store(state.backupKey + ':hl', undefined); store(state.backupKey + ':hl:w', undefined); setHl(false);
     if (!$('offline-bar').classList.contains('back')) $('offline-bar').hidden = true;
