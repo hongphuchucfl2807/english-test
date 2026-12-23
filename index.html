@@ -3,16 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- open the connections to the Google server early (its answers come back through script.googleusercontent.com) -->
-<link rel="preconnect" href="https://script.google.com">
-<link rel="preconnect" href="https://script.googleusercontent.com">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="google" content="notranslate">
 <meta name="robots" content="noindex, nofollow">
 <title>Secure English Test</title>
 <!-- installable as an app (needs manifest.webmanifest, sw.js and the icons next to this page; without them nothing changes) -->
-<meta name="ets-build" content="23-12a">
+<meta name="ets-build" content="23-12b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5f8b">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -26,6 +23,9 @@
    ===================================================================== */
 var API_URL = 'https://esl-exam.lehongphuc917.workers.dev/api';
 var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/projector is connected (Chrome/Edge)
+/* 23/12 (speed): open the connection to the exam server while the page is still loading, so the first answer comes sooner */
+(function () { try { var o = new URL(API_URL).origin, l = document.createElement('link'); l.rel = 'preconnect'; l.href = o; l.crossOrigin = 'anonymous'; document.head.appendChild(l);
+  if (/script\.google\.com$/.test(new URL(API_URL).hostname)) { var g = document.createElement('link'); g.rel = 'preconnect'; g.href = 'https://script.googleusercontent.com'; document.head.appendChild(g); } } catch (e) {} })();
 </script>
 <style>
   :root {
