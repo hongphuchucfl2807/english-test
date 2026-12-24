@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Secure English Test</title>
 <!-- installable as an app (needs manifest.webmanifest, sw.js and the icons next to this page; without them nothing changes) -->
-<meta name="ets-build" content="24-12n">
+<meta name="ets-build" content="24-12o">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5f8b">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1883,6 +1883,15 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
           SLOT = /^t[1-9]\d{0,3}$/.test(j.slot) ? j.slot : '';
           try { if (SLOT) localStorage.setItem('eslexam:slot', SLOT); else localStorage.removeItem('eslexam:slot'); } catch (e) {}
           return api(action, Object.assign({}, data || {}, { __moved: 1 }), timeoutMs);
+        }
+        if (!j.ok && j.code === 'PAGE_CLOSED' && SLOT && !(data && data.__closed)) {   // round 58: a closed teacher page: the student may belong to the main page (or another teacher's)
+          var was = SLOT, closedErr = Object.assign(new Error(j.error), { code: 'PAGE_CLOSED', server: true }); SLOT = '';
+          return api(action, Object.assign({}, data || {}, { __closed: 1 }), timeoutMs).then(function (r2) {
+            // the test, the student or the live quiz was found on another page: stay there; other calls (a ping) do not move the page
+            if (['check', 'who', 'me_login', 'live_join', 'start', 'pg_load', 'rv_load'].indexOf(action) >= 0) { try { if (!SLOT) localStorage.removeItem('eslexam:slot'); } catch (e) {} }
+            else if (!SLOT) SLOT = was;
+            return r2;
+          }, function (e2) { SLOT = was; throw (e2 && e2.server ? closedErr : e2); });
         }
         if (!j.ok) throw Object.assign(new Error(j.error || 'Server error'), { code: j.code || 'ERROR', server: true });
         return j;
