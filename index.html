@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Secure English Test</title>
 <!-- installable as an app (needs manifest.webmanifest, sw.js and the icons next to this page; without them nothing changes) -->
-<meta name="ets-build" content="24-12b">
+<meta name="ets-build" content="24-12c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5f8b">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4083,7 +4083,7 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
   function gzLoad(tries) {   // 24/12 (round 45): when the server is busy, try again by itself, then offer a button (it used to hide the Game zone)
     var box = $('gz'); if (!box) return;
     tries = tries || 0;
-    api('g_hub', { me: load('eslexam:me') }, 25000).then(function (d) { GZ.hub = d; if (!d.on) { box.innerHTML = ''; return; } gzRender(); })
+    api('g_hub', { me: load('eslexam:me') }, 25000).then(function (d) { GZ.hub = d; GZ.touched = false; if (!d.on) { box.innerHTML = ''; return; } gzRender(); gzMore(d.later, 0); })
       .catch(function (e) {
         if (!$('gz')) return;
         if (e && (e.code === 'ME_SIGNIN' || e.code === 'GAME_OFF')) { box.innerHTML = ''; return; }
@@ -4092,10 +4092,31 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
         $('gz-retry').onclick = function () { $('gz-retry').disabled = true; gzLoad(2); };
       });
   }
-  function gzRender() {
-    var d = GZ.hub, box = $('gz'); if (!box || !d) return;
+  function gzTabList(d) {
     var tabs = [['map', '🗺 Map', d.map], ['daily', '📅 Daily', d.daily], ['topic', '📚 Topics', true], ['quests', '🎯 Quests', d.quests], ['speed', '⚡ 60 seconds', d.speed], ['duel', '⚔️ Duel', d.duel],
       ['shop', '🛍 Shop', d.shop], ['pet', '🐾 Pet', d.pet], ['album', '📒 Album', d.album], ['buddy', '🤝 Buddy', d.buddy], ['secret', '❓ Secrets', d.secret], ['raid', '🐉 Boss', d.raid || d.cvc], ['escape', '🗝 Escape', d.escape !== undefined], ['order', '🧱 Sentences', d.order], ['myq', '✍️ My question', d.myq], ['tour', '🏆 Tournament', d.tours && d.tours.length], ['look', '🎨 My look', true]].filter(function (t) { return t[2] && (!d.lock || ['daily', 'topic', 'speed', 'duel', 'order', 'escape'].indexOf(t[0]) < 0); });   // round 41
+    return tabs;
+  }
+  /* 24/12 (round 46): the server may send some parts of the Game zone in a second answer ("later"), so that one request stays inside the free plan.
+     They are added when they come. If the student has already started something in the Game zone, what they are doing stays as it is. */
+  function gzMore(later, n) {
+    if (!later || !later.length || n > 3 || !GZ.hub) return;
+    var hub = GZ.hub;
+    api('g_hub', { me: load('eslexam:me'), only: later }, 25000).then(function (d) {
+      if (GZ.hub !== hub || !$('gz')) return;
+      var next = d.later; ['ok', 'on', 'part', 'later'].forEach(function (k) { delete d[k]; });
+      Object.assign(hub, d);
+      gzRender(GZ.touched);
+      gzMore(next, n + 1);
+    }).catch(function () { if (GZ.hub === hub && n < 2) setTimeout(function () { gzMore(later, n + 1); }, 2500); });
+  }
+  function gzBind(box) {
+    box.querySelectorAll('[data-gz]').forEach(function (b) { b.onclick = function () { GZ.tab = b.getAttribute('data-gz'); box.querySelectorAll('[data-gz]').forEach(function (x) { x.classList.toggle('on', x === b); }); gzTab(); }; });
+  }
+  function gzRender(keep) {
+    var d = GZ.hub, box = $('gz'); if (!box || !d) return;
+    var oldBody = keep ? $('gz-body') : null;
+    var tabs = gzTabList(d);
     if (!tabs.some(function (t) { return t[0] === GZ.tab; })) GZ.tab = tabs[0][0];
     var h = '<div class="pg-card gz"><h2>🎮 Game zone</h2>';
     if (d.season) {
@@ -4119,7 +4140,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     h += gz41Head(d);
     h += '<div class="rk-tabs" id="gz-tabs">' + tabs.map(function (t) { return '<button type="button" data-gz="' + t[0] + '"' + (t[0] === GZ.tab ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div><div id="gz-body"></div></div>';
     box.innerHTML = h; gz41Bind(box);
-    box.querySelectorAll('[data-gz]').forEach(function (b) { b.onclick = function () { GZ.tab = b.getAttribute('data-gz'); box.querySelectorAll('[data-gz]').forEach(function (x) { x.classList.toggle('on', x === b); }); gzTab(); }; });
+    gzBind(box);
+    if (!box.gzWatch) { box.gzWatch = 1; box.addEventListener('click', function () { GZ.touched = true; }, true); }   // round 46
+    if (keep && oldBody) { var nb = $('gz-body'); if (nb) { nb.parentNode.replaceChild(oldBody, nb); return; } }   // round 46: keep what the student is doing
     gzTab();
   }
   function gzTab() {
