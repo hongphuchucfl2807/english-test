@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Phone view (for checking the layout)</title>
+<style>body{margin:0;background:#888;font:13px system-ui}.row{display:flex;gap:16px;padding:12px;align-items:flex-start}.f{background:#fff;border:0;box-shadow:0 2px 12px #0006}.l{color:#fff;margin:0 0 4px}</style></head>
+<body><div class="row" id="row"></div>
+<script>
+// ?u=<path on this site>&s=390x844,360x800 : the page in frames the size of phones (the page's own layout rules apply to the frame's width)
+var q = new URLSearchParams(location.search), u = q.get('u') || './', sizes = (q.get('s') || '390x844,360x800').split(',');
+if (!/^\.?\/?[\w\-\/.?=&#%]*$/.test(u) || /^\/\//.test(u)) u = './';
+sizes.forEach(function (sz) { var p = sz.split('x'), d = document.createElement('div'); d.innerHTML = '<p class="l">' + sz + '</p>';
+  var f = document.createElement('iframe'); f.className = 'f'; f.width = p[0]; f.height = p[1]; f.src = u; d.appendChild(f); document.getElementById('row').appendChild(d); });
+</script></body></html>
