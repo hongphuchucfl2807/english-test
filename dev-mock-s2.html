@@ -36,6 +36,30 @@
     if (list) { var i = pos[k] || 0; t = list[Math.min(i, list.length - 1)]; pos[k] = i + 1; }
     return new Promise(function (res) { setTimeout(function () { res(new Response(t, { status: 200, headers: { 'Content-Type': 'application/json' } })); }, 120); });
   };
+  // ?go=exam|done|me&code=TEST1&q=3 : the page steps there by itself
+  var go = new URLSearchParams(location.search).get('go'), qn = Number(new URLSearchParams(location.search).get('q')) || 0;
+  function $(id) { return document.getElementById(id); }
+  function wait(f, cb, n) { n = n || 0; if (f()) return cb(); if (n < 80) setTimeout(function () { wait(f, cb, n + 1); }, 150); }
+  if (go && go !== 'me') window.addEventListener('load', function () {
+    wait(function () { return $('code-form'); }, function () {
+      $('code-form').requestSubmit ? $('code-form').requestSubmit() : $('code-form').dispatchEvent(new Event('submit', { cancelable: true }));
+      wait(function () { return !$('screen-info').hidden; }, function () {
+        $('f-id').value = 'HS102'; $('f-id').dispatchEvent(new Event('input'));
+        var ck = [].slice.call(document.querySelectorAll('#screen-info button')).filter(function (b) { return b.textContent.trim() === 'Check'; })[0]; if (ck) ck.click();
+        wait(function () { return !$('who-box').hidden; }, function () {
+          ['agree', 'dnd'].forEach(function (id) { var c = $(id); if (c && !c.checked) { c.click(); } });
+          wait(function () { return !$('start-btn').disabled; }, function () {
+            $('start-btn').click();
+            wait(function () { return !$('screen-exam').hidden; }, function () {
+              if (qn) for (var i = 1; i < qn; i++) { var nb = document.querySelector('[aria-label="Next question"], #next-btn, #x-next'); if (nb) nb.click(); }
+              if (go === 'done') setTimeout(function () { $('x-finish').click(); setTimeout(function () { $('review-submit').click(); }, 300); }, 400);
+            });
+          });
+        });
+      });
+    });
+  });
+  if (go === 'me' && location.hash !== '#me') location.hash = 'me';
 })();
 </script>
 <script>

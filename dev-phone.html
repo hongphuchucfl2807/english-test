@@ -6,5 +6,5 @@
 var q = new URLSearchParams(location.search), u = q.get('u') || './', sizes = (q.get('s') || '390x844,360x800').split(',');
 if (!/^\.?\/?[\w\-\/.?=&#%]*$/.test(u) || /^\/\//.test(u)) u = './';
 sizes.forEach(function (sz) { var p = sz.split('x'), d = document.createElement('div'); d.innerHTML = '<p class="l">' + sz + '</p>';
-  var f = document.createElement('iframe'); f.className = 'f'; f.width = p[0]; f.height = p[1]; f.src = u; d.appendChild(f); document.getElementById('row').appendChild(d); });
+  var f = document.createElement('iframe'); f.className = 'f'; f.width = p[0]; f.height = p[1]; f.setAttribute("allow", "fullscreen"); f.src = u; d.appendChild(f); document.getElementById('row').appendChild(d); });
 </script></body></html>
