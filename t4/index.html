@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Secure English Test</title>
 <!-- installable as an app (needs manifest.webmanifest, sw.js and the icons next to this page; without them nothing changes) -->
-<meta name="ets-build" content="24-12s">
+<meta name="ets-build" content="24-12t">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5f8b">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1147,6 +1147,19 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
     .pg-card table.me-res td:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; text-align: right; white-space: nowrap; }
     .pg-card table.me-res td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; }
     .pg-card table.me-res td:nth-child(4):empty { display: none; }
+  }
+  /* round 63: the parent page's results on phones: one small card per test */
+  .pg-avgl { display: none; } @media (max-width: 520px) { .pg-avgl { display: inline; } }
+  @media (max-width: 520px) {
+    .pg-tbl table.pg-res, .pg-tbl table.pg-res tbody { display: block; }
+    .pg-tbl table.pg-res thead { display: none; }
+    .pg-tbl table.pg-res tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .pg-tbl table.pg-res td { display: block; padding: 0; border: 0; white-space: normal; }
+    .pg-tbl table.pg-res td:nth-child(1) { grid-column: 1; grid-row: 2; color: var(--muted); font-size: .82rem; }
+    .pg-tbl table.pg-res td:nth-child(2) { grid-column: 1; grid-row: 1; font-weight: 600; }
+    .pg-tbl table.pg-res td:nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; white-space: nowrap; }
+    .pg-tbl table.pg-res td:nth-child(4) { grid-column: 3; grid-row: 1; text-align: right; white-space: nowrap; }
+    .pg-tbl table.pg-res td:nth-child(5) { grid-column: 2 / span 2; grid-row: 2; text-align: right; color: var(--muted); font-size: .82rem; white-space: nowrap; }
   }
   /* ---------- round 62: phones, the test screen first ---------- */
   .tb-break { display: none; }
@@ -5511,9 +5524,9 @@ var BLOCK_MULTIPLE_SCREENS = true;  // refuse to start when a second monitor/pro
       }
       if (tests.length) {
         h += '<h3 class="pg-h3">Results</h3>';
-        h += '<div class="pg-tbl"><table><thead><tr><th>Date</th><th>Test</th><th class="num">Score</th><th class="num">%</th><th class="num">Class average</th></tr></thead><tbody>';
+        h += '<div class="pg-tbl"><table class="pg-res"><thead><tr><th>Date</th><th>Test</th><th class="num">Score</th><th class="num">%</th><th class="num">Class average</th></tr></thead><tbody>';
         tests.slice().reverse().forEach(function (t) {
-          h += '<tr><td>' + day(t.at) + '</td><td class="notr">' + esc(t.title || t.code) + '</td><td class="num">' + t.score + ' / ' + t.max + '</td><td class="num" style="color:' + col(t.percent) + ';font-weight:700">' + t.percent + '%</td><td class="num">' + (t.classAvg == null ? '–' : t.classAvg + '%') + '</td></tr>';
+          h += '<tr><td>' + day(t.at) + '</td><td class="notr">' + esc(t.title || t.code) + '</td><td class="num">' + t.score + ' / ' + t.max + '</td><td class="num" style="color:' + col(t.percent) + ';font-weight:700">' + t.percent + '%</td><td class="num"><span class="pg-avgl">Class average </span>' + (t.classAvg == null ? '–' : t.classAvg + '%') + '</td></tr>';
         });
         h += '</tbody></table></div>';
       } else h += '<div class="muted" style="margin-top:8px">No test results yet.</div>';
