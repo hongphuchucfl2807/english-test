@@ -17,7 +17,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;   // the test server and other sites: not touched
   if (req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname)) {
     // the page: always the newest from the internet; the kept copy only when there is no internet
-    e.respondWith(fetch(req).then(function (res) {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {   // round 57: ask GitHub again (a quick check) so a reload gets the newest page
       if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }); }
       return res;
     }).catch(function () { return caches.match('./index.html'); }));
