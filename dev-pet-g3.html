@@ -1084,5 +1084,7 @@ ks.forEach(function(k){ h+='<div class="row">'; [0,1,2,3,4].forEach(function(st)
 if(q.get('scene')){var p={kind:q.get('scene'),icon:'🐱',stage:Number(q.get('st')||3),mood:'happy',wear:W,room:'night',decor:{l:{icon:'🪴'},r:{icon:'⚽'},w:{icon:'🌙'}},coins:120,
  closet:{head:[{id:'crown',name:'Crown',icon:'👑',cost:80,have:true},{id:'bow',name:'Bow',icon:'🎀',cost:25,have:false}],face:[{id:'shades',name:'Sunglasses',icon:'🕶️',cost:40,have:true},{id:'glasses',name:'Glasses',icon:'👓',cost:30,have:false}]}};
  h='<div style="max-width:420px">'+gzPetScene(p,q.get('try')?{slot:'face',id:'glasses',icon:'👓'}:null)+gzPetCloset(p,'face',q.get('try')?{slot:'face',id:'glasses'}:null)+'</div>';}
+if(q.get('rooms')){h='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px">';['meadow','forest','beach','snow','candy','night','space','castle','underwater','volcano','cherry','sky','library','desert','autumn','aurora'].forEach(function(r,i){var ks=[['cat','🐱'],['dog','🐶'],['chick','🐥'],['dolphin','🐬'],['bee','🐝'],['owl','🦉'],['astronaut','🧑‍🚀'],['dragon','🐉'],['tropical','🐠'],['trex','🦖'],['bunny','🐰'],['unicorn','🦄'],['fox','🦊'],['camel','🐫'],['squirrel','🐿️'],['penguin','🐧']][i];
+ var p={kind:ks[0],icon:ks[1],stage:i%5==4?4:3,mood:'happy',room:r,wear:{head:{icon:'🎩'}},decor:{l:{icon:'🪴'},w:{icon:'🖼️'}}};h+='<div><div style="max-width:380px">'+gzPetScene(p,null)+'</div><small>'+r+'</small></div>';});h+='</div>';}
 document.getElementById('g').innerHTML=h;
 </script></body></html>
