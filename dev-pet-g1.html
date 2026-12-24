@@ -1,0 +1,150 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pet gallery</title><style>
+body{font-family:system-ui,sans-serif;margin:8px;--accent:#3366cc} .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px} .cell{width:170px;border:1px solid #ddd;border-radius:10px;padding:4px;text-align:center;font-size:12px}
+  .gz-pet { text-align: center; padding: 10px; border-radius: 14px; background: var(--accent-soft, #eef3ff); margin: 6px 0; }
+  .gz-pet.room-meadow { background: linear-gradient(#cdeffd 55%, #9fd986 55%); } .gz-pet.room-forest { background: linear-gradient(#d9f2df 50%, #4f9a5a 50%); }
+  .gz-pet.room-beach { background: linear-gradient(#bfe8ff 50%, #8fd3f4 50% 65%, #f6dfa4 65%); } .gz-pet.room-snow { background: linear-gradient(#dfe9f5 60%, #ffffff 60%); }
+  .gz-pet.room-candy { background: repeating-linear-gradient(45deg, #ffe0ef 0 14px, #fff3c4 14px 28px); } .gz-pet.room-night { background: radial-gradient(circle at 80% 20%, #fff8c4 0 6%, transparent 7%), linear-gradient(#1b2559, #3a4a8f); color: #fff; }
+  .gz-pet.room-space { background: radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 2px), radial-gradient(circle at 70% 60%, #fff 0 1px, transparent 2px), radial-gradient(circle at 40% 80%, #ffd 0 1px, transparent 2px), linear-gradient(#0b0f2e, #2b1d5c); color: #fff; }
+  .gz-pet.room-castle { background: linear-gradient(#e7dcff 60%, #b9a6e8 60%); } .gz-pet.room-night .muted, .gz-pet.room-space .muted { color: #dfe3ff; }
+  .gz-roomsw.room-meadow { background: linear-gradient(#cdeffd 55%, #9fd986 55%); } .gz-roomsw.room-forest { background: linear-gradient(#d9f2df 50%, #4f9a5a 50%); } .gz-roomsw.room-beach { background: linear-gradient(#bfe8ff 50%, #f6dfa4 50%); }
+  .gz-roomsw.room-snow { background: linear-gradient(#dfe9f5 60%, #fff 60%); } .gz-roomsw.room-candy { background: repeating-linear-gradient(45deg, #ffe0ef 0 5px, #fff3c4 5px 10px); } .gz-roomsw.room-night { background: linear-gradient(#1b2559, #3a4a8f); }
+  .gz-roomsw.room-space { background: linear-gradient(#0b0f2e, #2b1d5c); } .gz-roomsw.room-castle { background: linear-gradient(#e7dcff 60%, #b9a6e8 60%); }/* round 64: the pet's picture (a new look at each stage) and what it wears */
+  .pa-scene { position: relative; overflow: hidden; padding: 6px 0 0; min-height: 190px; }
+  .pa { position: relative; width: 1em; height: 1em; margin: 0 auto; line-height: 1; max-width: 100%; }
+  .pa-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .pa-i { position: absolute; transform: translate(-50%, -50%); line-height: 1; white-space: nowrap; pointer-events: none; }
+  .pa.happy .pa-me, .pa.ok .pa-me { animation: paBob 2.6s ease-in-out infinite; }
+  .pa.sad .pa-me, .pa.sad .pa-svg:not(.pa-shell):not(.pa-wings) { filter: grayscale(.55); }
+  .pa.sleepy .pa-me { filter: grayscale(.6); opacity: .85; }
+  .pa-zz { position: absolute; right: 12%; top: 8%; font-size: .16em; animation: paFloat 2.4s ease-in-out infinite; }
+  .pa-aura { position: absolute; left: 6%; top: 4%; width: 88%; height: 88%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 90, .55), rgba(255, 220, 90, 0) 68%); animation: paGlow 3s ease-in-out infinite; }
+  .pa-spark { position: absolute; font-size: .12em; animation: paTwinkle 2s ease-in-out infinite; } .pa-spark.s1 { left: 10%; top: 12%; } .pa-spark.s2 { right: 8%; top: 30%; animation-delay: .7s; } .pa-spark.s3 { left: 16%; bottom: 14%; animation-delay: 1.3s; }
+  .pa.st4 .pa-wings { animation: paFlap 2.2s ease-in-out infinite; transform-origin: 50% 55%; }
+  .pa-scene .pa-dw { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-size: 34px; }
+  .pa-scene .pa-dl, .pa-scene .pa-dr { position: absolute; bottom: 8px; font-size: 44px; } .pa-scene .pa-dl { left: 6%; } .pa-scene .pa-dr { right: 6%; }
+  .pa-scene.st4 .pa-dw { left: 14%; transform: none; }
+  .pa-trying { position: absolute; left: 8px; top: 8px; background: #fff; color: #333; border-radius: 99px; padding: 2px 10px; font-size: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .pa-info { text-align: center; margin: 4px 0 8px; }
+  .pa-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; } .pa-tabs::-webkit-scrollbar { display: none; }
+  .pa-tab { flex: none; border: 1px solid var(--line, #e3e7ef); background: var(--card, #fff); color: inherit; border-radius: 99px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  .pa-tab.on { background: var(--accent, #3366cc); color: #fff; border-color: var(--accent, #3366cc); }
+  .pa-coins { margin: 4px 0 6px; font-size: .95em; }
+  .pa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+  .pa-it { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 2px solid var(--line, #e3e7ef); border-radius: 12px; background: var(--card, #fff); color: inherit; cursor: pointer; font: inherit; min-height: 88px; }
+  .pa-it .pa-ic { font-size: 30px; line-height: 1.1; } .pa-it .pa-ic .gz-roomsw { display: inline-block; width: 34px; height: 28px; border-radius: 6px; vertical-align: middle; }
+  .pa-it .pa-nm { font-size: 12px; text-align: center; line-height: 1.2; } .pa-it .pa-st { font-size: 12px; color: var(--muted, #667); }
+  .pa-it:not(.have) { opacity: .92; } .pa-it:not(.have) .pa-ic { filter: saturate(.75); }
+  .pa-it.on { border-color: var(--good, #2e9b57); background: #ecf9f0; } .pa-it.on .pa-st { color: var(--good, #2e9b57); font-weight: 600; }
+  .pa-it.try { border-color: var(--accent, #3366cc); border-style: dashed; }
+  .pa-buy { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--card, #fff); box-shadow: 0 -2px 10px rgba(0,0,0,.12); }
+  .pa-buy > span:first-child { flex: 1 1 auto; }
+  .gz-h4 { margin: 10px 0 4px; font-size: .95em; }
+  @keyframes paBob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -54%); } }
+  @keyframes paFloat { 0%, 100% { transform: translateY(0); opacity: .8; } 50% { transform: translateY(-6px); opacity: 1; } }
+  @keyframes paGlow { 0%, 100% { opacity: .7; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+  @keyframes paTwinkle { 0%, 100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+  @keyframes paFlap { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.06) translateY(-1%); } }
+  @media (prefers-reduced-motion: reduce) { .pa *, .pa { animation: none !important; } }
+  @media (max-width: 420px) { .pa-scene .pa-dl, .pa-scene .pa-dr { font-size: 36px; } .pa-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); } }
+</style></head><body><div id="g"></div><script>
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})} var meEsc=esc;
+  /* ---------- 24/12 (round 64): the pet's picture: a new look at each stage, and what it wears drawn on it ---------- */
+  var PET_FACE = { cat: ['#f4b05c', '#ffe7c4'], dog: ['#c98d58', '#f3dcc0'], bunny: ['#ece4e4', '#ffffff'], tiger: ['#f59a3a', '#fff1d6'], cow: ['#fafafa', '#f6c9cf', '#5a4a44'],
+    pig: ['#f7b6c2', '#ffd8df'], horse: ['#b07a4f', '#e8cfb4'], monkey: ['#9a6a45', '#e9c9a3'], mouse: ['#b9b9c4', '#f0e0e6'], fox: ['#f08a3c', '#fff3e6'], panda: ['#fafafa', '#ffffff', '#2e2e2e'],
+    koala: ['#9aa3ad', '#e7ebef'], bear: ['#a7703f', '#e3c29b'], lion: ['#e8a948', '#fbe2b0'], hamster: ['#f0b878', '#fff1dc'], frog: ['#7cc35b', '#d7f0b8'], treefrog: ['#5fbf4a', '#d7f0b8'] };
+  var PET_FORMS = { chick: ['🐥', '🐔'], rooster: ['🐥', '🐓'], duck: ['🐥', '🦆'], turkey: ['🐥', '🦃'], swallow: ['🐤', '🐦'], eagle: ['🐤', '🦅'], dove: ['🐤', '🕊️'], parrot: ['🐤', '🦜'],
+    owl: ['🐤', '🦉'], flamingo: ['🐤', '🦩'], peacock: ['🐤', '🦚'], swan: ['🐤', '🦢'], penguin: ['🐤', '🐧'], bee: ['🐛', '🐝'], butterfly: ['🐛', '🦋'], ladybug: ['🐛', '🐞'], rovebeetle: ['🐛'],
+    cockroach: ['🐛', '🪳'], dragon: ['🦎', '🐉'], babydragon: ['🦎', '🐲', '🐉'], trex: ['🦎', '🦖'], nessie: ['🦎', '🦕'], whale: ['🐳', '🐋'], dolphin: ['🐟', '🐬'], shark: ['🐟', '🦈'],
+    tropical: ['🐟', '🐠'], puffer: ['🐟', '🐡'], kraken: ['🐙', '🦑'], lobster: ['🦐', '🦞'], mammoth: ['🐘', '🦣'], unicorn: ['🐴', '🦄'], zebra: ['🐴', '🦓'], camel: ['🐪', '🐫'], gorilla: ['🐒', '🦍'],
+    mermaid: ['🧒', '🧜'], merman: ['🧒', '🧜‍♂️'], fairy: ['🧒', '🧚'], elf: ['🧒', '🧝'], wizard: ['🧒', '🧙'], ninja: ['🧒', '🥷'], superhero: ['🧒', '🦸'], astronaut: ['🧒', '🧑‍🚀'],
+    vampire: ['🧒', '🧛'], genie: ['🧒', '🧞'], zombie: ['🧒', '🧟'], troll: ['🧒', '🧌'] };
+  function paHue(k) { var h = 0; for (var i = 0; i < String(k).length; i++) h = (h * 31 + String(k).charCodeAt(i)) % 360; return h; }
+  function paAt(x, y, s, cls, txt) { return '<span class="pa-i ' + cls + '" style="left:' + x + '%;top:' + y + '%;font-size:' + s + 'em">' + txt + '</span>'; }
+  function paBody(st, c) {
+    var fur = c[0], belly = c[1], limb = c[2] || c[0], ln = ' stroke="rgba(0,0,0,.14)" stroke-width="1"', s = '<svg class="pa-svg" viewBox="0 0 100 100" aria-hidden="true">';
+    if (st === 2) s += '<path d="M66 82 Q84 82 82 66" stroke="' + fur + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="31" cy="71" rx="5" ry="8" fill="' + limb + '"' + ln + ' transform="rotate(25 31 71)"/><ellipse cx="69" cy="71" rx="5" ry="8" fill="' + limb + '"' + ln + ' transform="rotate(-25 69 71)"/>' +
+      '<ellipse cx="50" cy="74" rx="20" ry="17" fill="' + fur + '"' + ln + '/><ellipse cx="50" cy="78" rx="11" ry="10" fill="' + belly + '"/>' +
+      '<ellipse cx="41" cy="90" rx="7" ry="4.5" fill="' + limb + '"' + ln + '/><ellipse cx="59" cy="90" rx="7" ry="4.5" fill="' + limb + '"' + ln + '/>';
+    else s += '<path d="M66 74 Q92 74 86 52" stroke="' + fur + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+      '<rect x="37" y="72" width="10" height="18" rx="5" fill="' + limb + '"' + ln + '/><rect x="53" y="72" width="10" height="18" rx="5" fill="' + limb + '"' + ln + '/>' +
+      '<ellipse cx="50" cy="61" rx="20" ry="21" fill="' + fur + '"' + ln + '/><ellipse cx="50" cy="65" rx="12" ry="14" fill="' + belly + '"/>' +
+      '<rect x="25" y="48" width="9" height="22" rx="4.5" fill="' + limb + '"' + ln + ' transform="rotate(28 29 50)"/><rect x="66" y="48" width="9" height="22" rx="4.5" fill="' + limb + '"' + ln + ' transform="rotate(-28 71 50)"/>' +
+      '<ellipse cx="42" cy="91" rx="7.5" ry="4" fill="' + limb + '"' + ln + '/><ellipse cx="58" cy="91" rx="7.5" ry="4" fill="' + limb + '"' + ln + '/>';
+    return s + '</svg>';
+  }
+  // o: { wear: {slot: {icon}}, size: px }
+  function gzPetArt(p, o) {
+    o = o || {}; var st = p.stage || 0, kind = p.kind || '', wear = o.wear || p.wear || {}, face = PET_FACE[kind], forms = PET_FORMS[kind] || [p.icon, p.icon];
+    var h = '<div class="pa st' + st + (face ? ' face' : ' fig') + ' ' + (p.mood || '') + '" style="font-size:' + (o.size || 170) + 'px" role="img" aria-label="' + meEsc(p.name || p.kindName || '') + '">';
+    if (st === 0) {
+      var hu = paHue(kind);
+      return h + '<svg class="pa-svg pa-egg" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="22" ry="4" fill="rgba(0,0,0,.12)"/><path d="M50 18 C70 18 78 48 78 62 C78 80 66 90 50 90 C34 90 22 80 22 62 C22 48 30 18 50 18Z" fill="#fffaf0" stroke="#e3d6b8" stroke-width="2"/>' +
+        '<circle cx="40" cy="46" r="6" fill="hsl(' + hu + ',70%,72%)"/><circle cx="60" cy="60" r="8" fill="hsl(' + hu + ',70%,72%)"/><circle cx="44" cy="74" r="4.5" fill="hsl(' + ((hu + 40) % 360) + ',70%,75%)"/><circle cx="61" cy="36" r="3.5" fill="hsl(' + ((hu + 40) % 360) + ',70%,75%)"/></svg></div>';
+    }
+    var icon = face ? p.icon : st <= 2 ? (forms[0] || p.icon) : (st === 4 && forms[2]) ? forms[2] : (forms[1] || p.icon);
+    var H = st === 1 ? [50, 50, 42] : face ? (st === 2 ? [50, 37, 46] : [50, 26, 36]) : (st === 2 ? [50, 58, 52] : [50, 52, 66]);
+    var x = H[0], y = H[1], s = H[2], k = s / 100, w = function (sl) { return wear[sl] && wear[sl].icon; };
+    if (st === 4) h += '<span class="pa-aura"></span><svg class="pa-svg pa-wings" viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff8d6" stroke="#e2b400" stroke-width="1.5"><path d="M42 52 C24 26 4 34 6 54 C12 50 16 56 18 62 C24 56 30 60 30 66 C36 60 40 60 44 58Z"/><path transform="matrix(-1 0 0 1 100 0)" d="M42 52 C24 26 4 34 6 54 C12 50 16 56 18 62 C24 56 30 60 30 66 C36 60 40 60 44 58Z"/></g></svg>';
+    if (st >= 2 && w('back')) h += face ? paAt(st === 2 ? 31 : 29, st === 2 ? 70 : 58, st === 2 ? .24 : .27, 'pa-back', w('back')) : paAt(x - s * .36, y + s * .1, k * .46, 'pa-back', w('back'));
+    if (face && st >= 2) h += paBody(st, face);
+    h += paAt(x, y, k, 'pa-me', icon);
+    if (st === 1) h += '<svg class="pa-svg pa-shell" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 60 L29 53 L36 60 L43 53 L50 60 L57 53 L64 60 L71 53 L78 60 C80 80 68 93 50 93 C32 93 20 80 22 60Z" fill="#fffaf0" stroke="#e3d6b8" stroke-width="2"/></svg>';
+    if (w('face')) h += paAt(x, y - s * .04, k * .56, 'pa-face', w('face'));
+    if (w('head')) h += paAt(x, y - s * .55, k * .56, 'pa-head', w('head'));
+    if (st >= 2 && w('neck')) h += paAt(x, y + s * (face ? .45 : .2), k * .36, 'pa-neck', w('neck'));
+    if (st >= 2 && w('hand')) h += face ? paAt(st === 2 ? 72 : 77, st === 2 ? 74 : 64, st === 2 ? .17 : .2, 'pa-hand', w('hand')) : paAt(x + s * .44, y + s * .24, k * .4, 'pa-hand', w('hand'));
+    if (st === 4) h += '<span class="pa-spark s1">✨</span><span class="pa-spark s2">✨</span><span class="pa-spark s3">✨</span>';
+    if (p.mood === 'sleepy') h += '<span class="pa-zz">💤</span>';
+    return h + '</div>';
+  }
+  var PET_SLOTS = [['head', '🎩', 'Hat'], ['face', '👓', 'Face'], ['neck', '🧣', 'Neck'], ['hand', '🎈', 'In its hands'], ['back', '🎒', 'On its back'], ['floor', '🪴', 'Room things'], ['wall', '🖼️', 'On the wall'], ['room', '🏞', 'Room']];
+  function gzPetScene(p, tr) {   // the room with its things, and the pet in it; tr: what the student is trying on
+    var wear = Object.assign({}, p.wear || {}), decor = Object.assign({}, p.decor || {}), room = p.room || '';
+    if (tr) {
+      if (tr.slot === 'room') room = tr.id;
+      else if (tr.slot === 'wall') decor.w = { icon: tr.icon };
+      else if (tr.slot === 'floor') decor[!decor.l ? 'l' : !decor.r ? 'r' : 'l'] = { icon: tr.icon };
+      else wear[tr.slot] = { icon: tr.icon };
+    }
+    return '<div class="gz-pet pa-scene st' + (p.stage || 0) + (room ? ' room-' + room : '') + '">' + (decor.w ? '<span class="pa-dw">' + decor.w.icon + '</span>' : '') + (decor.l ? '<span class="pa-dl">' + decor.l.icon + '</span>' : '') +
+      (decor.r ? '<span class="pa-dr">' + decor.r.icon + '</span>' : '') + gzPetArt(p, { wear: wear }) + (tr ? '<span class="pa-trying">' + esc('Trying on') + '</span>' : '') + '</div>';
+  }
+  function gzPetCloset(p, slot, tr) {
+    var list = (p.closet || {})[slot] || [], on = function (x) {
+      if (slot === 'room') return (p.room || '') === x.id;
+      if (slot === 'floor') return !!((p.decor || {}).l && p.decor.l.id === x.id || (p.decor || {}).r && p.decor.r.id === x.id);
+      if (slot === 'wall') return !!((p.decor || {}).w && p.decor.w.id === x.id);
+      return !!((p.wear || {})[slot] && p.wear[slot].id === x.id);
+    };
+    var h = '<div class="pa-tabs" role="tablist">' + PET_SLOTS.map(function (z) { return '<button type="button" role="tab" class="pa-tab' + (z[0] === slot ? ' on' : '') + '" aria-selected="' + (z[0] === slot) + '" data-pslot="' + z[0] + '">' + z[1] + ' <span>' + esc(z[2]) + '</span></button>'; }).join('') + '</div>';
+    h += '<div class="pa-coins">🪙 <b>' + (p.coins || 0) + '</b> <span>coins</span></div><div class="pa-grid">';
+    if (slot !== 'floor' && slot !== 'wall') {
+      var none = slot === 'room' ? !(p.room) : !(p.wear || {})[slot];
+      h += '<button type="button" class="pa-it' + (none ? ' on' : '') + '" data-pit=""><span class="pa-ic">' + (slot === 'room' ? '⬜' : '✖') + '</span><span class="pa-nm">' + esc(slot === 'room' ? 'Plain' : 'Nothing') + '</span></button>';
+    }
+    list.forEach(function (x) {
+      var o = on(x), t = tr && tr.slot === slot && tr.id === x.id;
+      h += '<button type="button" class="pa-it' + (o ? ' on' : '') + (t ? ' try' : '') + (x.have ? ' have' : '') + '" data-pit="' + x.id + '"><span class="pa-ic">' + (slot === 'room' ? '<span class="gz-roomsw room-' + x.id + '"></span>' : x.icon) + '</span><span class="pa-nm">' + esc(x.name) + '</span><span class="pa-st">' + (o ? '✓ <span>On</span>' : x.have ? '<span>Yours</span>' : '🪙 ' + x.cost) + '</span></button>';
+    });
+    h += '</div>';
+    if (tr) {
+      var it = list.filter(function (x) { return x.id === tr.id; })[0];
+      if (it) h += '<div class="pa-buy"><span>' + (slot === 'room' ? '🏞' : it.icon) + ' <b>' + esc(it.name) + '</b> · 🪙 ' + it.cost + '</span>' + ((p.coins || 0) < it.cost ? '<span class="muted small">' + esc('You need more coins. Study to earn them!') + '</span>' : '<button type="button" class="btn small" data-pbuy="1">' + esc('Buy and use') + '</button>') + '<button type="button" class="btn small ghost" data-ptry0="1">' + esc('Cancel') + '</button></div>';
+    }
+    if ((p.stage || 0) === 0 && slot !== 'floor' && slot !== 'wall' && slot !== 'room') h += '<p class="muted small">' + esc('Your pet is still an egg. Things it wears show once it hatches.') + '</p>';
+    else if ((p.stage || 0) === 1 && ['neck', 'hand', 'back'].indexOf(slot) >= 0) h += '<p class="muted small">' + esc('A baby pet shows only its hat and face things. The rest show when it grows.') + '</p>';
+    return h;
+  }
+
+var W={"head": {"id": "crown", "icon": "👑"}, "face": {"id": "shades", "icon": "🕶️"}, "neck": {"id": "scarf", "icon": "🧣"}, "hand": {"id": "balloon", "icon": "🎈"}, "back": {"id": "bag", "icon": "🎒"}};
+var K=[['cat','🐱'],['dog','🐶'],['panda','🐼'],['frog','🐸'],['chick','🐥'],['dragon','🐉'],['babydragon','🐲'],['bee','🐝'],['whale','🐳'],['mermaid','🧜'],['robot','🤖'],['unicorn','🦄']];
+var q=new URLSearchParams(location.search), sz=Number(q.get('sz')||150), h='';
+var ks=q.get('k')?K.filter(function(k){return q.get('k').split(',').indexOf(k[0])>=0}):K;
+ks.forEach(function(k){ h+='<div class="row">'; [0,1,2,3,4].forEach(function(st){ var p={kind:k[0],icon:k[1],stage:st,mood:'happy',name:k[0]};
+  h+='<div class="cell"><div class="gz-pet" style="padding:4px">'+gzPetArt(p,{size:sz,wear:q.get('bare')?{}:W})+'</div>'+k[0]+' st'+st+'</div>';}); h+='</div>';});
+if(q.get('scene')){var p={kind:q.get('scene'),icon:'🐱',stage:Number(q.get('st')||3),mood:'happy',wear:W,room:'night',decor:{l:{icon:'🪴'},r:{icon:'⚽'},w:{icon:'🌙'}},coins:120,
+ closet:{head:[{id:'crown',name:'Crown',icon:'👑',cost:80,have:true},{id:'bow',name:'Bow',icon:'🎀',cost:25,have:false}],face:[{id:'shades',name:'Sunglasses',icon:'🕶️',cost:40,have:true},{id:'glasses',name:'Glasses',icon:'👓',cost:30,have:false}]}};
+ h='<div style="max-width:420px">'+gzPetScene(p,q.get('try')?{slot:'face',id:'glasses',icon:'👓'}:null)+gzPetCloset(p,'face',q.get('try')?{slot:'face',id:'glasses'}:null)+'</div>';}
+document.getElementById('g').innerHTML=h;
+</script></body></html>
